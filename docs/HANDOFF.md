@@ -12,7 +12,7 @@ Resume: `Read docs/HANDOFF.md, then run Stage <N> of docs/PLAYBOOK.md`
 - Core-flow freeze: _TBD (Phase 4)_ · Feature freeze: _TBD (Phase 4)_
 
 ## Current state
-- Stage 1, Phase 0 done (2026-11-28). Phase 1 (recon) in progress.
+- Stage 1: Phase 0 and Phase 1 deliverables done (2026-11-28). Waiting at the Phase 1 gate.
 
 ## Done
 - git init; PLAYBOOK, DESIGN-PLAYBOOK, VIDEO-PLAYBOOK copied into `docs/`
@@ -20,10 +20,8 @@ Resume: `Read docs/HANDOFF.md, then run Stage <N> of docs/PLAYBOOK.md`
 - ASSUMPTIONS.md started; memory entry added
 
 ## Next steps
-1. Done: raw/sponsor-tech.md, raw/competitor-list.md, raw/past-winners.md, raw/judges-sponsors.md. RECON.md sections 1-3 written.
-   Running: top-8 competitor profiles (raw/competitor-profiles.md), HSKSwap addresses (raw/hskswap.md)
-2. Finish `docs/research/RECON.md` sections 4-6 and write `docs/research/COMPETITORS.md`
-3. Phase 1 gate
+1. Phase 1 gate: user answers gate questions
+2. Stage 2 (Phases 2-3): brainstorm 20+ ideas, pick, name
 
 ## Open questions / human-only actions (start early, they have lead time)
 - Send your public egress IP to HSP for QA allowlisting (Telegram @w3frances / dingyunpeng@hashkey.com). Blocks all HSP MCP calls.
