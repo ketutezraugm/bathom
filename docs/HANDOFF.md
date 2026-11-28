@@ -13,7 +13,8 @@ Resume: `Read docs/HANDOFF.md, then run Stage <N> of docs/PLAYBOOK.md`
 - Core-flow freeze: _TBD (Phase 4)_ · Feature freeze: _TBD (Phase 4)_
 
 ## Current state
-- **Stage 2 done (2026-11-28).** Next: Stage 3 = Phases 4-6 (spikes, PRD + architecture, implementation plan, SOLO ops, doc system).
+- **Stage 2 done (2026-11-28).** Stage 3 in progress: Phase 4 step 0, spikes a/b/c running as Sonnet subagents in `spikes/{vault-fork,depth-meter,hsp-mcp}/` (each writes RESULT.md). Spikes a-d DONE (docs/research/SPIKES.md). Premise broke: WHSK/USDT is $835k, not $1.5k; all live pools full-range; APRO blocks contract reads. User chose (2026-11-28): WBTC/USDT + idle-liquidity story, $100-200 capital, pool TWAP on chain + ask APRO whitelist. Decisions: docs/plans/DECISIONS-SUMMARY.md. Next: Sonnet drafts docs/PRD.md + docs/ARCHITECTURE.md, Haiku writes docs/research/raw/versions.md; then main review -> writing-plans -> gate.
+- HSP QA still 403 from <home IP> (2026-11-28 evening); HSP MCP in Claude Code also needs sign-in. No forge/anvil; spikes use npm (Hardhat/viem).
 
 ## Done
 - git init; PLAYBOOK, DESIGN-PLAYBOOK, VIDEO-PLAYBOOK copied into `docs/`

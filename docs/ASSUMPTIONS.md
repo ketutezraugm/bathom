@@ -16,7 +16,7 @@ Tag each item `verified (source)` or `unverified (how to verify)`.
 ## Tech
 - HSP MCP exposes 8 tools incl. finalize_payment; requires IP allowlist. verified (Agent Payment Guide, pasted) / live check unverified (connect MCP)
 - HSKSwap mainnet contracts live: Factory 0x972cA9D1662F5e029cD18327D29026532E84c742, QuoterV2 0x603f70466fDdbE3F238220B9a74FFF419a2BbFDD, SwapRouter02 0x2c16f75b95Cf1390c328aB70e2CEE7f4b80bD8F3. verified (eth_getCode on mainnet.hsk.xyz, 2026-11-28)
-- WHSK/USDT pool 0x4ff515761864e7838B0AdB8b5b2B8B7A068905dC has token0=WHSK, token1=USDT, liquidity()>0. verified (eth_call, 2026-11-28). USD TVL is tiny (about $1-2k chain-wide). verified (DefiLlama/GeckoTerminal, raw/sponsor-tech.md)
+- WHSK/USDT pool 0x4ff515761864e7838B0AdB8b5b2B8B7A068905dC has token0=WHSK, token1=USDT. **TVL is about $835k** (5.23M WHSK + 416.7k USDT, one full-range position); only $8.3k within ±2%; $200 sell impact 0.048% ex-fee. verified (balanceOf + spike b, 2026-11-28). The earlier "$1-2k chain-wide" (DefiLlama/GeckoTerminal) is **wrong**: those trackers miss this pool
 - HSKSwap NonfungiblePositionManager = 0xDF0A9b833Db0E4CeEa103A4408f3B68e7FC0cad5 (factory() returns HSKSwap factory). verified (eth_call, 2026-11-28)
 - WHSK/USDT 0.3% pool active: 50 swaps in about 4 h; pool price 0.0797 USDT matches APRO HSK/USD 0.0799. verified (Blockscout logs + slot0 + APRO latestRoundData, 2026-11-28)
 - Mainnet gas about 500 gwei, HSK about $0.08, so a 2M-gas deploy costs about 1 HSK (under $0.10) before L1 data fee. verified (eth_gasPrice, APRO, 2026-11-28)
@@ -24,3 +24,9 @@ Tag each item `verified (source)` or `unverified (how to verify)`.
 - HSKSwap on testnet 133. unverified (getCode the same addresses on testnet.hsk.xyz)
 - "Officially recommended products" list. unverified (ask in Telegram)
 - Test USDC mint path for HSP QA. unverified (ask HSP team)
+- APRO HSK/USD latestRoundData reverts `No access` for contract callers (SimpleReadAccessController 0xb22daaaadA8a6d55B150874a1E730161cB9846BC); EOAs fine. verified (spike a/b fork + eth_call, 2026-11-28)
+- APRO HSK/USD cadence: 0.5% deviation / 24 h heartbeat, 8 decimals. verified (spike a, round history)
+- HSK mainnet RPC is archive (5M blocks back); eth_getLogs max 5,000 blocks. verified (spike b)
+- HSKSwap NPM ABI identical to Uniswap v3 (mint/decreaseLiquidity/collect/burn/positions). verified (spike a fork tests)
+- HSP payer can be a plain EOA (no OKX wallet). unverified (only a prior-edition repo, swiftbotlabs/hsk-meter, reports it; confirm on first live run)
+- HSP minimum payment amount. unverified (ask HSP team)

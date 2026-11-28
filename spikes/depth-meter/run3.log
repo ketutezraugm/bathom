@@ -1,0 +1,66 @@
+npm notice run depth-meter@1.0.0 npx
+npm notice run tsx spike.ts
+chainId 177 head 30765862n
+Multicall3 has code: true bytes 3808
+
+=== 1. snapshot @ block 30765862
+APRO answer 7992800n dec 8 => $ 0.079928 updatedAt 2026-11-28T02:47:53.000Z ageSec 44787
+{
+  sqrtPriceX96: 22367789983567367461490n,
+  tick: -301620,
+  liquidity: 1475813786831558685n,
+  tickSpacing: 60,
+  fee: 3000,
+  dec0: 18,
+  dec1: 6
+}
+pool price USDT/WHSK 0.07970526045937285 vs APRO 0.079928 dev % -0.279
+balances WHSK 5229112.765054424 USDT 416717.852213 TVL USD 834670.38
+initialized ticks: 8 scan ms 259 sum liquidityNet 0n
+-887220:1475813786831558685  -301440:17219076875308  -299340:81179460039  -294600:-17219076875308  -294420:163561131406  -290460:-163561131406  -269400:-81179460039  887220:-1475813786831558685
+
+=== 2. depth in band
++-2% of APRO: WHSK 58720.16 USDT 3611.65 => $8305.04
++-1% of APRO: WHSK 33195.43 USDT 1509.64 => $4162.89
++-5% of APRO: WHSK 133094.86 USDT 9982.86 => $20620.87
+
+=== 3. $ sell impact (WHSK -> USDT)
+$50: in 625.56 WHSK | own out 49.705150 USDT impact 0.3119% crossed 0 unfilled 0 | quoter out 49.705150 diffRaw 0 sqrtAfter match true ticksCrossed 0
+$200: in 2502.25 WHSK | own out 198.749470 USDT impact 0.3476% crossed 0 unfilled 0 | quoter out 198.749470 diffRaw 0 sqrtAfter match true ticksCrossed 0
+$1000: in 12511.26 WHSK | own out 991.854836 USDT impact 0.5373% crossed 0 unfilled 0 | quoter out 991.854836 diffRaw 0 sqrtAfter match true ticksCrossed 0
+
+=== 4. counterfactual (own math)
++$0   | L=0 |  | depth±2% $8305.04 | $50->impact 0.312% | $200->impact 0.348% | $1000->impact 0.537%
++$25  | L=4239567886108040 | ticks[-301800,-301380] inRange=true | depth±2% $8328.90 | $50->impact 0.312% | $200->impact 0.347% | $1000->impact 0.537%
++$50  | L=8479135772216079 | ticks[-301800,-301380] inRange=true | depth±2% $8352.75 | $50->impact 0.312% | $200->impact 0.347% | $1000->impact 0.536%
+
+=== 5a. archive test (eth_call slot0 at old blocks)
+-100: OK tick -301620
+-10000: OK tick -301660
+-200000: OK tick -301489
+-1000000: OK tick -300817
+-5000000: OK tick -300991
+
+=== 5b getLogs range limits
+pool Swap/Mint/Burn max ok span in test ladder: 5000n | first fail 10000: Invalid parameters were provided to the RPC method.
+NPM Inc/Dec max ok span in test ladder: 5000n | first fail 10000: Invalid parameters were provided to the RPC method.
+
+=== 5c per-block multicall latency
+ms 111,134,115,123,113,170,115,146,140,121 median 123
+APRO @-100 px 0.079928 updatedAt 2026-11-28T02:47:53.000Z round 18446744073709573229n
+APRO @-10000 px 0.079928 updatedAt 2026-11-28T02:47:53.000Z round 18446744073709573229n
+APRO @-100000 px 0.07922687 updatedAt 2026-11-26T02:47:23.000Z round 18446744073709573227n
+APRO @-200000 px 0.081364 updatedAt 2026-11-23T22:29:57.000Z round 18446744073709573223n
+eth_blockNumber ms 1
+
+=== 5d events last 24h (43200 blocks) + 6. positions
+24h counts { swap: 99, mint: 0, burn: 0, inc: 0, dec: 0 } scan ms 675 (NPM counts are for all pools)
+pool code first seen at block 17714162n age blocks 13051700n ~days 302.12268518518516
+scanned from 17714162n to 19714161n calls 400 ms 329696 (INCOMPLETE)
+
+=== 6. net positions (Mint - Burn) by owner/range
+0xDF0A9b833Db0E4CeEa103A4408f3B68e7FC0cad5 ticks[-887220,887220] $[0.00000..3.384921318519166e+50] L=19495464211043 ACTIVE
+0xDF0A9b833Db0E4CeEa103A4408f3B68e7FC0cad5 ticks[-301440,-294600] $[0.08115..0.16081] L=17219076875308 out-of-range
+0xDF0A9b833Db0E4CeEa103A4408f3B68e7FC0cad5 ticks[-294420,-290460] $[0.16373..0.24328] L=163561131406 out-of-range
+0xDF0A9b833Db0E4CeEa103A4408f3B68e7FC0cad5 ticks[-299340,-269400] $[0.10011..1.99844] L=81179460039 out-of-range
+sum L of positions (all ranges) 36959281677796n
