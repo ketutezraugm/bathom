@@ -71,3 +71,6 @@ Risks written as risks (not scores): solo build, about 4.5 days; HSP ops lead ti
 ### Safety check: is there a bolder version?
 
 **Bolder: an open liquidity market.** Token projects post SLA contracts, several MM agents bid, payment agents stream HSP payments hourly, depth attestations go to EAS, and each MM builds an ERC-8004-style reputation from its SLA history (HSP calls itself an "explorer of ERC-8004"). This is the pick plus an RFQ/bidding layer, a second MM strategy, and a reputation registry. Buildable as the Should tier once the demo slice works; the core product is identical, so nothing is wasted if we stop at the pick.
+
+## Gate decision (2026-11-28)
+Approved: #1 with defaults. (1) add an oracle-divergence taker/arb module so it trades on signals, not only LPs; (2) demo runs both client and MM, labelled honestly, plus a public re-runnable depth-check script; (3) $20-50 mainnet capital approved; (4) if HSP access is not live by 12-01, submit Track 1 with the HSP path code-complete and switch on when access lands; (5) bolder open-market version = Should tier.
