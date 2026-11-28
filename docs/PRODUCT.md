@@ -4,6 +4,7 @@ Status: approved at the Phase 3 gate (2026-11-28).
 
 **Name: Bathom** (bathy- "deep" + fathom "to measure depth"). Team name and HSP `merchant_name`: `Bathom` (exact, everywhere). Handles: bathom.xyz, @bathomxyz, GitHub org `bathom-xyz` (bare handles taken).
 **Tagline:** Liquidity for HSKSwap, paid for by the block it was there.
+**Story update (2026-11-28, Phase 4 spikes):** HSKSwap isn't empty, it's idle: about $1M in full-range positions, about 1% near the price. Demo pool is WBTC/USDT. See docs/plans/DECISIONS-SUMMARY.md.
 **Motto:** Pay for the depth that was there.
 
 ## What it is (one line)
@@ -42,11 +43,11 @@ Round 2 coined names (chosen from): Bathom, Isodep, Sondel, Fathm, Depthra. Drop
 
 ## Sample copy
 
-- **Hero:** HSKSwap's WHSK/USDT pool holds about $1.5k `[NEED: re-measure in spike]`. A $200 sell moves it `[NEED: measured %]`. Our agent keeps liquidity within 2% of the APRO price, and your payment agent pays for it only in the blocks where that liquidity sat in the pool.
-- **Live feed line:** `12:04:10  Recentred to 0.0791-0.0803 USDT  APRO moved 0.6%  tx 0x…`
+- **Hero:** HSKSwap holds about $1M, and about 1% of it sits within 2% of the price. On WBTC/USDT a $200 sell moves the price 0.45%. Our agent keeps liquidity within 1% of the 30-minute pool price, and your payment agent pays for it only in the blocks where it sat in the pool. (Numbers: spikes, 2026-11-28; re-measure before launch.)
+- **Live feed line:** `12:04:10  Recentred to 58,710-59,890 USDT  30-min price moved 0.6%  tx 0x…`
 - **Payment report:** `14:00-15:00  Depth within 2% held in 1,692 of 1,800 blocks (94%)  Owed 0.94 of 1.00 USDC  HSP payment-safe  tx 0x…`
 - **Refusal:** `15:00-16:00  Market maker paused at 15:02  Depth held in 0 of 1,800 blocks  Paying 0. No order created.`
-- **Mandate block:** `Range wider than 4% of APRO price. Mandate limit is 4%. The vault rejected it (tx 0x…).`
-- **Stale data:** `APRO price is 3 h old; the limit is 1 h. Quoting paused until a fresh price arrives.`
+- **Mandate block:** `Range 5% wide. Mandate limit is 4%. The vault rejected it (tx 0x…).`
+- **Stale data:** `Pool price is 1.6% off the 30-min average; the limit is 1.5%. Swaps paused until it settles.`
 - **Empty state:** `No hours metered yet. The first report lands at the top of the hour.`
 - **Chat reply:** `Widening to ±3% would use 75% of your width limit and cut expected fees by about a third. Confirm?`
