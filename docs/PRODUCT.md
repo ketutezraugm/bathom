@@ -1,6 +1,10 @@
 # PRODUCT
 
-Status: DRAFT at the Phase 3 gate. Name not yet picked.
+Status: approved at the Phase 3 gate (2026-11-28).
+
+**Name: Bathom** (bathy- "deep" + fathom "to measure depth"). Team name and HSP `merchant_name`: `Bathom` (exact, everywhere). Handles: bathom.xyz, @bathomxyz, GitHub org `bathom-xyz` (bare handles taken).
+**Tagline:** Liquidity for HSKSwap, paid for by the block it was there.
+**Motto:** Pay for the depth that was there.
 
 ## What it is (one line)
 A market-making agent that keeps liquidity in HSKSwap pools inside on-chain limits, and a client payment agent that measures that liquidity from the pool and pays for it through HSP, block by block, only for what was there.
@@ -17,17 +21,17 @@ A market-making agent that keeps liquidity in HSKSwap pools inside on-chain limi
 | **Density level** | Dense console behind a sparse hero view |
 | **Interaction model** | Glanceable monitoring plus conversational control: chat proposes a change, the UI shows the diff against the mandate, the operator confirms. Keyboard-friendly; no touch-first patterns |
 
-## Name candidates
+## Name candidates (history)
 
 Checks: `research/raw/name-check.md`.
 
 | Name | Tagline | Motto | Why it fits |
 |---|---|---|---|
-| **Depthwise** (recommended) | Liquidity for HSKSwap, paid for by the block it was there. | Pay for the depth that was there. | Says what it does on first read. Clear of crypto conflicts; .finance, .money, getdepthwise.com look free. |
+| **Depthwise** | Liquidity for HSKSwap, paid for by the block it was there. | Pay for the depth that was there. | Says what it does on first read. Clear of crypto conflicts; .finance, .money, getdepthwise.com look free. |
 | **Ballast** (minor conflict: a token listing; .finance/.money taken) | A market-making agent for HSKSwap, paid by the block it held depth. | Weight where the pool is light. | Ballast steadies a light hull, like liquidity steadies a thin pool. Slightly heavier to say. |
 | **Sounding** (minor: no crypto product; sounding.xyz and @sounding taken) | Every block, the pool is sounded and the market maker is paid for what it held. | Take a sounding before you pay. | A sounding is a depth measurement at sea. It names the metering half best, the MM half less. |
 
-Dropped: Plumb (live DeFi protocol and PLUMB token), Tidemark (Solana liquidity product, same niche).
+Round 2 coined names (chosen from): Bathom, Isodep, Sondel, Fathm, Depthra. Dropped earlier: Plumb (live DeFi protocol and PLUMB token), Tidemark (Solana liquidity product, same niche).
 
 ## Voice and tone
 - **Who's talking:** a trading-desk ops lead writing the shift log. Knows the numbers cold, states limits before results, never claims profit.
