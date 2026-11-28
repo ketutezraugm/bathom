@@ -1,0 +1,48 @@
+# PRODUCT
+
+Status: DRAFT at the Phase 3 gate. Name not yet picked.
+
+## What it is (one line)
+A market-making agent that keeps liquidity in HSKSwap pools inside on-chain limits, and a client payment agent that measures that liquidity from the pool and pays for it through HSP, block by block, only for what was there.
+
+## Context profile
+
+| | |
+|---|---|
+| **Users** | (1) **Client operator**: a token project's treasury person who hired the MM and wants to know "did we get what we paid for". (2) **MM operator**: sets the mandate, watches positions and PnL, adjusts via chat. (3) **Judge / public**: opens the live link cold, 30 seconds to 3 minutes |
+| **Device, setting** | Laptop or desktop browser. The demo runs on a screen share or projector, so the hero numbers must read from across a room |
+| **Session length** | Operators check in for minutes; the agents run 24/7 unattended. Judges stay seconds to minutes |
+| **Information density** | Operator console: high (band, inventory, fills, fees, IL, mandate headroom, metering). Public view: low (one depth number, one price-impact comparison, a live feed) |
+| **Cost of a mistake** | High. Real funds on mainnet and real payments. Every control shows its limit beside it; every parameter change is proposed, shown and confirmed; nothing moves money silently |
+| **Density level** | Dense console behind a sparse hero view |
+| **Interaction model** | Glanceable monitoring plus conversational control: chat proposes a change, the UI shows the diff against the mandate, the operator confirms. Keyboard-friendly; no touch-first patterns |
+
+## Name candidates
+
+Checks: `research/raw/name-check.md`.
+
+| Name | Tagline | Motto | Why it fits |
+|---|---|---|---|
+| **Depthwise** (recommended) | Liquidity for HSKSwap, paid for by the block it was there. | Pay for the depth that was there. | Says what it does on first read. Clear of crypto conflicts; .finance, .money, getdepthwise.com look free. |
+| **Ballast** (minor conflict: a token listing; .finance/.money taken) | A market-making agent for HSKSwap, paid by the block it held depth. | Weight where the pool is light. | Ballast steadies a light hull, like liquidity steadies a thin pool. Slightly heavier to say. |
+| **Sounding** (minor: no crypto product; sounding.xyz and @sounding taken) | Every block, the pool is sounded and the market maker is paid for what it held. | Take a sounding before you pay. | A sounding is a depth measurement at sea. It names the metering half best, the MM half less. |
+
+Dropped: Plumb (live DeFi protocol and PLUMB token), Tidemark (Solana liquidity product, same niche).
+
+## Voice and tone
+- **Who's talking:** a trading-desk ops lead writing the shift log. Knows the numbers cold, states limits before results, never claims profit.
+- **Plain, exact, numerate.** Short declaratives. Every number has a unit and a time. Blocks, bands, basis points, USDC.
+- **Limits first.** "Can't exceed" and "paused" appear as often as "filled".
+- **No hype words** (PLAYBOOK section 6 bans). No exclamation marks. No profit or APY claims.
+- **Honest scope out loud:** "We run both agents in this demo. In production they belong to different companies."
+
+## Sample copy
+
+- **Hero:** HSKSwap's WHSK/USDT pool holds about $1.5k `[NEED: re-measure in spike]`. A $200 sell moves it `[NEED: measured %]`. Our agent keeps liquidity within 2% of the APRO price, and your payment agent pays for it only in the blocks where that liquidity sat in the pool.
+- **Live feed line:** `12:04:10  Recentred to 0.0791-0.0803 USDT  APRO moved 0.6%  tx 0x…`
+- **Payment report:** `14:00-15:00  Depth within 2% held in 1,692 of 1,800 blocks (94%)  Owed 0.94 of 1.00 USDC  HSP payment-safe  tx 0x…`
+- **Refusal:** `15:00-16:00  Market maker paused at 15:02  Depth held in 0 of 1,800 blocks  Paying 0. No order created.`
+- **Mandate block:** `Range wider than 4% of APRO price. Mandate limit is 4%. The vault rejected it (tx 0x…).`
+- **Stale data:** `APRO price is 3 h old; the limit is 1 h. Quoting paused until a fresh price arrives.`
+- **Empty state:** `No hours metered yet. The first report lands at the top of the hour.`
+- **Chat reply:** `Widening to ±3% would use 75% of your width limit and cut expected fees by about a third. Confirm?`
