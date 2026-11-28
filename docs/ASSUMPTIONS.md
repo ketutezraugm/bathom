@@ -15,4 +15,8 @@ Tag each item `verified (source)` or `unverified (how to verify)`.
 
 ## Tech
 - HSP MCP exposes 8 tools incl. finalize_payment; requires IP allowlist. verified (Agent Payment Guide, pasted) / live check unverified (connect MCP)
-- HSKSwap exists on HSK Chain with usable liquidity and a router we can call. unverified (Phase 1 tech agent)
+- HSKSwap mainnet contracts live: Factory 0x972cA9D1662F5e029cD18327D29026532E84c742, QuoterV2 0x603f70466fDdbE3F238220B9a74FFF419a2BbFDD, SwapRouter02 0x2c16f75b95Cf1390c328aB70e2CEE7f4b80bD8F3. verified (eth_getCode on mainnet.hsk.xyz, 2026-11-28)
+- WHSK/USDT pool 0x4ff515761864e7838B0AdB8b5b2B8B7A068905dC has token0=WHSK, token1=USDT, liquidity()>0. verified (eth_call, 2026-11-28). USD TVL is tiny (about $1-2k chain-wide). verified (DefiLlama/GeckoTerminal, raw/sponsor-tech.md)
+- HSKSwap on testnet 133. unverified (getCode the same addresses on testnet.hsk.xyz)
+- "Officially recommended products" list. unverified (ask in Telegram)
+- Test USDC mint path for HSP QA. unverified (ask HSP team)

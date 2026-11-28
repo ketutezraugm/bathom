@@ -20,8 +20,9 @@ Resume: `Read docs/HANDOFF.md, then run Stage <N> of docs/PLAYBOOK.md`
 - ASSUMPTIONS.md started; memory entry added
 
 ## Next steps
-1. Phase 1 fan-out: competitor list, HSP/HSKSwap tech verification, past winners, judges/sponsors
-2. Write `docs/research/RECON.md` and `docs/research/COMPETITORS.md`
+1. Done: raw/sponsor-tech.md, raw/competitor-list.md, raw/past-winners.md, raw/judges-sponsors.md. RECON.md sections 1-3 written.
+   Running: top-8 competitor profiles (raw/competitor-profiles.md), HSKSwap addresses (raw/hskswap.md)
+2. Finish `docs/research/RECON.md` sections 4-6 and write `docs/research/COMPETITORS.md`
 3. Phase 1 gate
 
 ## Open questions / human-only actions (start early, they have lead time)
