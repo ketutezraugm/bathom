@@ -40,4 +40,5 @@ Timing: deadline 12-03 11:00 WIB. Aim: planning done 11-29 midday, M1 build star
 - Optional: Foundry for contracts (`forge` missing); Hardhat via npm works without it
 
 ## Usage notes
-- _(fill from /usage at each stage end)_
+- Stage 1-2 end (2026-11-28): 5h session 58% used (resets 11-29 01:09 WIB); week 26% (resets 12-04 19:59 WIB). Top driver: long sessions without /clear (77% of last 24h). Model mix opus 73% / sonnet 25% / haiku 2%, cache hit 94%. Top MCP: Claude Docs 7%, firecrawl 6%, claude-in-chrome 6% (Docs/chrome mostly other sessions).
+- Action: /clear at every stage end; keep subagents on haiku/sonnet; one milestone per build session.
