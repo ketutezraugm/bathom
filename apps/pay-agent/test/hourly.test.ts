@@ -4,7 +4,11 @@ import type { Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const mocks = vi.hoisted(() => ({ replayHour: vi.fn(), attestMeterHour: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  replayHour: vi.fn(),
+  attestMeterHour: vi.fn(),
+  attestPaymentLink: vi.fn(async () => `0x${'ef'.repeat(32)}`),
+}));
 const BASE = 1_700_000_000;
 const HEAD = 100_000_000n;
 // block n is stamped BASE + 2n seconds, so an hour is exactly 1800 blocks
@@ -18,6 +22,7 @@ vi.mock('@bathom/shared', async (orig) => ({
   }),
   replayHour: mocks.replayHour,
   attestMeterHour: mocks.attestMeterHour,
+  attestPaymentLink: mocks.attestPaymentLink,
 }));
 
 import { parseConfig } from '../src/config';
@@ -58,6 +63,7 @@ function setup(pinned: Hex = `0x${'00'.repeat(32)}`) {
     meterUid: vi.fn(async (h: string) => (reports.get(h)?.meter_uid as Hex) ?? null),
     upsertHourReport: vi.fn(async (r: { hour_start: string }) => void reports.set(r.hour_start, r)),
     recordPayment: vi.fn(async (r: Record<string, unknown>) => void payments.push(r)),
+    readLink: vi.fn(async () => null),
   };
   const config = parseConfig({
     PAYER_PRIVATE_KEY: `0x${'22'.repeat(32)}`,
@@ -134,7 +140,7 @@ describe('hourly runner', () => {
     });
   });
 
-  it('meters exactly the hour, writes one report, stubs end as hsp_not_wired', async () => {
+  it('meters exactly the hour, writes one report, an empty hour ends as skipped_zero', async () => {
     const { ctx: c0, reports } = await goodSetup();
     const { ctx, error } = await runHour(c0);
     expect(error).toBeUndefined();
@@ -142,7 +148,7 @@ describe('hourly runner', () => {
       vault: operator.address,
     });
     expect(ctx.meterUid).toBe(UID);
-    expect(ctx.status).toBe('hsp_not_wired');
+    expect(ctx.status).toBe('skipped_zero'); // the replay has no position, so nothing is owed
     expect(reports.get(HOUR_START.toISOString())).toMatchObject({
       meter_uid: UID,
       blocks_total: 1800,

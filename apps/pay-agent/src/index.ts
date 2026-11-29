@@ -5,6 +5,7 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { parseConfig } from './config';
 import { createDb } from './db';
 import { runHour, type HourCtx } from './hourly';
+import { createJournal } from './journal';
 
 const HOUR_MS = 3_600_000;
 const SETTLE_MS = 60_000; // the hour's last block must be final before it is metered
@@ -42,6 +43,10 @@ if (flag > 0) {
     throw new Error('--hour needs an ISO time on the hour, e.g. 2026-12-01T10:00:00Z');
   process.exit((await run(hour)) ? 0 : 1);
 }
+
+// A crash after submit_payment leaves an open journal row; rerunning its hour polls it and links it, never re-orders.
+const journal = createJournal(db, config.PINNED_TERMS_HASH, config.JOURNAL_FILE);
+for (const rec of await journal.resumePending()) await run(new Date(rec.hourStart));
 
 const stop = new AbortController();
 process.on('SIGTERM', () => stop.abort());

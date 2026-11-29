@@ -1,5 +1,34 @@
-// Stub until T26 wires the real stage.
-export const run = async () => ({
-  next: 'done' as const,
-  patch: { status: 'hsp_not_wired' },
-});
+import type { Address } from 'viem';
+import type { HourCtx } from '../hourly';
+import { ClientMandateSchema, checkMandate, verifyMandateSig } from '../mandate';
+
+const IN_FLIGHT = ['ordered', 'prepared', 'finalized', 'submitted'];
+
+export async function run(ctx: HourCtx) {
+  const { terms, termsHash, result } = ctx;
+  if (!terms || !termsHash || !result) throw new Error('mandate: ctx is missing terms or result');
+  const { db, now } = ctx.deps;
+  const hour = ctx.hourStart.toISOString();
+  const pause = (reason: string) => ({
+    next: 'done' as const,
+    patch: { status: 'paused_for_owner', statusReason: reason },
+  });
+
+  // An order already placed (or paid) was approved when it was placed; a lapsed mandate must not strand it.
+  const prior = await db.readPayment(termsHash, hour);
+  if (prior && (IN_FLIGHT.includes(prior.stage) || prior.status === 'payment-safe'))
+    return { next: 'hsp' as const };
+
+  const raw = await db.clientMandate();
+  if (!raw) return pause('no_mandate');
+  const mandate = ClientMandateSchema.parse(raw);
+  if (!(await verifyMandateSig(mandate))) return pause('mandate_sig');
+  const check = checkMandate(mandate, {
+    owedMicros: result.owedUsdMicros,
+    payTo: terms.pay_to as Address,
+    termsHash,
+    dayTotalMicros: await db.paidToday(hour),
+    now: now(),
+  });
+  return check.ok ? { next: 'hsp' as const } : pause(check.rule);
+}
