@@ -1,4 +1,5 @@
 export * from './chains';
+export * from './schemas/common';
 export * from './schemas/terms';
 export * from './schemas/mandate';
 export * from './schemas/proposal';

@@ -92,6 +92,7 @@ create table strategy_params (
 
 create table client_mandate (
   id               bigint generated always as identity primary key,
+  owner            text not null, -- client owner wallet; owner_sig must recover to it
   max_usd_per_hour numeric not null,
   max_usd_per_day  numeric not null,
   payee_allowlist  jsonb not null,

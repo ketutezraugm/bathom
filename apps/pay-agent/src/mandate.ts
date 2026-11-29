@@ -1,5 +1,4 @@
 import {
-  isAddress,
   isAddressEqual,
   keccak256,
   recoverMessageAddress,
@@ -9,10 +8,7 @@ import {
   type LocalAccount,
 } from 'viem';
 import { z } from 'zod';
-
-// Same shapes as packages/shared schemas/common.ts, which the shared index does not export.
-const address = z.string().refine((s): s is Address => isAddress(s), 'invalid address');
-const hex = z.string().regex(/^0x[0-9a-fA-F]*$/, 'invalid hex') as z.ZodType<Hex>;
+import { address, hex } from '@bathom/shared';
 
 // DB numeric strings ("2.00") become USD micros; more than 6 decimals would lose money silently.
 const usdMicros = z

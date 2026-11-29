@@ -46,8 +46,8 @@ select timestamptz '2026-11-27 00:00+00' + i * interval '2 hours 20 minutes', 90
        'seed'
 from generate_series(0, 19) i, lateral (select (array['recentre','recentre','swap','recentre','swap','trip','recentre','revert','recentre','pause'])[i % 10 + 1] as k) t;
 
-insert into client_mandate (max_usd_per_hour, max_usd_per_day, payee_allowlist, pinned_terms_hash, owner_sig, valid_until, source)
-select 2.00, 24.00, '["0x0000000000000000000000000000000000000001"]', terms_hash, '0x' || repeat('00', 65), timestamptz '2026-12-10 00:00+00', 'seed'
+insert into client_mandate (owner, max_usd_per_hour, max_usd_per_day, payee_allowlist, pinned_terms_hash, owner_sig, valid_until, source)
+select '0x0000000000000000000000000000000000000002', 2.00, 24.00, '["0x0000000000000000000000000000000000000001"]', terms_hash, '0x' || repeat('00', 65), timestamptz '2026-12-10 00:00+00', 'seed'
 from terms_history;
 
 insert into heartbeats (agent, ts, block, status, version, source) values

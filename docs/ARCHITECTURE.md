@@ -390,7 +390,7 @@ All times `timestamptz`. Writes only via service role. RLS enabled on every tabl
 | `payments` | `id`, `hour_start`, `terms_hash`, `status`, `flow_id`, `payment_request_id`, `hsp_tx_hash`, `link_uid`, `status_reason`, `stage`, `updated`; unique `(terms_hash, hour_start)` | Yes (no flow secrets) |
 | `proposals` | `id`, `ts`, `param`, `current`, `proposed`, `clamped bool`, `kind` (strategy/mandate), `status` (pending/confirmed/rejected/expired), `chat_msg_id` | No (operator) |
 | `strategy_params` | `id`, `ts`, `band_width_ticks`, `max_notional_usd`, `recentre_threshold_bps`, `swap_cap_usd`, `arb_threshold_bps`, `source_proposal` | No |
-| `client_mandate` | `id`, `max_usd_per_hour`, `max_usd_per_day`, `payee_allowlist jsonb`, `pinned_terms_hash`, `owner_sig`, `valid_until` | Yes (shows caps) |
+| `client_mandate` | `id`, `owner`, `max_usd_per_hour`, `max_usd_per_day`, `payee_allowlist jsonb`, `pinned_terms_hash`, `owner_sig`, `valid_until` | Yes (shows caps) |
 | `heartbeats` | `agent text pk`, `ts`, `block`, `status`, `version` | Yes |
 | `chat_log` | `id`, `ts`, `session`, `role`, `content`, `tool_calls jsonb`, `tokens_in`, `tokens_out`, `latency_ms` | No |
 | `terms_history` | `terms_hash pk`, `json`, `signature`, `first_seen` | Yes |
