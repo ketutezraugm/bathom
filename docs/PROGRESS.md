@@ -40,7 +40,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T29 `/api/chat` + proposals confirm/reject (78c900e)
 - [x] T30 mm-agent reads strategy params (6a411c1)
 - [x] T31 Console chat UI + diff + owner-sign path (e6cee41)
-- [ ] T32 Eval set (25 cases) + scorer
+- [ ] T32 Eval set (25 cases) + scorer (merged 9c2d3df; dry run 25/25; live run needs ANTHROPIC_API_KEY)
 - [ ] T33 `bathom-verify` CLI
 - [x] T44 `render.yaml` + CI workflow (2c4a8f2; Dockerfile build waits for T19)
 - [ ] T45 Sentry, health, footer heartbeats, flags, gas alert
@@ -50,7 +50,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 ## M2b remaining Must (by 12-02 12:00 WIB feature freeze)
 
 - [x] T34 Arb step + APRO off-chain read (95a5ce1)
-- [ ] T35 Console vault page + owner buttons
+- [ ] T35 Console vault page + owner buttons (merged 9c2d3df; Pause on a fork not yet recorded)
 - [x] T36 Revert-demo + record-action scripts (18b7bb3; fork run)
 - [ ] T37 HUMAN-CONFIRM deliberate reverted mainnet tx
 - [ ] T38 HUMAN-CONFIRM pause one full hour, then unpause
