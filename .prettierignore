@@ -8,3 +8,4 @@ package-lock.json
 *.sol
 *.md
 .claude
+next-env.d.ts

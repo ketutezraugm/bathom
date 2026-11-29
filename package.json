@@ -14,7 +14,7 @@
     "setup": "tsx scripts/setup.ts",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/web",
     "test:unit": "vitest run --exclude \"**/*.int.test.ts\" --exclude \"**/*.fork.test.ts\"",
     "test:fork": "npm test -w packages/contracts --if-present",
     "eval": "tsx evals/run.ts",
