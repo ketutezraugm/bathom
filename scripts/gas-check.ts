@@ -40,7 +40,8 @@ let low = false;
 for (const [name, address] of wallets) {
   const balance = await getClient().getBalance({ address });
   const spent = await spent24h(address);
-  const days = spent === 0n ? Infinity : Number((balance * 100n) / spent) / 100;
+  const days =
+    balance === 0n ? 0 : spent === 0n ? Infinity : Number((balance * 100n) / spent) / 100;
   console.log(
     `${name} ${address}: ${formatEther(balance)} HSK, ${formatEther(spent)} HSK/24h, ${days === Infinity ? 'no spend' : `${days.toFixed(1)} days left`}`,
   );
