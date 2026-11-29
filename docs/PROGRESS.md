@@ -25,7 +25,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T18 HUMAN-CONFIRM register EAS schemas
 - [ ] T19 pay-agent runner + terms/meter/attest stages
 - [x] T20 Web scaffold + public API routes (269d978)
-- [ ] T21 Public page: hero, slider, feed, reports
+- [x] T21 Public page: hero, slider, feed, reports (02a5793)
 - [ ] T50 Public liquidity-by-price chart (with/without toggle)
 - [ ] T22 M1 smoke gate (agents live, page, attestation)
 
