@@ -6,6 +6,7 @@ import type { FeedItem, Report, Snapshot, TickInfo } from '../../lib/data';
 import { impactFor, poolState } from '../../lib/impact-client';
 import DepthChart from './DepthChart';
 import { Feed, Reports } from './Lists';
+import OutsideClients, { fetchOutsideClients, type OutsideClient } from './OutsideClients';
 import s from './public.module.css';
 
 const usd = (n: number) =>
@@ -40,6 +41,7 @@ export default function Live() {
   const ticks = usePoll<TickInfo[]>(fetchTicks, 30_000);
   const feed = usePoll<FeedItem[]>(fetchFeed, 30_000);
   const reports = usePoll<Report[]>(fetchReports, 60_000);
+  const outside = usePoll<OutsideClient[]>(fetchOutsideClients, 60_000);
   const [size, setSize] = useState(200);
   const [sell, setSell] = useState(true);
 
@@ -166,6 +168,11 @@ export default function Live() {
       <section className={s.section} aria-labelledby="reports">
         <h2 id="reports">Hourly reports</h2>
         <Reports items={reports.value} failed={reports.failed} />
+      </section>
+
+      <section className={s.section} aria-labelledby="outside">
+        <h2 id="outside">Outside clients</h2>
+        <OutsideClients items={outside.value} failed={outside.failed} />
       </section>
     </>
   );

@@ -6,10 +6,11 @@ const ConfigSchema = EnvSchema.pick({
   VAULT_ADDRESS: true,
   TERMS_URL: true,
   PINNED_TERMS_HASH: true,
-  SUPABASE_URL: true,
-  SUPABASE_SERVICE_ROLE_KEY: true,
   HSP_LIVE: true,
 }).extend({
+  // Both absent means client mode: an outside client's run writes nothing to our database.
+  SUPABASE_URL: EnvSchema.shape.SUPABASE_URL.optional(),
+  SUPABASE_SERVICE_ROLE_KEY: EnvSchema.shape.SUPABASE_SERVICE_ROLE_KEY.optional(),
   RPC_URL: EnvSchema.shape.RPC_URL.optional(), // the shared client defaults it
   // The Docker volume of apps/pay-agent/Dockerfile; a relative default would be lost on restart.
   JOURNAL_FILE: EnvSchema.shape.JOURNAL_FILE.default('/var/lib/bathom/journal.json'),
