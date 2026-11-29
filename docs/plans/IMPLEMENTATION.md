@@ -89,17 +89,19 @@ Each line has its pinning test in the named task.
 | T41 | Demo mode in web | M2b | T40, T21 | 9 | `apps/web/{lib/demo.ts,app/api/demo/hour/route.ts}`, `lib/data.ts` (edit), `test/demo.test.ts` | 2 |
 | T42 | Client console + over-cap approve (F9) | M2b | T26, T28 | 6 | `apps/web/{app/client/**,app/api/client/approve/**}`, `test/approve.test.ts` | 2.5 |
 | T43 | Playwright e2e, public happy path | M2b | T21, T41 | 10 | `apps/web/{e2e/**,playwright.config.ts}` | 2 |
+| T48 | Post-deploy e2e + scheduled prod smoke | M2b | T43, T47 | 11 | `.github/workflows/smoke.yml` | 1.5 |
+| T49 | README | M2b | T22, T33 | 5 | `README.md` | 1.5 |
 
 ## M1: demo slice
 
 ### T01 Root scaffold + shared skeleton
 - [ ] 1. Create root `package.json` (workspaces `packages/*`, `apps/*`; scripts `lint typecheck test:unit test:fork eval deploy:vault`), tsconfig base, eslint, prettier, root vitest config including `packages/*/test/**` and `apps/*/test/**`, `.env.example` (names only, grouped per ARCHITECTURE 13).
-- [ ] 2. Install every shared dependency once at the root (versions in Tech Stack) so later tasks edit no dependency list except their own new `package.json`.
+- [ ] 2. Install every shared dependency once at the root (versions in Tech Stack) so later tasks edit no dependency list except their own new `package.json`. Add `.npmrc` with `save-exact=true` (exact pins), MIT `LICENSE`, and a `setup` script (copies `.env.example` to `.env` if missing, runs Supabase seed when configured).
 - [ ] 3. `packages/shared`: `chains.ts` (constants from Global Constraints), `schemas/terms.ts` (fields per ARCHITECTURE 6.1), `schemas/mandate.ts`, `schemas/proposal.ts` (`param` enum: `band_width_ticks max_notional_usd recentre_threshold_bps swap_cap_usd arb_threshold_bps pool`), `schemas/env.ts`. `index.ts` re-exports `./chain`, `./eas`, `./terms`, `./flags`; each stub is `export {}`.
 - [ ] 4. Test `shared/test/schemas.test.ts`: the example terms parses; an extra field is rejected.
 - Produces: `TermsSchema`, `MandateSchema`, `StrategyParamsSchema`, `ProposalInput`.
 
-Done: `npm run typecheck && npx vitest run packages/shared` exits 0.
+Done: `npm run typecheck && npx vitest run packages/shared` exits 0; `npm install && npm run setup` succeeds on a fresh clone.
 
 ### T02 Vault port + TWAP reference + rebalance mandate
 - [ ] 1. Copy `spikes/vault-fork` (contracts, lib, test, hardhat config) into `packages/contracts`. Move `test/vault.js` fixtures to `test/helpers.js`. Set `chains: {177: {hardforkHistory: {cancun: 0}}}` and `FORK_BLOCK` from env. The 8 spike tests must pass before any edit.
@@ -225,7 +227,7 @@ Done: `node -e` reading the EAS schema registry for each UID prints the expected
 Done: `npx vitest run apps/pay-agent/test/hourly.test.ts` green.
 
 ### T20 Web scaffold + public API routes
-- [ ] 1. Next.js app with every web dependency installed (`@sentry/nextjs`, `@anthropic-ai/sdk`, `@playwright/test` included so later web tasks edit no dependency list). `layout.tsx` renders `components/Footer.tsx` (a stub that T45 overwrites).
+- [ ] 1. Next.js app with every web dependency installed (`@sentry/nextjs`, `@anthropic-ai/sdk`, `@playwright/test` included so later web tasks edit no dependency list). `layout.tsx` renders `components/Footer.tsx` (a stub that T45 overwrites). Create `styles/tokens.css` (neutral grey, system font; every color, size, spacing, radius, shadow and duration as a CSS variable) and `components/Icon.tsx` (`<Icon name>` rendering a neutral placeholder box); later web tasks use only these. eslint rule or grep check in CI: no hex/rgb or px literals outside `tokens.css`.
 - [ ] 2. Routes per ARCHITECTURE 11: `snapshot` (cache 5 s, last good snapshot kept in memory with a timestamp), `ticks` (30 s), `feed`, `reports`, `terms` (also served at `/.well-known/bathom-terms.json` via a `next.config.ts` rewrite). Reads use the anon key; chain reads use `shared/chain`.
 - [ ] 3. Handler test with stubbed readers: snapshot returns the last good copy with `stale: true` when the reader throws.
 
@@ -380,6 +382,8 @@ Done: `npx vitest run packages/meter/test/demo-hour.test.ts` green.
 - [ ] 1. `?demo=1` or `DEMO_MODE_DEFAULT=1`: `lib/data.ts` reads `/api/demo/hour`; the slider uses the recorded tick map; the label `Replay of recorded hour, not live` is persistent; seed rows show only in demo mode.
 - [ ] 2. Test: with network requests blocked, the data layer returns the recorded hour.
 
+- [ ] Add `npm run demo:reset` (and a console button calling the same route): clears demo session state and chat history, reloads the seeded hour (docs/LAUNCH.md 2.4).
+
 Done: `npx vitest run apps/web/test/demo.test.ts` green.
 
 ### T42 Client console + over-cap approve (F9)
@@ -392,6 +396,16 @@ Done: `npx vitest run apps/web/test/approve.test.ts` green.
 - [ ] 1. One test in demo mode, fresh context, no login: hero numbers visible; moving the slider changes the impact text; the feed has a line with a tx link; a report row links its attestation; the demo label is present.
 
 Done: `npx playwright test -c apps/web/playwright.config.ts` exits 0.
+
+### T48 Post-deploy e2e + scheduled production smoke
+- [ ] 1. GitHub Actions: run the T43 test with `BASE_URL` = live URL after each Render deploy (deploy hook or `workflow_dispatch`), plus a cron smoke (daily; hourly from 2026-12-03 00:00 to 12-06 23:00 UTC) that checks `/health`, heartbeat age under 120 s, and the latest hour report under 2 h old. Failures email the owner.
+
+Done: a manual `workflow_dispatch` run against the live URL is green. (M2b, depends T43, T47; owns `.github/workflows/smoke.yml`; 1.5 h)
+
+### T49 README
+- [ ] 1. README: one-paragraph story with measured numbers, live link, verify-it-yourself (`npx bathom-verify <uid>`, Blockscout links), architecture diagram from ARCHITECTURE, setup (`npm install && npm run setup`), test commands, honest-scope table, tracks. Hero image and GIF slots left for the design pass. Verified on a clean clone.
+
+Done: fresh clone + README setup steps run green; every link resolves. (M2b, depends T22, T33; owns `README.md`; 1.5 h)
 
 ## Should tier (optional; start only after the M1 and M2a gates pass; cut in the order S4, S3, S2, S1)
 
@@ -408,4 +422,4 @@ Done for each: its own test passes (`npm test -w packages/contracts -- --grep ap
 
 - Coverage: S-VAULT-1..7 and 5b (T02-T04), S-METER-1..3 (T09, T10, T12), S-ATTEST-1 (T17), S-PAY-1..3 (T25, T26, T24), S-TERMS-1 (T16), S-CHAT-1 (T27, T29, T32), S-WEB-1..2 (T21, T43), S-VERIFY-1 (T33), S-DEMO-1 (T41), S-TEST (T44). Flows F1 (T21), F2 (T15), F3 (T34), F4 (T36, T37), F5 (T04, T35, T38), F6 and F7 (T19, T26, T38), F8 (T27-T31), F9 (T42), F10 (T33), F-DEMO (T40, T41). Flags and observability T45; deploy and rollback T44, T46, T47.
 - ARCHITECTURE section 17 open items are resolved inside tasks: observe cost (T11), replay exactness (T12), EAS open attester and gas (T17), router vs pool swap (T03), console auth (T28).
-- Out of this plan: video, README, roadmap and submission copy, and the 12-01 design pass.
+- Out of this plan: video, roadmap and submission copy (docs/LAUNCH.md, docs/submission/), and the 12-01 design pass.

@@ -1,6 +1,6 @@
 # HANDOFF
 
-Resume (planning): `Read docs/HANDOFF.md, then run Stage 4 of docs/PLAYBOOK.md`
+Resume (planning): `Read docs/HANDOFF.md, then run Stage 5 of docs/PLAYBOOK.md`
 Resume (build, can run in parallel): `Read CLAUDE.md and docs/HANDOFF.md, then run Phase 13 of docs/PLAYBOOK.md for milestone M1, starting with the wave-0/1 critical-path tasks in docs/plans/IMPLEMENTATION.md`
 
 ## Key facts
@@ -15,6 +15,7 @@ Resume (build, can run in parallel): `Read CLAUDE.md and docs/HANDOFF.md, then r
 
 ## Current state
 - **Stage 3 done (2026-11-29).** Phases 4-6 complete: spikes (docs/research/SPIKES.md), PRD.md, ARCHITECTURE.md, plans/IMPLEMENTATION.md (52 tasks, ~103 agent-h vs ~87 wall-clock h: needs 2-4 parallel lanes), CLAUDE.md, DECISIONS.md, PROGRESS.md. Phase 4 gate approved 11-29 with defaults.
+- **Stage 4 (Phases 7-8) drafted 2026-11-29, at gate:** docs/LAUNCH.md (surfaces, live demo plan, real-users plan), docs/submission/WRITEUP.md, docs/submission/PITCH.md (120 s script + 15 Q&A); code quality bar in CLAUDE.md; plan gained T48 (post-deploy + scheduled smoke), T49 (README), token file + `<Icon>` in T20, exact pins/LICENSE/setup in T01, `demo:reset` in T41. All surface sizes and video/slot limits `unverified`.
 - No product code yet. Spike code in `spikes/` is reference to port.
 - HSP: user added home IP <home IP> to the public QA sheet on 11-29; waiting for ✅. Then run `spikes/hsp-mcp` (`npx tsx --env-file=.env pay.ts 1 <pay_to>`; needs payer key + test USDC).
 

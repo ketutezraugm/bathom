@@ -16,7 +16,18 @@ Hackathon entry (HSK Chain Horizon, Seoul; solo; deadline 2026-12-03 11:00 WIB).
 - The LLM (`claude-opus-5-5`) reads state and proposes changes; no tool it can call signs or moves funds.
 - Copy: plain, numerate, limits before results. No profit or APY claims.
 - Every unverified claim in docs or UI is marked `unverified` until checked.
-- Code quality: one experienced engineer's style, small modules, no speculative abstractions, comments explain why. Full TDD for money, security and parser logic (vault mandate, meter, payment mandate, terms signature, journal); one runnable check for other non-trivial logic. Full bar added in Phase 8.
+
+## Code quality bar
+Judges read the repo. Every change meets this before it counts as done.
+- **Style:** one experienced engineer's voice: consistent names, small focused modules, the shortest code that works. One implementation means no interface; one caller means no helper file. Comments say why, in one line. Delete dead code instead of commenting it out.
+- **Types and lint:** TypeScript `strict`, eslint + prettier, zero warnings; CI fails on any.
+- **Trust boundaries:** validate with zod at every input (HTTP routes, terms JSON, HSP responses, LLM tool calls, env). Errors propagate with context; a catch either handles the case or rethrows.
+- **Tests:** full TDD for money, security and parser logic (vault mandate, meter math, payment mandate check, terms signature, journal/resume, chat clamp). One meaningful runnable check for other non-trivial logic; none for trivial edits. One Playwright e2e of the public happy path, run in CI on every PR and against the live URL after each deploy; a scheduled smoke test hits production daily, hourly 12-03 to 12-06. The chat eval (`npm run eval`) runs in CI when a prompt, tool or model changes and fails below 22/25 or on any cap breach.
+- **Security:** no secrets in the repo (`.env.example` only); least-privilege keys; RLS on every Supabase table; rate limits and spend caps on public endpoints and the Claude key.
+- **Repo:** one-command local setup (`npm install && npm run setup`) verified on a clean checkout; migrations in `supabase/migrations`; exact-pinned dependencies with the lockfile; MIT LICENSE; small human commits through the build; a tidy root.
+- **Design-ready UI:** every color, font, size, spacing, radius, shadow and duration comes from `apps/web/styles/tokens.css`; components reference tokens only. The placeholder theme is neutral grey on the system font. Icons go through one `<Icon name>` component that renders a neutral placeholder until the Claude Design set lands; assets come only from the Claude Design export into `apps/web/assets/` with a one-line source note. Headless primitives (Radix, React Aria) and a chart renderer restyled through tokens are fine. Conventional layouts; motion waits for design tokens.
+- **Interaction basics:** every interactive element has focus-visible, disabled and loading states, feedback within 100 ms, and skeletons for loading.
+- **Done means shown:** run the task's done-command and paste the output before ticking PROGRESS.md.
 
 ## Subagents
 Every Agent call sets `model` and `effort`: Haiku/low for fetch and extract, Sonnet/medium for implementation and drafts, Opus only as reviewer. Implementers work in a git worktree on branch `task/<ID>` and touch only the files their task owns.

@@ -59,6 +59,9 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T42 Client console + over-cap approve (F9)
 - [ ] T43 Playwright e2e, public happy path
 
+- [ ] T48 Post-deploy e2e + scheduled production smoke
+- [ ] T49 README
+
 ## Should (only after M2b)
 
 - [ ] S1 24-48 h run history page (F14): hourly rollup chart and report list
