@@ -4,23 +4,23 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 
 ## M1 demo slice (by 11-30 12:00 WIB)
 
-- [ ] T01 Root scaffold + shared skeleton
-- [ ] T02 Vault port + TWAP reference + rebalance mandate
-- [ ] T03 Vault `swap`: cooldown, dev cap, slippage
+- [x] T01 Root scaffold + shared skeleton (697b305)
+- [x] T02 Vault port + TWAP reference + rebalance mandate (208fd1e)
+- [x] T03 Vault `swap`: cooldown, dev cap, slippage (9a4cbc2)
 - [ ] T04 Vault trip, pause, withdraw-hwm, access, ABI export
 - [ ] T05 Deploy, verify, inspect, first-mint scripts
 - [ ] T06 HUMAN-CONFIRM deploy vault + Blockscout verify
 - [ ] T07 HUMAN-CONFIRM fund vault ($100-200)
 - [ ] T07b HUMAN-CONFIRM first mint
-- [ ] T08 Meter package + V3 math port
-- [ ] T09 Meter in-band check + hour aggregate
-- [ ] T10 Meter counterfactual impact
-- [ ] T11 Chain readers (client, snapshot, ticks, ABIs)
+- [x] T08 Meter package + V3 math port (51f73ff)
+- [x] T09 Meter in-band check + hour aggregate (a02ba86)
+- [x] T10 Meter counterfactual impact (eae260c)
+- [x] T11 Chain readers (client, snapshot, ticks, ABIs) (00a2d70)
 - [ ] T12 Hour replay from logs
-- [ ] T13 Supabase schema, RLS, seed
+- [x] T13 Supabase schema, RLS, seed (18db3c9)
 - [ ] T14 mm-agent policy (pure)
 - [ ] T15 mm-agent loop + vault client + heartbeat
-- [ ] T16 Signed terms (sign, verify, publish)
+- [x] T16 Signed terms (sign, verify, publish) (37e76f5)
 - [ ] T17 EAS lib (register, attest, read)
 - [ ] T18 HUMAN-CONFIRM register EAS schemas
 - [ ] T19 pay-agent runner + terms/meter/attest stages
