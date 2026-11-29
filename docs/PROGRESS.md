@@ -7,8 +7,8 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T01 Root scaffold + shared skeleton (697b305)
 - [x] T02 Vault port + TWAP reference + rebalance mandate (208fd1e)
 - [x] T03 Vault `swap`: cooldown, dev cap, slippage (9a4cbc2)
-- [ ] T04 Vault trip, pause, withdraw-hwm, access, ABI export
-- [ ] T05 Deploy, verify, inspect, first-mint scripts
+- [x] T04 Vault trip, pause, withdraw-hwm, access, ABI export (9848a3e)
+- [x] T05 Deploy, verify, inspect, first-mint scripts (fork dry run)
 - [ ] T06 HUMAN-CONFIRM deploy vault + Blockscout verify
 - [ ] T07 HUMAN-CONFIRM fund vault ($100-200)
 - [ ] T07b HUMAN-CONFIRM first mint
@@ -19,7 +19,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T12 Hour replay from logs
 - [x] T13 Supabase schema, RLS, seed (18db3c9)
 - [x] T14 mm-agent policy (pure) (07909b2)
-- [ ] T15 mm-agent loop + vault client + heartbeat
+- [ ] T15 mm-agent loop + vault client + heartbeat (merged e14dcea; loop test 7/7; dev:fork run waits for Supabase)
 - [x] T16 Signed terms (sign, verify, publish) (37e76f5)
 - [x] T17 EAS lib (register, attest, read) (08511a9)
 - [ ] T18 HUMAN-CONFIRM register EAS schemas
