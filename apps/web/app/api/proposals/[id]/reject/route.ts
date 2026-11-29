@@ -1,6 +1,6 @@
-import { handleReject, liveDeps } from '../../../../../lib/chat/runner';
+import { handleReject, liveDeps, unauthorized } from '../../../../../lib/chat/runner';
 
 export const dynamic = 'force-dynamic';
 
 export const POST = async (req: Request, ctx: { params: Promise<{ id: string }> }) =>
-  handleReject(req, (await ctx.params).id, liveDeps());
+  unauthorized(req) ?? handleReject(req, (await ctx.params).id, liveDeps());

@@ -219,7 +219,7 @@ export async function runChat(messages: ChatMessage[], deps: RunDeps): Promise<C
 const fail = (error: string, status: number) => Response.json({ error }, { status });
 
 /** A 401 response, or undefined for a valid operator session. */
-function unauthorized(req: Request) {
+export function unauthorized(req: Request) {
   try {
     requireOperator(req);
   } catch (e) {
