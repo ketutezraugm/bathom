@@ -8,7 +8,7 @@ const NO_REASON = ethers.ZeroHash;
 describe('mandate', function () {
   let c, mid, ref;
   const rb = (lo, hi, a0 = BTC, a1 = USD(100), signer = c.op) =>
-    c.vault.connect(signer).rebalance(lo, hi, a0, a1, 0, 0, NO_REASON);
+    c.vault.connect(signer).rebalance(lo, hi, a0, a1, 0, 0, false, 0, 0, NO_REASON);
 
   before(async () => {
     c = await setup();
@@ -86,7 +86,7 @@ describe('mandate', function () {
     );
     const [lo, hi] = band(mid, 120);
     await expect(
-      w.vault.connect(w.op).rebalance(lo, hi, 1n, 1n, 0, 0, NO_REASON),
+      w.vault.connect(w.op).rebalance(lo, hi, 1n, 1n, 0, 0, false, 0, 0, NO_REASON),
     ).to.be.revertedWithCustomError(w.vault, 'TwapUnavailable');
   });
 
@@ -94,7 +94,7 @@ describe('mandate', function () {
     const w = await setup();
     const idle = await w.vault.value();
     const [lo, hi] = band(mid, 120);
-    await w.vault.connect(w.op).rebalance(lo, hi, BTC, USD(100), 0, 0, NO_REASON);
+    await w.vault.connect(w.op).rebalance(lo, hi, BTC, USD(100), 0, 0, false, 0, 0, NO_REASON);
     expect(await w.vault.value()).to.be.closeTo(idle, idle / 100n); // mint rounding and TWAP vs spot, under 1%
   });
 });

@@ -14,7 +14,13 @@ interface IPool {
     function token1() external view returns (address);
     function fee() external view returns (uint24);
     function tickSpacing() external view returns (int24);
+    function slot0() external view returns (uint160 sqrtPriceX96, int24 tick);
     function observe(uint32[] calldata secondsAgos) external view returns (int56[] memory, uint160[] memory);
+}
+/// SwapRouter02: exactInputSingle has no deadline field.
+interface IRouter {
+    struct Params { address tokenIn; address tokenOut; uint24 fee; address recipient; uint256 amountIn; uint256 amountOutMinimum; uint160 sqrtPriceLimitX96; }
+    function exactInputSingle(Params calldata) external payable returns (uint256);
 }
 interface INPM {
     struct MintParams {
@@ -56,6 +62,7 @@ contract BathomVault {
         uint16 stopLossBps;
     }
 
+    event Swapped(bool zeroForOne, uint256 amountIn, uint256 amountOut, uint160 priceBefore, uint160 priceAfter, bytes32 reasonHash);
     event Rebalanced(uint256 tokenId, int24 lo, int24 hi, uint256 a0, uint256 a1, bytes32 reasonHash);
 
     uint16 public constant MAX_WIDTH_TICKS = 1000;
@@ -63,6 +70,7 @@ contract BathomVault {
     uint256 private constant Q96 = 1 << 96;
 
     INPM public immutable npm;
+    IRouter public immutable router;
     IPool public immutable pool;
     address public immutable token0;
     address public immutable token1;
@@ -71,30 +79,40 @@ contract BathomVault {
     address public operator;
     bool public paused;
     uint256 public tokenId;
+    uint256 public lastSwapBlock;
     Mandate public mandate;
 
-    constructor(address _npm, address _pool, address _operator, Mandate memory m) {
+    constructor(address _npm, address _router, address _pool, address _operator, Mandate memory m) {
         if (m.maxWidthTicks > MAX_WIDTH_TICKS || m.maxNotionalUsd > MAX_NOTIONAL_USD) revert BadMandate();
-        npm = INPM(_npm); pool = IPool(_pool); owner = msg.sender; operator = _operator; mandate = m;
+        npm = INPM(_npm); router = IRouter(_router); pool = IPool(_pool); owner = msg.sender; operator = _operator; mandate = m;
         token0 = IPool(_pool).token0(); token1 = IPool(_pool).token1(); tickSpacing = IPool(_pool).tickSpacing();
     }
 
     modifier onlyOwner() { if (msg.sender != owner) revert NotOwner(); _; }
 
-    function rebalance(
-        int24 lo, int24 hi, uint256 a0, uint256 a1, uint256 min0, uint256 min1, bytes32 reasonHash
-    ) external {
+    modifier onlyOperator() {
         if (msg.sender != operator) revert NotOperator();
         if (paused) revert Paused();
+        _;
+    }
+
+    /// Exit, optional ratio swap (swapIn = 0 skips), then mint the band from the amounts given.
+    function rebalance(
+        int24 lo, int24 hi, uint256 a0, uint256 a1, uint256 min0, uint256 min1,
+        bool swapZeroForOne, uint256 swapIn, uint256 swapMinOut, bytes32 reasonHash
+    ) external onlyOperator {
         (uint160 sqrtRef,) = referencePrice();
         _check(mandate, sqrtRef, lo, hi, a0, a1);
         _exit();
-        IERC20(token0).approve(address(npm), a0);
-        IERC20(token1).approve(address(npm), a1);
-        (uint256 id,, uint256 used0, uint256 used1) = npm.mint(INPM.MintParams(token0, token1, pool.fee(), lo, hi,
-            a0, a1, min0, min1, address(this), block.timestamp));
-        tokenId = id;
-        emit Rebalanced(id, lo, hi, used0, used1, reasonHash);
+        if (swapIn > 0) _swap(swapZeroForOne, swapIn, swapMinOut, mandate.maxNotionalUsd / 2, reasonHash);
+        _mint(lo, hi, a0, a1, min0, min1, reasonHash);
+    }
+
+    function swap(bool zeroForOne, uint256 amountIn, uint256 minOut, bytes32 reasonHash) external onlyOperator {
+        uint256 next = lastSwapBlock + mandate.swapCooldownBlocks;
+        if (block.number < next) revert SwapCooldown(next - block.number);
+        lastSwapBlock = block.number;
+        _swap(zeroForOne, amountIn, minOut, mandate.maxSwapUsd, reasonHash);
     }
 
     function pause() external onlyOwner { _exit(); paused = true; }
@@ -136,6 +154,42 @@ contract BathomVault {
 
     function _toUsd(uint256 amount0, uint256 sqrtP) internal pure returns (uint256) {
         return FullMath.mulDiv(FullMath.mulDiv(amount0, sqrtP, Q96), sqrtP, Q96);
+    }
+
+    // Route: SwapRouter02 (spike gas 126k bare, 200k here with TWAP, caps and approvals); no callback to authenticate, so kept over pool.swap.
+    function _swap(bool zeroForOne, uint256 amountIn, uint256 minOut, uint256 maxUsd, bytes32 reasonHash) internal {
+        (uint160 sqrtRef,) = referencePrice();
+        _checkIn(zeroForOne, amountIn, minOut, maxUsd, sqrtRef);
+        (uint160 before,) = pool.slot0();
+        (address tin, address tout) = zeroForOne ? (token0, token1) : (token1, token0);
+        IERC20(tin).approve(address(router), amountIn);
+        uint256 out = router.exactInputSingle(IRouter.Params(tin, tout, pool.fee(), address(this), amountIn, minOut, 0));
+        (uint160 sqrtAfter,) = pool.slot0();
+        _checkAfter(sqrtAfter, sqrtRef);
+        emit Swapped(zeroForOne, amountIn, out, before, sqrtAfter, reasonHash);
+    }
+
+    /// Size cap and slippage floor, both against the reference price.
+    function _checkIn(bool zeroForOne, uint256 amountIn, uint256 minOut, uint256 maxUsd, uint160 sqrtRef) internal pure {
+        uint256 usd6 = zeroForOne ? _toUsd(amountIn, sqrtRef) : amountIn;
+        if (usd6 > maxUsd) revert SwapTooLarge(usd6, maxUsd);
+        uint256 refOut = zeroForOne ? usd6 : FullMath.mulDiv(FullMath.mulDiv(amountIn, Q96, sqrtRef), Q96, sqrtRef);
+        if (minOut < refOut * 99 / 100) revert SwapSlippage();
+    }
+
+    function _checkAfter(uint160 sqrtAfter, uint160 sqrtRef) internal view {
+        uint256 diff = sqrtAfter > sqrtRef ? sqrtAfter - sqrtRef : sqrtRef - sqrtAfter;
+        uint256 dev = diff * 2e4 / sqrtRef;
+        if (dev > mandate.maxSwapDevBps) revert PriceTooFarFromReference(dev, mandate.maxSwapDevBps);
+    }
+
+    function _mint(int24 lo, int24 hi, uint256 a0, uint256 a1, uint256 min0, uint256 min1, bytes32 reasonHash) internal {
+        IERC20(token0).approve(address(npm), a0);
+        IERC20(token1).approve(address(npm), a1);
+        (uint256 id,, uint256 used0, uint256 used1) = npm.mint(INPM.MintParams(token0, token1, pool.fee(), lo, hi,
+            a0, a1, min0, min1, address(this), block.timestamp));
+        tokenId = id;
+        emit Rebalanced(id, lo, hi, used0, used1, reasonHash);
     }
 
     function _exit() internal {
