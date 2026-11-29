@@ -1,7 +1,9 @@
 {
   "name": "@bathom/contracts",
   "private": true,
-  "scripts": { "test": "hardhat test" },
+  "scripts": {
+    "test": "hardhat test"
+  },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "5.0.0",
     "hardhat": "2.30.0"

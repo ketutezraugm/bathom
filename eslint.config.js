@@ -9,7 +9,10 @@ export default tseslint.config(
   tseslint.configs.strict,
   {
     files: ['packages/contracts/**/*.js'],
-    languageOptions: { sourceType: 'commonjs', globals: { ...globals.node, ...globals.mocha } },
+    languageOptions: {
+      sourceType: 'commonjs',
+      globals: { ...globals.node, describe: 'readonly', it: 'readonly', before: 'readonly' },
+    },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
   { languageOptions: { globals: globals.node } },
