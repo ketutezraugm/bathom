@@ -43,7 +43,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T32 Eval set (25 cases) + scorer (merged 9c2d3df; dry run 25/25; live run needs ANTHROPIC_API_KEY)
 - [ ] T33 `bathom-verify` CLI (merged 208f7fc; 7 tests; live check on a real hour after T22)
 - [x] T44 `render.yaml` + CI workflow (2c4a8f2; pay-agent image builds as of 34391df)
-- [ ] T45 Sentry, health, footer heartbeats, flags, gas alert
+- [x] T45 Sentry, health, footer heartbeats, flags, gas alert (3d6f6d6)
 - [ ] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid)
 - [ ] T47 Deploy, health, rollback drill, uptime ping
 

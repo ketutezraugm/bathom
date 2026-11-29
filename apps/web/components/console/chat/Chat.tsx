@@ -14,7 +14,12 @@ async function askChat(messages: Pick<Msg, 'role' | 'content'>[]) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ messages }),
   });
-  if (!res.ok) throw new Error('Chat is unavailable. Controls still work.');
+  if (!res.ok) {
+    // 503 is the CHAT_ENABLED flag and 429 a rate or budget limit: show the server's own words.
+    const said = (await res.json().catch(() => null)) as { error?: string } | null;
+    const known = (res.status === 503 || res.status === 429) && said?.error;
+    throw new Error(known ? said.error : 'Chat is unavailable. Controls still work.');
+  }
   return (await res.json()) as { reply: string; proposals?: Proposal[] };
 }
 
