@@ -3,6 +3,7 @@ import { verifyMessage, type Hex } from 'viem';
 import { EnvSchema } from '@bathom/shared';
 
 const NONCE_TTL_MS = 5 * 60_000;
+const MAX_NONCES = 1000; // the nonce route is public; bound its memory
 const SESSION_TTL_S = 8 * 3600;
 export const COOKIE = 'bathom_op';
 
@@ -21,6 +22,8 @@ const messageFor = (nonce: string, expiresAt: number) =>
 export function issueNonce() {
   const now = Date.now();
   for (const [n, exp] of nonces) if (exp < now) nonces.delete(n);
+  // Map keeps insertion order, so the first key is the oldest nonce.
+  if (nonces.size >= MAX_NONCES) nonces.delete(nonces.keys().next().value as string);
   const nonce = randomBytes(16).toString('hex');
   const expiresAt = now + NONCE_TTL_MS;
   nonces.set(nonce, expiresAt);

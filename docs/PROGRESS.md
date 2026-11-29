@@ -36,7 +36,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T25 Client mandate check + signature (5c4466c)
 - [ ] T26 pay-agent zero, mandate, HSP, PaymentLink stages
 - [x] T27 Chat lib: tools, propose, clamp, prompt (d6dbc08)
-- [ ] T28 Operator auth (signed nonce)
+- [x] T28 Operator auth (signed nonce) (3ecd5d0)
 - [ ] T29 `/api/chat` + proposals confirm/reject
 - [ ] T30 mm-agent reads strategy params
 - [ ] T31 Console chat UI + diff + owner-sign path
