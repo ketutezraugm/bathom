@@ -14,8 +14,19 @@ export type Run = {
   /** undefined until the first block loads it from the db; null when nothing is in flight. */
   pending: ActionRow | null | undefined;
   lastRevert: { key: string; block: bigint } | null;
+  /** Strategy params held across blocks; the params step refreshes them. */
+  params: StrategyParams;
+  paramsReadAt: bigint;
+  paramsClampLog: string;
 };
-export const newRun = (): Run => ({ skips: 0, pending: undefined, lastRevert: null });
+export const newRun = (): Run => ({
+  skips: 0,
+  pending: undefined,
+  lastRevert: null,
+  params: { ...DEFAULT_PARAMS },
+  paramsReadAt: -1_000_000n,
+  paramsClampLog: '',
+});
 
 export type Ctx = {
   vault: VaultClient;
@@ -55,7 +66,7 @@ async function work(ctx: Ctx): Promise<void> {
   run.pending ??= await ctx.db.pendingAction();
   if (run.pending && (await settle(ctx, snap, run.pending))) return;
 
-  const c: StepCtx = { ...ctx, snap, state, params: { ...DEFAULT_PARAMS } };
+  const c: StepCtx = { ...ctx, snap, state, params: { ...ctx.run.params } };
   for (const step of steps) await step(c);
   await act(c, decide(policyCtx(c, snap.referenceTick)));
 }

@@ -1,13 +1,9 @@
 import type { Mandate, StrategyParams } from '@bathom/shared';
-import type { Run, StepCtx } from '../loop';
+import type { StepCtx } from '../loop';
 import { DEFAULT_PARAMS, TICK_SPACING } from '../policy';
 
 // latestParams is a network call: read every 5 blocks (10 s), which is still "next block" for a human.
 const READ_EVERY_BLOCKS = 5n;
-
-type Held = { params: StrategyParams; readAt: bigint; clampLog: string };
-// Params outlive a block but the loop rebuilds ctx each time, so they hang off the run.
-const held = new WeakMap<Run, Held>();
 
 const log = (msg: string, extra: object = {}) =>
   console.log(JSON.stringify({ at: new Date().toISOString(), msg, ...extra }));
@@ -26,21 +22,19 @@ function clamp(p: StrategyParams, m: Mandate): StrategyParams {
 /** A failed or malformed read keeps the previous params and never throws, so it adds nothing to the loop's skip count. */
 export async function step(ctx: StepCtx): Promise<void> {
   const { run, snap } = ctx;
-  let h = held.get(run);
-  if (!h) held.set(run, (h = { params: DEFAULT_PARAMS, readAt: -READ_EVERY_BLOCKS, clampLog: '' }));
-  if (snap.block - h.readAt >= READ_EVERY_BLOCKS) {
-    h.readAt = snap.block;
+  if (snap.block - run.paramsReadAt >= READ_EVERY_BLOCKS) {
+    run.paramsReadAt = snap.block;
     try {
       const row = await ctx.db.latestParams();
       const params = row ? clamp(row, ctx.state.mandate) : DEFAULT_PARAMS;
       const changed = row && JSON.stringify(params) !== JSON.stringify(row);
       const key = changed ? JSON.stringify({ row, params }) : '';
-      if (key && key !== h.clampLog) log('params clamped to mandate', { row, params });
-      h.clampLog = key;
-      h.params = params;
+      if (key && key !== run.paramsClampLog) log('params clamped to mandate', { row, params });
+      run.paramsClampLog = key;
+      run.params = params;
     } catch (e) {
       log('params read failed, keeping previous', { error: String(e) });
     }
   }
-  ctx.params = { ...h.params };
+  ctx.params = { ...run.params };
 }
