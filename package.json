@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "setup": "tsx scripts/setup.ts",
+    "verify": "tsx packages/verify/src/cli.ts",
     "lint": "eslint . --max-warnings 0 && prettier --check . && tsx scripts/check-tokens.ts",
     "check:tokens": "tsx scripts/check-tokens.ts",
     "format": "prettier --write .",
