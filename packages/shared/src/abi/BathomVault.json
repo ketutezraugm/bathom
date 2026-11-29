@@ -1,0 +1,971 @@
+[
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "_owner",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "_npm",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "_router",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "_pool",
+        "type": "address"
+      },
+      {
+        "internalType": "address",
+        "name": "_operator",
+        "type": "address"
+      },
+      {
+        "components": [
+          {
+            "internalType": "uint16",
+            "name": "maxWidthTicks",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint16",
+            "name": "maxCenterDevBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint32",
+            "name": "twapWindow",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint256",
+            "name": "maxNotionalUsd",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "maxSwapUsd",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint16",
+            "name": "maxSwapDevBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint32",
+            "name": "swapCooldownBlocks",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint16",
+            "name": "stopLossBps",
+            "type": "uint16"
+          }
+        ],
+        "internalType": "struct BathomVault.Mandate",
+        "name": "m",
+        "type": "tuple"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "constructor"
+  },
+  {
+    "inputs": [],
+    "name": "BadMandate",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "BadTicks",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "widthTicks",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "maxTicks",
+        "type": "uint256"
+      }
+    ],
+    "name": "BandTooWide",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "devBps",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "maxBps",
+        "type": "uint256"
+      }
+    ],
+    "name": "CenterOffReference",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NotOperator",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NotOwner",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "value",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "threshold",
+        "type": "uint256"
+      }
+    ],
+    "name": "NotTripped",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "usd6",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "max",
+        "type": "uint256"
+      }
+    ],
+    "name": "NotionalTooHigh",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "Paused",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "devBps",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "maxBps",
+        "type": "uint256"
+      }
+    ],
+    "name": "PriceTooFarFromReference",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "blocksLeft",
+        "type": "uint256"
+      }
+    ],
+    "name": "SwapCooldown",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "SwapSlippage",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "usd6",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "max",
+        "type": "uint256"
+      }
+    ],
+    "name": "SwapTooLarge",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "T",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "TransferFailed",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "TwapUnavailable",
+    "type": "error"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint16",
+            "name": "maxWidthTicks",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint16",
+            "name": "maxCenterDevBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint32",
+            "name": "twapWindow",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint256",
+            "name": "maxNotionalUsd",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "maxSwapUsd",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint16",
+            "name": "maxSwapDevBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint32",
+            "name": "swapCooldownBlocks",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint16",
+            "name": "stopLossBps",
+            "type": "uint16"
+          }
+        ],
+        "indexed": false,
+        "internalType": "struct BathomVault.Mandate",
+        "name": "old",
+        "type": "tuple"
+      },
+      {
+        "components": [
+          {
+            "internalType": "uint16",
+            "name": "maxWidthTicks",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint16",
+            "name": "maxCenterDevBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint32",
+            "name": "twapWindow",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint256",
+            "name": "maxNotionalUsd",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "maxSwapUsd",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint16",
+            "name": "maxSwapDevBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint32",
+            "name": "swapCooldownBlocks",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint16",
+            "name": "stopLossBps",
+            "type": "uint16"
+          }
+        ],
+        "indexed": false,
+        "internalType": "struct BathomVault.Mandate",
+        "name": "current",
+        "type": "tuple"
+      }
+    ],
+    "name": "MandateSet",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "old",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "current",
+        "type": "address"
+      }
+    ],
+    "name": "OperatorSet",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "tokenId",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "int24",
+        "name": "lo",
+        "type": "int24"
+      },
+      {
+        "indexed": false,
+        "internalType": "int24",
+        "name": "hi",
+        "type": "int24"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "a0",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "a1",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "bytes32",
+        "name": "reasonHash",
+        "type": "bytes32"
+      }
+    ],
+    "name": "Rebalanced",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "bool",
+        "name": "zeroForOne",
+        "type": "bool"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "amountIn",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "amountOut",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint160",
+        "name": "priceBefore",
+        "type": "uint160"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint160",
+        "name": "priceAfter",
+        "type": "uint160"
+      },
+      {
+        "indexed": false,
+        "internalType": "bytes32",
+        "name": "reasonHash",
+        "type": "bytes32"
+      }
+    ],
+    "name": "Swapped",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "caller",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "value",
+        "type": "uint256"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "hwm",
+        "type": "uint256"
+      }
+    ],
+    "name": "Tripped",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "by",
+        "type": "address"
+      }
+    ],
+    "name": "VaultPaused",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "by",
+        "type": "address"
+      }
+    ],
+    "name": "VaultUnpaused",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": false,
+        "internalType": "address",
+        "name": "token",
+        "type": "address"
+      },
+      {
+        "indexed": false,
+        "internalType": "uint256",
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "name": "Withdrawn",
+    "type": "event"
+  },
+  {
+    "inputs": [],
+    "name": "MAX_NOTIONAL_USD",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "MAX_WIDTH_TICKS",
+    "outputs": [
+      {
+        "internalType": "uint16",
+        "name": "",
+        "type": "uint16"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "hwm",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "lastSwapBlock",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "mandate",
+    "outputs": [
+      {
+        "internalType": "uint16",
+        "name": "maxWidthTicks",
+        "type": "uint16"
+      },
+      {
+        "internalType": "uint16",
+        "name": "maxCenterDevBps",
+        "type": "uint16"
+      },
+      {
+        "internalType": "uint32",
+        "name": "twapWindow",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint256",
+        "name": "maxNotionalUsd",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "maxSwapUsd",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint16",
+        "name": "maxSwapDevBps",
+        "type": "uint16"
+      },
+      {
+        "internalType": "uint32",
+        "name": "swapCooldownBlocks",
+        "type": "uint32"
+      },
+      {
+        "internalType": "uint16",
+        "name": "stopLossBps",
+        "type": "uint16"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "npm",
+    "outputs": [
+      {
+        "internalType": "contract INPM",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "operator",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "owner",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "pause",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "paused",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "poke",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "pool",
+    "outputs": [
+      {
+        "internalType": "contract IPool",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "int24",
+        "name": "lo",
+        "type": "int24"
+      },
+      {
+        "internalType": "int24",
+        "name": "hi",
+        "type": "int24"
+      },
+      {
+        "internalType": "uint256",
+        "name": "a0",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "a1",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "min0",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "min1",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bool",
+        "name": "swapZeroForOne",
+        "type": "bool"
+      },
+      {
+        "internalType": "uint256",
+        "name": "swapIn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "swapMinOut",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "reasonHash",
+        "type": "bytes32"
+      }
+    ],
+    "name": "rebalance",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "referencePrice",
+    "outputs": [
+      {
+        "internalType": "uint160",
+        "name": "sqrtX96",
+        "type": "uint160"
+      },
+      {
+        "internalType": "int24",
+        "name": "tick",
+        "type": "int24"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "router",
+    "outputs": [
+      {
+        "internalType": "contract IRouter",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "components": [
+          {
+            "internalType": "uint16",
+            "name": "maxWidthTicks",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint16",
+            "name": "maxCenterDevBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint32",
+            "name": "twapWindow",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint256",
+            "name": "maxNotionalUsd",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint256",
+            "name": "maxSwapUsd",
+            "type": "uint256"
+          },
+          {
+            "internalType": "uint16",
+            "name": "maxSwapDevBps",
+            "type": "uint16"
+          },
+          {
+            "internalType": "uint32",
+            "name": "swapCooldownBlocks",
+            "type": "uint32"
+          },
+          {
+            "internalType": "uint16",
+            "name": "stopLossBps",
+            "type": "uint16"
+          }
+        ],
+        "internalType": "struct BathomVault.Mandate",
+        "name": "m",
+        "type": "tuple"
+      }
+    ],
+    "name": "setMandate",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "op",
+        "type": "address"
+      }
+    ],
+    "name": "setOperator",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bool",
+        "name": "zeroForOne",
+        "type": "bool"
+      },
+      {
+        "internalType": "uint256",
+        "name": "amountIn",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint256",
+        "name": "minOut",
+        "type": "uint256"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "reasonHash",
+        "type": "bytes32"
+      }
+    ],
+    "name": "swap",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "tickSpacing",
+    "outputs": [
+      {
+        "internalType": "int24",
+        "name": "",
+        "type": "int24"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "token0",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "token1",
+    "outputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "tokenId",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "trip",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "unpause",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "value",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "usd6",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "token",
+        "type": "address"
+      },
+      {
+        "internalType": "uint256",
+        "name": "amount",
+        "type": "uint256"
+      }
+    ],
+    "name": "withdraw",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  }
+]

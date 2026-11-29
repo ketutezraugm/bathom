@@ -49,6 +49,7 @@ contract BathomVault {
     error SwapCooldown(uint256 blocksLeft);
     error PriceTooFarFromReference(uint256 devBps, uint256 maxBps);
     error SwapSlippage();
+    error TransferFailed();
     error NotTripped(uint256 value, uint256 threshold);
 
     struct Mandate {
@@ -64,6 +65,13 @@ contract BathomVault {
 
     event Swapped(bool zeroForOne, uint256 amountIn, uint256 amountOut, uint160 priceBefore, uint160 priceAfter, bytes32 reasonHash);
     event Rebalanced(uint256 tokenId, int24 lo, int24 hi, uint256 a0, uint256 a1, bytes32 reasonHash);
+    event Tripped(address caller, uint256 value, uint256 hwm);
+    // not Paused/Unpaused: `Paused` is the error name the spec requires
+    event VaultPaused(address by);
+    event VaultUnpaused(address by);
+    event MandateSet(Mandate old, Mandate current);
+    event OperatorSet(address old, address current);
+    event Withdrawn(address token, uint256 amount);
 
     uint16 public constant MAX_WIDTH_TICKS = 1000;
     uint256 public constant MAX_NOTIONAL_USD = 1000e6;
@@ -80,11 +88,13 @@ contract BathomVault {
     bool public paused;
     uint256 public tokenId;
     uint256 public lastSwapBlock;
+    /// High-water mark of value(), token1 units. Set by the first rebalance (0 means unset, so trip() cannot fire), raised by poke.
+    uint256 public hwm;
     Mandate public mandate;
 
-    constructor(address _npm, address _router, address _pool, address _operator, Mandate memory m) {
-        if (m.maxWidthTicks > MAX_WIDTH_TICKS || m.maxNotionalUsd > MAX_NOTIONAL_USD) revert BadMandate();
-        npm = INPM(_npm); router = IRouter(_router); pool = IPool(_pool); owner = msg.sender; operator = _operator; mandate = m;
+    constructor(address _owner, address _npm, address _router, address _pool, address _operator, Mandate memory m) {
+        _validate(m);
+        npm = INPM(_npm); router = IRouter(_router); pool = IPool(_pool); owner = _owner; operator = _operator; mandate = m;
         token0 = IPool(_pool).token0(); token1 = IPool(_pool).token1(); tickSpacing = IPool(_pool).tickSpacing();
     }
 
@@ -106,6 +116,59 @@ contract BathomVault {
         _exit();
         if (swapIn > 0) _swap(swapZeroForOne, swapIn, swapMinOut, mandate.maxNotionalUsd / 2, reasonHash);
         _mint(lo, hi, a0, a1, min0, min1, reasonHash);
+        if (hwm == 0) hwm = value();
+    }
+
+    /// Permissionless: the stop-loss must not depend on the operator being alive.
+    function trip() external {
+        uint256 v = value();
+        uint256 threshold = hwm * mandate.stopLossBps / 10000;
+        if (v >= threshold) revert NotTripped(v, threshold);
+        _exit();
+        paused = true;
+        emit Tripped(msg.sender, v, hwm);
+    }
+
+    function pause() external onlyOwner {
+        _exit();
+        paused = true;
+        emit VaultPaused(msg.sender);
+    }
+
+    function unpause() external onlyOwner {
+        paused = false;
+        hwm = value();
+        emit VaultUnpaused(msg.sender);
+    }
+
+    function setMandate(Mandate calldata m) external onlyOwner {
+        _validate(m);
+        emit MandateSet(mandate, m);
+        mandate = m;
+    }
+
+    function setOperator(address op) external onlyOwner {
+        emit OperatorSet(operator, op);
+        operator = op;
+    }
+
+    /// Idle balance only; a live position is pulled with pause(). hwm shrinks in proportion so a withdrawal never trips.
+    function withdraw(address token, uint256 amount) external onlyOwner {
+        uint256 v = value();
+        (uint160 sqrtRef,) = referencePrice();
+        uint256 removed = token == token0 ? _toUsd(amount, sqrtRef) : token == token1 ? amount : 0;
+        hwm = removed >= v ? 0 : hwm * (v - removed) / v;
+        if (!IERC20(token).transfer(owner, amount)) revert TransferFailed();
+        emit Withdrawn(token, amount);
+    }
+
+    function poke() external {
+        uint256 v = value();
+        if (v > hwm) hwm = v;
+    }
+
+    function _validate(Mandate memory m) internal pure {
+        if (m.maxWidthTicks > MAX_WIDTH_TICKS || m.maxNotionalUsd > MAX_NOTIONAL_USD || m.stopLossBps > 10000) revert BadMandate();
     }
 
     function swap(bool zeroForOne, uint256 amountIn, uint256 minOut, bytes32 reasonHash) external onlyOperator {
@@ -114,12 +177,6 @@ contract BathomVault {
         lastSwapBlock = block.number;
         _swap(zeroForOne, amountIn, minOut, mandate.maxSwapUsd, reasonHash);
     }
-
-    function pause() external onlyOwner { _exit(); paused = true; }
-    function unpause() external onlyOwner { paused = false; }
-    function setOperator(address o) external onlyOwner { operator = o; }
-
-    function withdraw(address token, uint256 amount) external onlyOwner { IERC20(token).transfer(owner, amount); }
 
     /// Mean tick over the TWAP window; reverts when the pool's observations do not reach back that far.
     function referencePrice() public view returns (uint160 sqrtX96, int24 tick) {

@@ -43,7 +43,7 @@ async function setup(mandate = {}) {
   const [t0, t1] = [await pool.token0(), await pool.token1()];
   const vault = await (
     await ethers.getContractFactory('BathomVault')
-  ).deploy(A.npm, A.router, A.pool, op.address, { ...defaultMandate, ...mandate });
+  ).deploy(owner.address, A.npm, A.router, A.pool, op.address, { ...defaultMandate, ...mandate });
   const va = await vault.getAddress();
   await fund(t0, va, 10n ** 6n); // 0.01 WBTC
   await fund(t1, va, USD(500));
