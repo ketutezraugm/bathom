@@ -26,6 +26,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T19 pay-agent runner + terms/meter/attest stages
 - [ ] T20 Web scaffold + public API routes
 - [ ] T21 Public page: hero, slider, feed, reports
+- [ ] T50 Public liquidity-by-price chart (with/without toggle)
 - [ ] T22 M1 smoke gate (agents live, page, attestation)
 
 ## M2a core flows + ops (by 11-30 20:00 WIB freeze; ops by 12-01 12:00)

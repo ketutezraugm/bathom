@@ -68,7 +68,7 @@ Must is the demo slice. Nothing from the decisions summary is dropped.
 | Must | Meter + counterfactual impact (`packages/meter`) | F-METER |
 | Must | Hourly MeterHour attestation on EAS | F6 |
 | Must | pay-agent HSP flow (live once IP allowlisted; code-complete otherwise) | F6, F7, F9 |
-| Must | Public view with impact slider and action feed | F1 |
+| Must | Public view with liquidity-by-price chart, impact slider and action feed | F1 |
 | Must | `bathom-verify` CLI | F10 |
 | Must | Kill switch plus a reverted out-of-mandate tx on record | F4, F5 |
 | Must | Stop-loss `trip()` callable by anyone | F5 |
@@ -110,7 +110,7 @@ Each flow: Core (shown in the demo) or Secondary (documented, tested, shown only
 | Step | Screen | State | Copy / behaviour |
 |---|---|---|---|
 | 1 | `/` hero | loading | Skeleton for the three hero numbers; renders from cached snapshot in under 1 s |
-| 2 | `/` hero | loaded | Pool depth within ±2%, with-vs-without impact for a default $200 sell, capital-efficiency line |
+| 2 | `/` hero | loaded | Liquidity-by-price chart (pool flat, our band as a spike, with/without toggle), pool depth within ±2%, with-vs-without impact for a default $200 sell, capital-efficiency line. Public view uses USD and % only, no ticks or bps |
 | 3 | impact slider | idle | Size slider $10-$2,000; drag recomputes from cached tick data in under 300 ms |
 | 4 | action feed | live | Newest first: `12:04:10  Recentred to ...  <reason>  tx 0x...` |
 | 5 | hourly reports | loaded | Latest 24 reports; each links its EAS attestation and the HSP payment |
@@ -238,7 +238,7 @@ Official requirements per RECON section 3. Profitability is not scored (Q28); fu
 | Wallet signature | Pay-agent EOA signs the payment typed data (viem `signTypedData`); owner wallet signs mandate changes | F6 | Signature recorded; no OKX wallet needed `unverified` (third-party repo reports 14 EOA payments) |
 | HSP Gateway executes on chain | HSP MCP tools via `@modelcontextprotocol/sdk` | F6 | Status reaches `payment-safe` on QA testnet |
 | HSP used (mandatory) | Every nonzero hour goes through HSP; none bypass | F6 | No other payment path in code |
-| Agent-to-agent (no HSP A2A API) | Terms endpoint + attestations form the agent contract | F-TERMS | Two separate Render workers, two keys |
+| Agent-to-agent (no HSP A2A API) | Terms endpoint + attestations form the agent contract | F-TERMS | Two separate hosts (Render worker, VPS), two keys |
 | Network split disclosed | Vault on 177; HSP on QA testnet; labelled on page | F1 | Label visible on every payment line |
 
 HSP dependency: the QA server returned 403 from our IP (Cloudflare, spike c). Until allowlisted, F6 steps 5-6 run in code-complete mode and are tested against a mock of the 8-tool flow.
@@ -346,10 +346,10 @@ TWAP-reference cost per block (extra `observe` call inside the multicall): `unve
 
 | Risk to availability | Measure |
 |---|---|
-| Free-tier sleep | Paid Render web service (no sleep) plus two paid background workers |
+| Free-tier sleep | Paid Render web service and mm-agent worker ($7 each, no sleep); pay-agent on a ~$5 VPS with a fixed IP for the HSP allowlist (Render fixed IPs need Pro+, $100/month); Supabase Free, monitored by the hourly smoke test |
 | API keys expire or run out | Keys in Render env; spend cap on the Anthropic key; second RPC URL; balance alerts for gas |
 | Public RPC rate limits | Second RPC, exponential backoff, request budget log; archive replay batched |
-| Supabase pause | Paid or active project; nightly snapshot export committed to demo data |
+| Supabase pause | Free pauses after 1 week of inactivity; agents write every block; smoke test alerts, then upgrade; nightly snapshot export committed to demo data |
 | Chain data unavailable | Cached snapshot served with a timestamp; demo mode as last resort |
 | Claude API outage | Chat degrades with message; everything else independent of Claude |
 | HSP unreachable | Reports still attest; payments show `HSP blocked`; earlier payments stay visible |

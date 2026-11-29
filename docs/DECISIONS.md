@@ -20,3 +20,6 @@ Short ADRs. Newest last. A change to a decision or to a core flow after the free
 | D14 | 11-29 | Terms `l_min` defaults to $100 and must be at most 75% of deployed notional | The $150 example exceeded a $100 deployment, so no block would ever count | Phase 9 |
 | D15 | 11-29 | Verify runs as `npm run verify -- <uid>` from a clone; npm publish optional and HUMAN-CONFIRM | `npx bathom-verify` implied publishing a package, an outward action nobody planned | Phase 9 |
 | D16 | 11-29 | Payer EOA holds mainnet HSK too (EAS attestations on 177) besides QA USDC | Attestations are mainnet txs | Phase 9 |
+| D17 | 11-29 | pay-agent runs on a ~$5 VPS with a fixed IP, added to the HSP QA sheet | Render fixed outbound IPs need Pro+ ($100/month) | Phase 9, user |
+| D18 | 11-29 | Supabase Free, watched by the hourly smoke test; upgrade only on a pause | Free pauses after a week idle; agents write every block | Phase 9, user |
+| D19 | 11-29 | Liquidity-by-price chart on the public page is Must (T50) | Clarity was the weakest rubric score; the idle-liquidity story needs one picture | Phase 9, user |

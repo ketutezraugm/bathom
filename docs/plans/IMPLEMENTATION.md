@@ -4,7 +4,7 @@
 
 **Goal:** Ship Bathom (mandate vault + mm-agent + meter + pay-agent/HSP + public page) live on HashKey mainnet 177 by the 2026-12-03 11:00 WIB deadline.
 
-**Architecture:** npm-workspaces TypeScript monorepo. `packages/meter` is pure (no I/O) and is the single source of the number shown, paid and re-verified. `BathomVault` enforces the mandate on chain; two Render workers (mm-agent, pay-agent) hold separate keys; Next.js serves the public view, console and chat; Supabase holds feed and report data; EAS holds attestations.
+**Architecture:** npm-workspaces TypeScript monorepo. `packages/meter` is pure (no I/O) and is the single source of the number shown, paid and re-verified. `BathomVault` enforces the mandate on chain; mm-agent (Render worker) and pay-agent (VPS with a fixed IP for the HSP allowlist) hold separate keys; Next.js serves the public view, console and chat; Supabase holds feed and report data; EAS holds attestations.
 
 **Tech Stack:** Solidity 0.8.39 + Hardhat 2.30.0 (toolbox ^5.0.0), Node 24, TypeScript 7.0.2, viem 2.58.8, zod 4.6.7, Next.js 16.4.6 / React 19.3.1, supabase-js 2.119.2, eas-sdk 2.10.0, @modelcontextprotocol/sdk 1.32.2, @anthropic-ai/sdk 1.14.0, vitest 5.1.2, @playwright/test 1.65.1.
 
@@ -63,7 +63,7 @@ Each line has its pinning test in the named task.
 | **T19** | pay-agent runner + terms/meter/attest stages | M1 | T12, T13, T16, T17 | 4 | `apps/pay-agent/{package.json,tsconfig.json,src/{index,hourly,db,config}.ts,src/stages/{terms,meter,attest}.ts,src/stages/{zero,mandate,hsp,paylink}.ts}` (last four are stubs), `test/hourly.test.ts` | 3 |
 | T20 | Web scaffold + public API routes | M1 | T01, T11, T13 | 2 | `apps/web/{package.json,next.config.ts,tsconfig.json,app/layout.tsx,app/api/{snapshot,ticks,feed,reports,terms}/route.ts,lib/{supabase,chain,cache}.ts,components/Footer.tsx}` | 3 |
 | T21 | Public page: hero, slider, feed, reports | M1 | T20, T10 | 3 | `apps/web/{app/page.tsx,components/public/**,lib/impact-client.ts,lib/data.ts}`, `apps/web/test/slider.test.ts` | 3 |
-| **T22** | M1 smoke gate (agents live, page, attestation) | M1 | T07b, T15, T18, T19, T21 | 7 | `scripts/smoke-m1.ts` | 1 |
+| **T22** | M1 smoke gate (agents live, page, attestation) | M1 | T07b, T15, T18, T19, T21, T50 | 7 | `scripts/smoke-m1.ts` | 1 |
 | T23 | HSP client port + 8-tool mock server | M2a | T01 | 1 | `apps/pay-agent/src/hsp/{client,flow,types}.ts`, `apps/pay-agent/test/hsp-mock/server.ts`, `test/hsp.test.ts` | 3 |
 | T24 | Journal + resume (money) | M2a | T23 | 2 | `apps/pay-agent/src/journal.ts`, `test/journal.test.ts` | 3 |
 | T25 | Client mandate check + signature | M2a | T01 | 1 | `apps/pay-agent/src/mandate.ts`, `test/mandate.test.ts` | 2 |
@@ -75,9 +75,9 @@ Each line has its pinning test in the named task.
 | T31 | Console chat UI + diff + owner-sign path | M2a | T27, T28 | 4 | `apps/web/{app/console/{page,layout}.tsx,components/console/chat/**,lib/setMandateCall.ts}`, `test/diff.test.ts` | 3 |
 | T32 | Eval set (25 cases) + scorer | M2a | T27 | 2 | `evals/{chat-cases.json,run.ts}` | 3 |
 | T33 | `bathom-verify` CLI | M2a | T09, T11, T12, T17 | 4 | `packages/verify/**` | 3 |
-| T44 | `render.yaml` + CI workflow | M2a | T01 | 1 | `render.yaml`, `.github/workflows/ci.yml` | 2 |
+| T44 | `render.yaml` + CI workflow + pay-agent VPS deploy files | M2a | T01 | 1 | `render.yaml`, `.github/workflows/ci.yml`, `apps/pay-agent/Dockerfile`, `deploy/**` | 2.5 |
 | T45 | Sentry, health, footer heartbeats, flags, gas alert | M2a | T15, T19, T20 | 5 | `apps/web/app/api/health/**`, `apps/web/app/health/**`, `apps/web/{sentry.*.ts,instrumentation.ts,components/Footer.tsx}`, `shared/src/flags.ts`, `scripts/gas-check.ts` | 3 |
-| T46 | HUMAN-CONFIRM provision Render + Supabase prod (paid) | M2a | T44, T13 | 2 | none | 1 |
+| T46 | HUMAN-CONFIRM provision Render (web + mm-agent), Supabase Free, pay-agent VPS | M2a | T44, T13 | 2 | none | 1.5 |
 | T47 | Deploy, health, rollback drill, uptime ping | M2a | T45, T46 | 6 | none | 1.5 |
 | T34 | Arb step + APRO off-chain read | M2b | T14, T15, T03 | 4 | `apps/mm-agent/src/{apro.ts,steps/arb.ts}`, `test/arb.test.ts` | 2.5 |
 | T35 | Console vault page + owner buttons | M2b | T20, T04 | 3 | `apps/web/{app/console/vault/**,components/console/vault/**}` | 3 |
@@ -242,6 +242,12 @@ Done: `npm run build -w apps/web` passes and `curl localhost:3000/api/snapshot` 
 
 Done: `npx vitest run apps/web/test/slider.test.ts` prints p95 under 300 ms and `npm run build -w apps/web` passes.
 
+### T50 Liquidity-by-price chart (Must, D19)
+- [ ] 1. `meter/src/distribution.ts`: `liquidityByPrice(ticks, position | null, refPrice, rangePct=10, buckets=60): {priceLo, priceHi, usd}[]` from initialized ticks; test: total USD of buckets equals pool value in range within 1%, and our position adds exactly its own value.
+- [ ] 2. `DepthChart.tsx`: bars per bucket (tokens only, renderer restyled via `dataviz` later), our band highlighted, with/without toggle, the line "about N% of this pool's value is within 2% of the price". No ticks or bps in labels (USD and %).
+
+Done: `npx vitest run packages/meter/test/distribution.test.ts` passes and the chart renders on `/` in demo mode.
+
 ### T22 M1 smoke gate
 - [ ] 1. Owner has said yes to running agents against mainnet. Lead starts mm-agent and pay-agent locally with env keys.
 - [ ] 2. `scripts/smoke-m1.ts` asserts: vault code exists and `tokenId != 0`; at least one `recentre` action with reason and tx; an `hour_reports` row with `meter_uid`; heartbeats under 30 s old; `/api/snapshot` returns 200.
@@ -318,7 +324,7 @@ Done: `npm run eval` prints the per-category table and exits 0 (needs the Anthro
 Done: `npx vitest run packages/verify` green; after T22, `npx tsx packages/verify/src/cli.ts <uid>` exits 0 on a real hour.
 
 ### T44 `render.yaml` + CI
-- [ ] 1. `render.yaml`: `bathom-web` (paid, health `/health`), `bathom-mm-agent` and `bathom-pay-agent` (paid workers), env groups `shared-public mm-secrets pay-secrets web-secrets`; secrets `sync: false`.
+- [ ] 1. `render.yaml`: `bathom-web` (paid, health `/health`), `bathom-mm-agent` (paid worker), env groups `shared-public mm-secrets web-secrets`; secrets `sync: false`. pay-agent runs on a VPS with a fixed IP (D17): `apps/pay-agent/Dockerfile` + `deploy/pay-agent.service` (systemd, restart always) + `deploy/README.md` (provision, env file mode 600, update = `git pull && docker build && systemctl restart`).
 - [ ] 2. `.github/workflows/ci.yml`: lint, typecheck, unit, fork (`RPC_URL` secret), migration check, build; eval nightly and non-blocking.
 
 Done: `render blueprints validate render.yaml` passes and `npm run lint && npm run typecheck && npm run test:unit` pass locally.
@@ -331,10 +337,10 @@ Done: `render blueprints validate render.yaml` passes and `npm run lint && npm r
 Done: `npx vitest run apps/web/test/health.test.ts` green and `curl localhost:3000/health` shows commit and heartbeats.
 
 ### T46 HUMAN-CONFIRM: provision Render and Supabase
-- [ ] 1. Owner confirms paid plans. Create the Supabase project and run `supabase db push`; create the Render services from the blueprint; fill env groups (operator key into `mm-secrets`, payer key into `pay-secrets`).
-- [ ] 2. Copy the pay-agent region's outbound IPs from the Render dashboard; the owner adds each as a **new row** in the HSP QA sheet (Team `Bathom`, Environment `QA`; never edit an old row). Until a ✅ appears, pay-agent runs with `HSP_LIVE=false` or from the allowlisted home IP.
+- [ ] 1. Owner confirms plans: Render web + mm-agent ($7 each), Supabase Free (D18; upgrade only if the smoke test sees a pause), one ~$5 VPS with a fixed IP for pay-agent (D17). Create the Supabase project and run `supabase db push`; create the Render services from the blueprint; fill env groups (operator key into `mm-secrets`); on the VPS install Docker, put the payer key in `/etc/bathom/pay-agent.env` (mode 600), start `pay-agent.service`.
+- [ ] 2. The owner adds the VPS's fixed IP as a **new row** in the HSP QA sheet (Team `Bathom`, Environment `QA`; never edit an old row). Until a ✅ appears, pay-agent runs with `HSP_LIVE=false` or from the allowlisted home IP.
 
-Done: the Render dashboard lists three services, `supabase migration list` shows 0001 and 0002 applied, and the Render egress IPs are on the HSP sheet.
+Done: the Render dashboard lists three services, `supabase migration list` shows 0001 and 0002 applied, the VPS IP is on the HSP sheet, and `systemctl status pay-agent` is active.
 
 ### T47 Deploy, health, rollback drill, uptime ping
 - [ ] 1. Push to `main`; confirm `/health`; roll back to the previous deploy and forward again; owner creates the external 5-minute uptime ping on `/health`.
@@ -414,7 +420,8 @@ Done: fresh clone + README setup steps run green; every link resolves. (M2b, dep
 | ID | Title | Depends | Files owned | h |
 |---|---|---|---|---|
 | S1 | 24-48 h run history page (F14): hourly rollup chart and report list | T21, T47 | `apps/web/app/history/**` | 2.5 |
-| S2 | WETH/USDT second pool (F12): pool param in config, `pool` proposal enum live; a second vault deploy is HUMAN-CONFIRM | T22 | `shared/src/chains.ts` (edit), `apps/mm-agent/src/config.ts` (edit) | 3 |
+| S2 | WETH/USDT second pool (F12): pool param in config, `pool` proposal enum live; a second vault deploy is HUMAN-CONFIRM | T50 | Public liquidity-by-price chart (with/without toggle) | M1 | T10, T21 | 4 | `apps/web/components/public/DepthChart.tsx`, `packages/meter/src/distribution.ts`, `packages/meter/test/distribution.test.ts` | 2 |
+| T22 | `shared/src/chains.ts` (edit), `apps/mm-agent/src/config.ts` (edit) | 3 |
 | S3 | APRO on-chain check (F13): `maxTwapAproDevBps` in a v2 vault; only if APRO whitelists the vault | T04 | `packages/contracts/contracts/BathomVaultV2.sol`, `test/aproCheck.test.js` | 3 |
 | S4 | Open market (F11): several MM terms, client picks, reputation from MeterHour history | T16, T21 | `apps/web/app/market/**` | 3 |
 

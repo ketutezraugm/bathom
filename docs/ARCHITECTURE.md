@@ -21,7 +21,7 @@ Status: draft 2026-11-28. Binding inputs: `docs/plans/DECISIONS-SUMMARY.md`, mea
                                  ^ writes (service role)   ^
                                  |                         |
         +------------------------+--+                   +--+---------------------------+
-        | mm-agent (Render worker)  |                   | pay-agent (Render worker)    |
+        | mm-agent (Render worker)  |                   | pay-agent (VPS, fixed IP)    |
         | role: MM company          |                   | role: client company         |
         | key: OPERATOR (hot)       |                   | key: PAYER EOA (hot, small)  |
         | block loop 2 s, policy    |                   | hourly: terms->meter->mandate|
@@ -74,7 +74,7 @@ Network split (labelled in the UI): vault, pool, EAS on mainnet 177; HSP settlem
 | Monorepo | npm workspaces | npm 12 | No extra tool; spikes already use npm | pnpm/turbo (new tools for 6 packages) |
 | Web | Next.js | next 16.4.6, react 19.3.1 | Public pages, API routes and chat in one Render service | Vite SPA + separate API (two deploys) |
 | DB | Supabase Postgres + RLS | supabase-js 2.119.2, CLI 3.4.0 | Public-read policies for judges, service role for agents | SQLite on Render disk (no RLS, single instance); Firebase |
-| Workers | Render background workers | n/a | Two separate processes with separate keys and roles | One process with two modules (loses the two-company story) |
+| Workers | Render background worker (mm-agent) + VPS with fixed IP (pay-agent, HSP allowlist; D17) | n/a | Two separate processes with separate keys and roles | One process with two modules (loses the two-company story) |
 | LLM | Claude `claude-opus-5-5`, `@anthropic-ai/sdk` | @anthropic-ai/sdk 1.14.0 | Tool use and structured outputs; fixed by decisions | Other providers (not in decisions) |
 | Validation | zod | zod 4.6.7 | One schema for tool inputs, terms JSON, env | Hand-written checks |
 | Attestations | EAS predeploy `0x4200...0021` | eas-sdk 2.10.0 | No contract to write; public, indexed schema | Custom registry contract (more audit surface) |
@@ -92,7 +92,8 @@ Network split (labelled in the UI): vault, pool, EAS on mainnet 177; HSP settlem
 bathom/
   package.json                 # workspaces: packages/*, apps/*
   .env.example
-  render.yaml                  # web + 2 workers
+  render.yaml                  # web + mm-agent worker
+  deploy/                      # pay-agent VPS: systemd unit + README
   packages/
     meter/                     # pure V3 math, per-block check, hourly aggregate, counterfactual
     contracts/                 # BathomVault.sol, hardhat config, deploy scripts, fork tests, ABIs
@@ -448,8 +449,8 @@ Pages: `/` public view, `/console` operator console, `/client` client report vie
 
 Rules:
 1. `.env.example` lists names and comments, no values. `.env` in `.gitignore` (already added).
-2. Render env groups: `shared-public`, `mm-secrets`, `pay-secrets`, `web-secrets`. A worker sees only its group.
-3. Operator and payer keys are different addresses and different Render services.
+2. Render env groups: `shared-public`, `mm-secrets`, `web-secrets`; the payer key lives only in `/etc/bathom/pay-agent.env` (mode 600) on the VPS.
+3. Operator and payer keys are different addresses on different hosts (Render vs the pay-agent VPS).
 4. Operator hot key holds only gas HSK (small). Vault funds are inside the vault.
 5. No key in logs; the worker redacts addresses of keys by using public addresses only.
 6. Key rotation: owner calls `setOperator`; terms re-signed and the client re-pins the new hash.
