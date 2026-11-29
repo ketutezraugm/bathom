@@ -20,6 +20,7 @@ export const EnvSchema = z.object({
   SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
   LOCAL_DB_URL: z.string().optional(),
+  JOURNAL_FILE: z.string().min(1),
   HSP_MCP_URL: z.url(),
   TERMS_URL: z.url(),
   PINNED_TERMS_HASH: hex,
