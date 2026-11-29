@@ -41,7 +41,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T30 mm-agent reads strategy params (6a411c1)
 - [x] T31 Console chat UI + diff + owner-sign path (e6cee41)
 - [ ] T32 Eval set (25 cases) + scorer (merged 9c2d3df; dry run 25/25; live run needs ANTHROPIC_API_KEY)
-- [ ] T33 `bathom-verify` CLI
+- [ ] T33 `bathom-verify` CLI (merged 208f7fc; 7 tests; live check on a real hour after T22)
 - [x] T44 `render.yaml` + CI workflow (2c4a8f2; pay-agent image builds as of 34391df)
 - [ ] T45 Sentry, health, footer heartbeats, flags, gas alert
 - [ ] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid)
