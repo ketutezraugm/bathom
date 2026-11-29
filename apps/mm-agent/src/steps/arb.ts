@@ -1,6 +1,60 @@
-import type { StepCtx } from '../loop';
+import { sqrtX96ToPrice } from '@bathom/meter';
+import { EnvSchema } from '@bathom/shared';
+import { readApro } from '../apro';
+import { act, type StepCtx } from '../loop';
+import { decideArb, type Decision } from '../policy';
 
-// Replaced by T34: APRO divergence swap.
+const STALE_AFTER_S = 26 * 3600; // APRO heartbeat is 24 h; two hours of slack
+
+const log = (msg: string, extra: object = {}) =>
+  console.log(JSON.stringify({ at: new Date().toISOString(), msg, ...extra }));
+
+/** Trades the pool toward APRO when it drifts past the threshold; every block logs what it saw. */
 export async function step(ctx: StepCtx): Promise<void> {
-  void ctx;
+  const { snap, state, params } = ctx;
+  const apro = readApro(snap);
+  if (!apro) return log('arb: no APRO price');
+  const ageS = Date.now() / 1000 - apro.updatedAt;
+  if (ageS > STALE_AFTER_S)
+    return log(
+      `arb: APRO price is stale (${(ageS / 3600).toFixed(1)} h old, limit 26 h), no trade`,
+    );
+
+  const refPrice = sqrtX96ToPrice(state.refSqrtPriceX96, 8, 6);
+  const poolPrice = sqrtX96ToPrice(snap.sqrtPriceX96, 8, 6);
+  const d = decideArb({
+    block: snap.block,
+    poolTick: snap.tick,
+    refTick: snap.referenceTick ?? snap.tick,
+    position: snap.position,
+    // Idle balances only: a swap spends what the vault holds outside the position.
+    inventory: {
+      wbtcUsd: (Number(state.idle0) / 1e8) * refPrice,
+      usdtUsd: Number(state.idle1) / 1e6,
+    },
+    aproPrice: apro.price,
+    poolPrice,
+    lastSwapBlock: state.lastSwapBlock || null,
+    mandate: state.mandate,
+    params,
+  });
+  const gap = Math.abs(poolPrice / apro.price - 1) * 100;
+  const prices = { pool: poolPrice, apro: apro.price, gapPct: Number(gap.toFixed(2)) };
+  if (d.kind !== 'swap') return log(`arb: ${d.reason}`, prices);
+  if (!EnvSchema.shape.ARB_ENABLED.parse(process.env.ARB_ENABLED))
+    return log(`arb: detected, arb off. ${d.reason}`, prices);
+  if (ctx.run.pending) return log('arb: another tx is in flight, no swap', prices);
+  await act(ctx, feedReason(d, poolPrice, apro.price));
+}
+
+/** PRD F3 line up to the part only known after the swap; the feed appends the post-swap gap and tx. */
+function feedReason(d: Extract<Decision, { kind: 'swap' }>, pool: number, apro: number): Decision {
+  const { sell, amountUsd } = d.args;
+  const buy = sell === 'WBTC' ? 'USDT' : 'WBTC';
+  const gap = (Math.abs(pool / apro - 1) * 100).toFixed(2);
+  const side = pool > apro ? 'above' : 'below';
+  return {
+    ...d,
+    reason: `Swapped $${amountUsd.toFixed(0)} ${sell} to ${buy}. Pool ${gap}% ${side} reference.`,
+  };
 }
