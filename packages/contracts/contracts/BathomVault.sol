@@ -114,7 +114,10 @@ contract BathomVault {
         (uint160 sqrtRef,) = referencePrice();
         _check(mandate, sqrtRef, lo, hi, a0, a1);
         _exit();
-        if (swapIn > 0) _swap(swapZeroForOne, swapIn, swapMinOut, mandate.maxNotionalUsd / 2, reasonHash);
+        if (swapIn > 0) {
+            _cooldown();
+            _swap(swapZeroForOne, swapIn, swapMinOut, mandate.maxNotionalUsd / 2, reasonHash);
+        }
         _mint(lo, hi, a0, a1, min0, min1, reasonHash);
         if (hwm == 0) hwm = value();
     }
@@ -168,14 +171,19 @@ contract BathomVault {
     }
 
     function _validate(Mandate memory m) internal pure {
-        if (m.maxWidthTicks > MAX_WIDTH_TICKS || m.maxNotionalUsd > MAX_NOTIONAL_USD || m.stopLossBps > 10000) revert BadMandate();
+        if (m.maxWidthTicks > MAX_WIDTH_TICKS || m.maxNotionalUsd > MAX_NOTIONAL_USD || m.stopLossBps > 10000 || m.twapWindow == 0) revert BadMandate();
     }
 
     function swap(bool zeroForOne, uint256 amountIn, uint256 minOut, bytes32 reasonHash) external onlyOperator {
+        _cooldown();
+        _swap(zeroForOne, amountIn, minOut, mandate.maxSwapUsd, reasonHash);
+    }
+
+    /// One cooldown for the arb swap and the ratio leg, so a stolen operator key cannot loop swaps.
+    function _cooldown() internal {
         uint256 next = lastSwapBlock + mandate.swapCooldownBlocks;
         if (block.number < next) revert SwapCooldown(next - block.number);
         lastSwapBlock = block.number;
-        _swap(zeroForOne, amountIn, minOut, mandate.maxSwapUsd, reasonHash);
     }
 
     /// Mean tick over the TWAP window; reverts when the pool's observations do not reach back that far.
