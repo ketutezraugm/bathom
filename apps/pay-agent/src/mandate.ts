@@ -38,15 +38,25 @@ export type MandateCheck = { ok: true } | { ok: false; rule: string };
 // Cheapest-to-explain failures first: a stale or foreign mandate is never judged on amounts.
 export function checkMandate(
   m: ClientMandate,
-  i: { owedMicros: bigint; payTo: Address; termsHash: Hex; dayTotalMicros: bigint; now: Date },
+  i: {
+    owedMicros: bigint;
+    payTo: Address;
+    termsHash: Hex;
+    dayTotalMicros: bigint;
+    now: Date;
+    /** Owed amount the owner approved for this hour (cap_approvals); lifts only the two caps. */
+    approvedMicros?: bigint;
+  },
 ): MandateCheck {
+  const approved = i.approvedMicros !== undefined && i.owedMicros <= i.approvedMicros;
   if (i.now > new Date(m.valid_until)) return { ok: false, rule: 'expired' };
   if (i.termsHash.toLowerCase() !== m.pinned_terms_hash.toLowerCase())
     return { ok: false, rule: 'terms_hash' };
   if (!m.payee_allowlist.some((a) => isAddressEqual(a, i.payTo)))
     return { ok: false, rule: 'payee' };
-  if (i.owedMicros > m.max_usd_per_hour) return { ok: false, rule: 'hour_cap' };
-  if (i.dayTotalMicros + i.owedMicros > m.max_usd_per_day) return { ok: false, rule: 'day_cap' };
+  if (!approved && i.owedMicros > m.max_usd_per_hour) return { ok: false, rule: 'hour_cap' };
+  if (!approved && i.dayTotalMicros + i.owedMicros > m.max_usd_per_day)
+    return { ok: false, rule: 'day_cap' };
   return { ok: true };
 }
 

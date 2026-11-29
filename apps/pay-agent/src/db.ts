@@ -41,6 +41,8 @@ export interface Db extends JournalDb {
   clientMandate(): Promise<unknown>;
   /** USD micros paid in the UTC day of `hourStart`, not counting that hour itself. */
   paidToday(hourStart: string): Promise<bigint>;
+  /** Owed micros the owner approved for this hour over the caps; 0n when none. */
+  approvedMicros(termsHash: string, hourStart: string): Promise<bigint>;
   writeHeartbeat(h: { block: bigint; status: string }): Promise<void>;
 }
 
@@ -116,6 +118,16 @@ export function createDb(
       const owed = await sb.from('hour_reports').select('owed_usd_micros').in('hour_start', hours);
       check('hour_reports read', owed.error);
       return (owed.data ?? []).reduce((sum, r) => sum + BigInt(r.owed_usd_micros), 0n);
+    },
+    async approvedMicros(termsHash, hourStart) {
+      const { data, error } = await sb
+        .from('cap_approvals')
+        .select('owed_usd_micros')
+        .eq('terms_hash', termsHash)
+        .eq('hour_start', hourStart)
+        .maybeSingle();
+      check('cap_approvals read', error);
+      return data ? BigInt(data.owed_usd_micros) : 0n;
     },
     async writeHeartbeat(h) {
       const row = {

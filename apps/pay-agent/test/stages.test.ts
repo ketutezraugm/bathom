@@ -74,6 +74,7 @@ function memoryDb(mandate: unknown, paidToday = 0n) {
     pendingPayments: async () => [],
     clientMandate: async () => mandate,
     paidToday: async () => paidToday,
+    approvedMicros: async () => 0n,
   };
 }
 
