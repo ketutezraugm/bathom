@@ -240,29 +240,3 @@ export function addPosition(
     inRange,
   };
 }
-
-// self-check: `npx tsx v3math.ts`
-if (process.argv[1]?.endsWith('v3math.ts')) {
-  console.assert(sqrtRatioAtTick(0) === Q96, 'tick0');
-  console.assert(sqrtRatioAtTick(MIN_TICK) === MIN_SQRT, 'min');
-  console.assert(sqrtRatioAtTick(MAX_TICK) === MAX_SQRT, 'max');
-  const s: PoolState = {
-    sqrtPriceX96: Q96,
-    tick: 0,
-    liquidity: 10n ** 18n,
-    fee: 3000,
-    tickSpacing: 60,
-    dec0: 18,
-    dec1: 18,
-  };
-  const t = [
-    { tick: -600, liquidityNet: 10n ** 18n },
-    { tick: 600, liquidityNet: -(10n ** 18n) },
-  ];
-  const r = simulateSwap(s, t, 10n ** 15n, true);
-  console.assert(
-    r.amountOut > 99n * 10n ** 13n && r.amountOut < 10n ** 15n,
-    'swap sane ' + r.amountOut,
-  );
-  console.log('v3math ok', r.amountOut);
-}

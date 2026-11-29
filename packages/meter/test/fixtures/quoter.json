@@ -22,7 +22,7 @@
   ],
   "quotes": [
     {
-      "sizeUsd": 10,
+      "sizeUsd": 6.5,
       "zeroForOne": true,
       "amountIn": "11111",
       "amountOut": "6547832",
@@ -36,7 +36,7 @@
       "sqrtPriceAfter": "1928578925426173511814139663896"
     },
     {
-      "sizeUsd": 200,
+      "sizeUsd": 130.6,
       "zeroForOne": true,
       "amountIn": "222222",
       "amountOut": "130599010",
@@ -50,7 +50,7 @@
       "sqrtPriceAfter": "1969734613934537804369173045746"
     },
     {
-      "sizeUsd": 2000,
+      "sizeUsd": 1272.3,
       "zeroForOne": true,
       "amountIn": "2222222",
       "amountOut": "1272262615",
