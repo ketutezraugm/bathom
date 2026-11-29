@@ -62,10 +62,12 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 
 - [ ] T48 Post-deploy e2e + scheduled production smoke
 - [ ] T49 README
+- [ ] T51 Outside-client quickstart (L2)
+- [ ] T52 Run history page (L3)
+- [ ] T53 HUMAN-CONFIRM HSP live gate (L1), target 12-01 12:00 WIB
 
 ## Should (only after M2b)
 
-- [ ] S1 24-48 h run history page (F14): hourly rollup chart and report list
 - [ ] S2 WETH/USDT second pool (F12): pool param in config, `pool` proposal enum live; a second vault deploy is HUMAN-CONFIRM
 - [ ] S3 APRO on-chain check (F13): `maxTwapAproDevBps` in a v2 vault; only if APRO whitelists the vault
 - [ ] S4 Open market (F11): several MM terms, client picks, reputation from MeterHour history

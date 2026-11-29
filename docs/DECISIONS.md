@@ -23,3 +23,4 @@ Short ADRs. Newest last. A change to a decision or to a core flow after the free
 | D17 | 11-29 | pay-agent runs on a ~$5 VPS with a fixed IP, added to the HSP QA sheet | Render fixed outbound IPs need Pro+ ($100/month) | Phase 9, user |
 | D18 | 11-29 | Supabase Free, watched by the hourly smoke test; upgrade only on a pause | Free pauses after a week idle; agents write every block | Phase 9, user |
 | D19 | 11-29 | Liquidity-by-price chart on the public page is Must (T50) | Clarity was the weakest rubric score; the idle-liquidity story needs one picture | Phase 9, user |
+| D20 | 11-29 | Adopt all win levers: HSP live gate with 3+ real metered payments by 12-01 12:00 (T53); outside client runs our pay-agent with their own key (T51); run history promoted to Must (T52); open market (S4) starts 12-01 18:00 only if M2b is done | Raise Track 2 odds (10% mocked to 35% live) and answer "you pay yourself"; prove unattended operation | Phase 10, user |

@@ -91,6 +91,9 @@ Each line has its pinning test in the named task.
 | T43 | Playwright e2e, public happy path | M2b | T21, T41 | 10 | `apps/web/{e2e/**,playwright.config.ts}` | 2 |
 | T48 | Post-deploy e2e + scheduled prod smoke | M2b | T43, T47 | 11 | `.github/workflows/smoke.yml` | 1.5 |
 | T49 | README | M2b | T22, T33 | 5 | `README.md` | 1.5 |
+| T51 | Outside-client quickstart (L2): an external person runs pay-agent with their own key against our terms for one hour | M2b | T26, T44 | 6 | `docs/CLIENT-QUICKSTART.md`, `scripts/client-quickstart.ts` | 2 |
+| T52 | 24-48 h run history page (L3, was S1) | M2b | T21, T47 | 8 | `apps/web/app/history/**` | 2.5 |
+| T53 | HUMAN-CONFIRM HSP live gate (L1): 3+ real metered payments incl. one partial and one zero | M2b | T26, T46 | 7 | none | 1 |
 
 ## M1: demo slice
 
@@ -415,17 +418,34 @@ Done: a manual `workflow_dispatch` run against the live URL is green. (M2b, depe
 
 Done: fresh clone + README setup steps run green; every link resolves. (M2b, depends T22, T33; owns `README.md`; 1.5 h)
 
-## Should tier (optional; start only after the M1 and M2a gates pass; cut in the order S4, S3, S2, S1)
+### T51 Outside-client quickstart (L2)
+- [ ] 1. `docs/CLIENT-QUICKSTART.md` + `scripts/client-quickstart.ts`: clone, set your own payer key and QA USDC, pin our terms hash, run pay-agent for one hour (`npm run client -- --hours 1`), see your MeterHour and HSP payment on our page under "Outside clients". Their key never touches our hosts; their IP needs its own HSP sheet row or they run from our VPS image.
+- [ ] 2. The page lists attestations by any attester for our terms hash, labelled with the attester address.
+
+Done: a second key (not ours) produces one MeterHour on mainnet and the page shows it under "Outside clients".
+
+### T52 Run history page (L3)
+- [ ] 1. `/history`: hourly rollup for the last 48 h (blocks in band per hour, owed, payment status, recentres, pauses), each row linking its attestation and txs.
+
+Done: `npm run build -w apps/web` passes and `/history` lists at least 24 real hours before submission.
+
+### T53 HUMAN-CONFIRM: HSP live gate (L1), target 12-01 12:00 WIB
+- [ ] 1. With the VPS IP ✅ on the sheet and `HSP_LIVE=true`: at least 3 real metered payments reach `payment-safe` with `attribution_verified: true`, one partial hour (< 100%) and one zero-pay hour (no order). Record flow ids and tx hashes in DECISIONS/README.
+
+Done: `query_payment` output for 3 payments pasted into PROGRESS.md.
+
+## Should tier (optional; start only after the M1 and M2a gates pass; cut in the order S3, S2, S4)
+
+S4 (open market, L5) go/no-go: start it at 12-01 18:00 WIB only if M2b is done except T37-T39 and T53; otherwise drop it.
 
 | ID | Title | Depends | Files owned | h |
 |---|---|---|---|---|
-| S1 | 24-48 h run history page (F14): hourly rollup chart and report list | T21, T47 | `apps/web/app/history/**` | 2.5 |
 | S2 | WETH/USDT second pool (F12): pool param in config, `pool` proposal enum live; a second vault deploy is HUMAN-CONFIRM | T50 | Public liquidity-by-price chart (with/without toggle) | M1 | T10, T21 | 4 | `apps/web/components/public/DepthChart.tsx`, `packages/meter/src/distribution.ts`, `packages/meter/test/distribution.test.ts` | 2 |
 | T22 | `shared/src/chains.ts` (edit), `apps/mm-agent/src/config.ts` (edit) | 3 |
 | S3 | APRO on-chain check (F13): `maxTwapAproDevBps` in a v2 vault; only if APRO whitelists the vault | T04 | `packages/contracts/contracts/BathomVaultV2.sol`, `test/aproCheck.test.js` | 3 |
 | S4 | Open market (F11): several MM terms, client picks, reputation from MeterHour history | T16, T21 | `apps/web/app/market/**` | 3 |
 
-Done for each: its own test passes (`npm test -w packages/contracts -- --grep apro` for S3) or `npm run build -w apps/web` passes (S1, S4); S2 passes `npx vitest run apps/mm-agent`.
+Done for each: its own test passes (`npm test -w packages/contracts -- --grep apro` for S3) or `npm run build -w apps/web` passes (S4); S2 passes `npx vitest run apps/mm-agent`.
 
 ## Self-review
 
