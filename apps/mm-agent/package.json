@@ -1,0 +1,9 @@
+{
+  "name": "@bathom/mm-agent",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "dev:fork": "RPC_URL=http://127.0.0.1:8545 tsx src/index.ts"
+  }
+}
