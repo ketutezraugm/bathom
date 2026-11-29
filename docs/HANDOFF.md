@@ -1,7 +1,6 @@
 # HANDOFF
 
-Resume (planning, only if Phase 12 is still open): `Read docs/HANDOFF.md, then finish Phase 12 of docs/PLAYBOOK.md`
-Resume (build, can run in parallel): `Read CLAUDE.md and docs/HANDOFF.md, then run Phase 13 of docs/PLAYBOOK.md for milestone M1, starting with the wave-0/1 critical-path tasks in docs/plans/IMPLEMENTATION.md`
+Resume (build): `Read CLAUDE.md and docs/HANDOFF.md, then run Phase 13 of docs/PLAYBOOK.md for milestone M1. First finish Phase 12: T01 scaffold, CI green, hello-world deploy with Sentry, /health and uptime check; then the wave-0/1 critical-path tasks in docs/plans/IMPLEMENTATION.md`
 
 ## Key facts
 - Hackathon: HSK Chain Horizon Hackathon (Seoul edition), https://dorahacks.io/hackathon/hskchainseoul
@@ -16,7 +15,7 @@ Resume (build, can run in parallel): `Read CLAUDE.md and docs/HANDOFF.md, then r
 ## Current state
 - **Stage 3 done (2026-11-29).** Phases 4-6 complete: spikes (docs/research/SPIKES.md), PRD.md, ARCHITECTURE.md, plans/IMPLEMENTATION.md (52 tasks, ~103 agent-h vs ~87 wall-clock h: needs 2-4 parallel lanes), CLAUDE.md, DECISIONS.md, PROGRESS.md. Phase 4 gate approved 11-29 with defaults.
 - **Stage 4 (Phases 7-8) drafted 2026-11-29, at gate:** docs/LAUNCH.md (surfaces, live demo plan, real-users plan), docs/submission/WRITEUP.md, docs/submission/PITCH.md (120 s script + 15 Q&A); code quality bar in CLAUDE.md; plan gained T48 (post-deploy + scheduled smoke), T49 (README), token file + `<Icon>` in T20, exact pins/LICENSE/setup in T01, `demo:reset` in T41. All surface sizes and video/slot limits `unverified`.
-- **Stage 5 (Phases 9-12) 2026-11-29:** REDTEAM.md (fixes D13-D16; VPS for pay-agent D17; Supabase Free D18; depth chart T50 D19), WIN.md (all levers adopted D20: T51 outside client, T52 run history, T53 HSP live gate 12-01 12:00, S4 go/no-go 12-01 18:00), ENDGAME.md (timeline, re-scans 11-30 20:00 + 12-01 11:00 WIB, submission checklist, rehearsals, hardening). Phase 12 readiness: see gate in chat; GitHub repo, hello-world deploy, accounts pending.
+- **Stage 5 (Phases 9-12) 2026-11-29:** REDTEAM.md (fixes D13-D16; VPS for pay-agent D17; Supabase Free D18; depth chart T50 D19), WIN.md (all levers adopted D20: T51 outside client, T52 run history, T53 HSP live gate 12-01 12:00, S4 go/no-go 12-01 18:00), ENDGAME.md (timeline, re-scans 11-30 20:00 + 12-01 11:00 WIB, submission checklist, rehearsals, hardening). **Stage 5 done 2026-11-29.** Phase 12: repo created private `ketutezraugm/bathom` (branch `main`, public on 12-02; gh account ketutezraugm, commit author AkuTampanTay). Remaining Phase 12 items run as the first build steps (user choice): T01 scaffold + CI green + hello-world Render deploy with Sentry, /health, uptime check.
 - No product code yet. Spike code in `spikes/` is reference to port.
 - HSP: user added home IP <home IP> to the public QA sheet on 11-29; waiting for ✅. Then run `spikes/hsp-mcp` (`npx tsx --env-file=.env pay.ts 1 <pay_to>`; needs payer key + test USDC).
 
@@ -40,6 +39,8 @@ D3 retarget to WBTC/USDT · D4 capital $100-200, ±1% band · D5 pool TWAP refer
 - Not started.
 
 ## Open questions / human-only actions
+- **Competitor re-scans (approved, not yet created):** cloud scheduled tasks need GitHub connected to the Claude account (`/web-setup` or https://claude.ai/connect-github). Then create two one-time tasks (Sonnet 5.5, Default env, no connectors): `run_once_at` 2026-11-30T13:00:00Z and 2026-12-01T04:00:00Z; prompt per ENDGAME.md "Competitor re-scans", output `docs/research/raw/rescan-<date>.md` on branch `rescan-<date>` + PR.
+- Accounts to create: Render, Supabase (Free), Sentry, a ~$5 fixed-IP VPS, Anthropic API key with a spend cap; fund the fresh mainnet wallet ($100-200 WBTC/USDT + HSK gas) and the payer (QA USDC + a little mainnet HSK).
 - HSP ✅ on the QA sheet (https://docs.google.com/spreadsheets/d/1p840RUhD3vc-0xaSSWxJogW9-nzxWxxHBFCF2qvg6Ls); new row per new IP.
 - APRO whitelist for a contract caller: ask in Telegram.
 - Still unanswered: two BUIDLs per project for both tracks? recommended-products list? pitch slots per track?
