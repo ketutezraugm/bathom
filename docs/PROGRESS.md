@@ -51,7 +51,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 
 - [x] T34 Arb step + APRO off-chain read (95a5ce1)
 - [ ] T35 Console vault page + owner buttons
-- [ ] T36 Revert-demo + record-action scripts
+- [x] T36 Revert-demo + record-action scripts (18b7bb3; fork run)
 - [ ] T37 HUMAN-CONFIRM deliberate reverted mainnet tx
 - [ ] T38 HUMAN-CONFIRM pause one full hour, then unpause
 - [ ] T39 HUMAN-CONFIRM enable `ARB_ENABLED` live
