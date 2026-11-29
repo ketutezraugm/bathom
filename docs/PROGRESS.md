@@ -42,7 +42,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T31 Console chat UI + diff + owner-sign path
 - [ ] T32 Eval set (25 cases) + scorer
 - [ ] T33 `bathom-verify` CLI
-- [ ] T44 `render.yaml` + CI workflow
+- [x] T44 `render.yaml` + CI workflow (2c4a8f2; Dockerfile build waits for T19)
 - [ ] T45 Sentry, health, footer heartbeats, flags, gas alert
 - [ ] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid)
 - [ ] T47 Deploy, health, rollback drill, uptime ping
