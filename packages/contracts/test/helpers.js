@@ -2,6 +2,7 @@ const { ethers, network } = require('hardhat');
 
 const A = {
   npm: '0xDF0A9b833Db0E4CeEa103A4408f3B68e7FC0cad5',
+  router: '0x2c16f75b95Cf1390c328aB70e2CEE7f4b80bD8F3', // SwapRouter02
   pool: '0xd9EA2cE468957Ba49cCC38C4758Ed6ecD561449A', // WBTC/USDT 0.3%
 };
 const erc20 = [
@@ -42,7 +43,7 @@ async function setup(mandate = {}) {
   const [t0, t1] = [await pool.token0(), await pool.token1()];
   const vault = await (
     await ethers.getContractFactory('BathomVault')
-  ).deploy(A.npm, A.pool, op.address, { ...defaultMandate, ...mandate });
+  ).deploy(A.npm, A.router, A.pool, op.address, { ...defaultMandate, ...mandate });
   const va = await vault.getAddress();
   await fund(t0, va, 10n ** 6n); // 0.01 WBTC
   await fund(t1, va, USD(500));
@@ -50,7 +51,28 @@ async function setup(mandate = {}) {
   return { owner, op, other, vault, npm, t0, t1 };
 }
 
+// Swaps from a pool-funded account so the pool price moves; returns nothing, callers read the vault.
+async function pushPrice(tokenIn, tokenOut, amountIn, signer) {
+  await fund(tokenIn, signer.address, amountIn);
+  const t = new ethers.Contract(
+    tokenIn,
+    [...erc20, 'function approve(address,uint256) returns (bool)'],
+    signer,
+  );
+  await (await t.approve(A.router, amountIn)).wait();
+  const r = new ethers.Contract(
+    A.router,
+    [
+      'function exactInputSingle((address,address,uint24,address,uint256,uint256,uint160)) payable returns (uint256)',
+    ],
+    signer,
+  );
+  await (
+    await r.exactInputSingle([tokenIn, tokenOut, 3000, signer.address, amountIn, 0, 0])
+  ).wait();
+}
+
 // Band of ±half ticks around mid; callers pass values on the tick spacing.
 const band = (mid, half) => [mid - half, mid + half];
 
-module.exports = { A, USD, SPACING, setup, band };
+module.exports = { A, USD, SPACING, setup, band, pushPrice };
