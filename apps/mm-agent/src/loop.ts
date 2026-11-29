@@ -2,7 +2,8 @@ import { amountsForLiquidity, sqrtRatioAtTick, sqrtX96ToPrice } from '@bathom/me
 import type { Snapshot, StrategyParams } from '@bathom/shared';
 import { keccak256, toBytes } from 'viem';
 import type { ActionRow, Db } from './db';
-import { DEFAULT_PARAMS, decide, type Decision, type PolicyCtx } from './policy';
+import { DEFAULT_PARAMS } from '@bathom/shared';
+import { decide, type Decision, type PolicyCtx } from './policy';
 import { steps } from './steps';
 import { VaultRevert, type VaultClient, type VaultState } from './vault';
 

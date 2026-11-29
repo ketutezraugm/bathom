@@ -1,6 +1,7 @@
 import type { Mandate, StrategyParams } from '@bathom/shared';
 import type { StepCtx } from '../loop';
-import { DEFAULT_PARAMS, TICK_SPACING } from '../policy';
+import { DEFAULT_PARAMS } from '@bathom/shared';
+import { TICK_SPACING } from '../policy';
 
 // latestParams is a network call: read every 5 blocks (10 s), which is still "next block" for a human.
 const READ_EVERY_BLOCKS = 5n;

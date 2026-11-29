@@ -7,15 +7,6 @@ const MIN_SIDE_SHARE = 0.2; // inventory skew: one side under 20% of position va
 const HEADROOM_MIN = 0.1; // notify when mandate headroom falls under 10%
 const SWAP_GAP_BLOCKS = 10; // never swap twice inside 10 blocks, whatever the vault allows
 
-// D4: ±~1% band.
-export const DEFAULT_PARAMS: StrategyParams = {
-  band_width_ticks: 180,
-  recentre_threshold_bps: 50,
-  swap_cap_usd: 50,
-  arb_threshold_bps: 80,
-  max_notional_usd: 250,
-};
-
 export type RebalanceArgs = { lo: number; hi: number; notionalUsd: number };
 /** Token-agnostic: the vault client maps `sell` onto the pool's token order. */
 export type SwapArgs = { sell: 'WBTC' | 'USDT'; amountUsd: number };

@@ -1,6 +1,6 @@
-import { DEFAULT_MANDATE } from '@bathom/shared';
+import { DEFAULT_MANDATE, DEFAULT_PARAMS } from '@bathom/shared';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_PARAMS, TICK_SPACING, decide, decideArb, type PolicyCtx } from '../src/policy';
+import { TICK_SPACING, decide, decideArb, type PolicyCtx } from '../src/policy';
 
 const base: PolicyCtx = {
   block: 1000n,

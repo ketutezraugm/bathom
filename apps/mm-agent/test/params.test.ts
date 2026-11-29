@@ -1,7 +1,7 @@
 import { DEFAULT_MANDATE, type StrategyParams } from '@bathom/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { newRun, type StepCtx } from '../src/loop';
-import { DEFAULT_PARAMS } from '../src/policy';
+import { DEFAULT_PARAMS } from '@bathom/shared';
 import { step } from '../src/steps/params';
 
 const row = (o: Partial<StrategyParams> = {}): StrategyParams => ({ ...DEFAULT_PARAMS, ...o });

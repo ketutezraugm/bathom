@@ -26,3 +26,12 @@ export const StrategyParamsSchema = z.strictObject({
   arb_threshold_bps: z.number().int().nonnegative(),
 });
 export type StrategyParams = z.infer<typeof StrategyParamsSchema>;
+
+// Used until an operator confirms a strategy_params row. D4: about ±1% band.
+export const DEFAULT_PARAMS: StrategyParams = {
+  band_width_ticks: 180,
+  recentre_threshold_bps: 50,
+  swap_cap_usd: 50,
+  arb_threshold_bps: 80,
+  max_notional_usd: 250,
+};

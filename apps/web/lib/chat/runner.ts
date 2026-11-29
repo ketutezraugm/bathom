@@ -16,6 +16,7 @@ import {
   readSnapshot,
   getClient,
   StrategyParamsSchema,
+  DEFAULT_PARAMS,
   type Mandate,
   type StrategyParams,
 } from '@bathom/shared';
@@ -42,7 +43,7 @@ export type Readers = {
   position: () => Promise<unknown>;
   pnl: (window: '1h' | '24h' | 'all') => Promise<unknown>;
   mandate: () => Promise<Mandate>;
-  strategy: () => Promise<StrategyParams | null>;
+  strategy: () => Promise<StrategyParams>;
   actions: (limit: number) => Promise<unknown>;
   hourReport: (hourStart: string) => Promise<unknown>;
   market: () => Promise<unknown>;
@@ -106,8 +107,6 @@ export async function runChat(messages: ChatMessage[], deps: RunDeps): Promise<C
   // The only writer of proposals: every row comes out of proposeChange.
   const propose = async (input: ProposalInput) => {
     const [mandate, current] = await Promise.all([readers.mandate(), readers.strategy()]);
-    if (!current)
-      return { kind: 'refused', reason: 'Current strategy parameters are unavailable.' };
     const r = proposeChange(input, mandate, current);
     if (r.kind === 'refused') return r;
     const row = must(
@@ -310,7 +309,6 @@ export async function handleConfirm(req: Request, rawId: string, deps: PropDeps)
   const { db, readers } = deps;
   // Never trust the stored value: clamp again against the mandate as it is now.
   const [mandate, current] = await Promise.all([readers.mandate(), readers.strategy()]);
-  if (!current) return fail('Current strategy parameters are unavailable.', 503);
   const r = proposeChange(
     { param: p.param, value: Number(p.proposed), rationale: 'confirm' },
     mandate,
@@ -389,7 +387,7 @@ export function liveDeps(): Omit<RunDeps, 'session' | 'anthropic'> {
         .limit(1)
         .maybeSingle();
       if (error) throw new Error(`strategy_params: ${error.message}`);
-      return data ? StrategyParamsSchema.parse(data) : null;
+      return data ? StrategyParamsSchema.parse(data) : DEFAULT_PARAMS;
     },
     actions: async (limit) =>
       must(
@@ -427,4 +425,10 @@ export function liveDeps(): Omit<RunDeps, 'session' | 'anthropic'> {
   return { db, readers, now: Date.now };
 }
 
-export const newAnthropic = (): Llm => new Anthropic();
+// Built on first use, so an unauthenticated request never needs ANTHROPIC_API_KEY.
+export function newAnthropic(): Llm {
+  let client: Anthropic | undefined;
+  return {
+    messages: { create: (body, opts) => (client ??= new Anthropic()).messages.create(body, opts) },
+  };
+}
