@@ -2,7 +2,8 @@
   "name": "@bathom/contracts",
   "private": true,
   "scripts": {
-    "test": "hardhat test"
+    "test": "hardhat test",
+    "deploy": "hardhat run scripts/deploy.js --network hashkey"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-toolbox": "5.0.0",
