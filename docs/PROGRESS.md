@@ -16,7 +16,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T09 Meter in-band check + hour aggregate (a02ba86)
 - [x] T10 Meter counterfactual impact (eae260c)
 - [x] T11 Chain readers (client, snapshot, ticks, ABIs) (00a2d70)
-- [ ] T12 Hour replay from logs
+- [x] T12 Hour replay from logs (3df9e42; 1,800 blocks in ~91 s, D25)
 - [x] T13 Supabase schema, RLS, seed (18db3c9)
 - [x] T14 mm-agent policy (pure) (07909b2)
 - [ ] T15 mm-agent loop + vault client + heartbeat (merged e14dcea; loop test 7/7; dev:fork run waits for Supabase)

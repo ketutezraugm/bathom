@@ -9,6 +9,9 @@ const RpcEnv = z.object({
   RPC_URL_FALLBACK: EnvSchema.shape.RPC_URL_FALLBACK.or(z.literal('')).optional(),
 });
 
+/** The primary RPC URL: `RPC_URL`, or the public chain RPC when unset. */
+export const rpcUrl = (): string => RpcEnv.parse(process.env).RPC_URL;
+
 let requests = 0;
 /** Total JSON-RPC HTTP requests this process has sent; log it per block or per run. */
 export const requestCount = (): number => requests;

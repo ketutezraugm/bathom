@@ -11,7 +11,7 @@ import {
 import { npmAbi } from '../abi/npm';
 import { poolAbi } from '../abi/pool';
 import { NPM, POOL, hashkey } from '../chains';
-import { EnvSchema } from '../schemas/env';
+import { rpcUrl } from './client';
 
 const CHUNK = 5_000n;
 const WINDOW = 1800;
@@ -33,7 +33,7 @@ const vaultAbi = parseAbi([
 export function batchClient(): PublicClient {
   return createPublicClient({
     chain: hashkey,
-    transport: http(EnvSchema.shape.RPC_URL.parse(process.env.RPC_URL), {
+    transport: http(rpcUrl(), {
       batch: { batchSize: 50, wait: 5 },
       retryCount: 3,
       retryDelay: 200,
@@ -48,7 +48,7 @@ export const replayRequests = (): number => requests;
 
 // Raw batches: viem batching was slower. The node's token bucket (~200 items burst, ~27 items/s after, 429 beyond) sets the floor of about 60 s per hour of hashes.
 async function blockHeads(blocks: bigint[]): Promise<{ hash: Hex; timestamp: Hex }[]> {
-  const url = EnvSchema.shape.RPC_URL.parse(process.env.RPC_URL);
+  const url = rpcUrl();
   const groups: bigint[][] = [];
   for (let i = 0; i < blocks.length; i += 50) groups.push(blocks.slice(i, i + 50));
   const out = await parallel(
