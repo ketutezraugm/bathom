@@ -1,0 +1,212 @@
+import type { LocalAccount } from 'viem';
+import { HspBlocked, HspToolError, connectHsp, type HspClient } from './client';
+import {
+  MERCHANT_NAME,
+  chainConfigSchema,
+  finalizeSchema,
+  orderSchema,
+  prepareSchema,
+  queryPaymentSchema,
+  submitSchema,
+  type HspCtx,
+  type HspOutcome,
+  type HspStage,
+  type Journal,
+} from './types';
+
+export interface HspDeps {
+  client?: HspClient;
+  now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  /** Payer balance in raw token units; the flow aborts before signing when it is short. Skipped when absent. */
+  balanceOf?: (token: string, payer: string) => Promise<bigint>;
+}
+
+type Ids = { flowId?: string; paymentRequestId?: string };
+
+const QUOTE_EXPIRED = 30043;
+const MAX_RE_PREPARES = 3;
+const POLL_EVERY_MS = 15_000;
+const POLL_FOR_MS = 10 * 60_000;
+const PENDING = new Set([
+  'payment-submitted',
+  'payment-verified',
+  'payment-processing',
+  'payment-included',
+]);
+const SUCCESS = new Set(['payment-safe', 'payment-finalized']); // finalized is unverified
+
+const usd = (m: bigint) => `${m / 1_000_000n}.${(m % 1_000_000n).toString().padStart(6, '0')}`;
+
+export async function runHspFlow(
+  ctx: HspCtx,
+  journal: Journal,
+  deps: HspDeps = {},
+): Promise<HspOutcome> {
+  let client = deps.client;
+  try {
+    client ??= await connectHsp();
+    return await run(client, ctx, journal, deps);
+  } catch (e) {
+    if (e instanceof HspBlocked) return { outcome: 'blocked', statusReason: 'not allowlisted' };
+    throw e;
+  } finally {
+    if (!deps.client) await client?.close();
+  }
+}
+
+async function run(
+  client: HspClient,
+  ctx: HspCtx,
+  journal: Journal,
+  deps: HspDeps,
+): Promise<HspOutcome> {
+  const now = deps.now ?? Date.now;
+  const sleep = deps.sleep ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms)));
+  const save = (stage: HspStage, ids: Ids, lastStatus?: string) =>
+    journal.write({
+      hourStart: ctx.hourStart,
+      stage,
+      ...ids,
+      lastStatus,
+      updated: new Date(now()).toISOString(),
+    });
+
+  const rec = await journal.read(ctx.hourStart);
+  let ids: Ids = { flowId: rec?.flowId, paymentRequestId: rec?.paymentRequestId };
+  let stage = rec?.stage;
+
+  if (!ids.flowId) {
+    const order = await createOrder(client, ctx, now());
+    ids = { flowId: order.flow_id, paymentRequestId: order.payment_request_id };
+    stage = 'ordered';
+    await save(stage, ids);
+  }
+
+  // A journaled "submitted" means submit_payment may already have gone out: never repeat it, only poll.
+  if (stage !== 'submitted') {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const prep = await client.callTool(
+          'prepare_payment',
+          { flow_id: ids.flowId, payer: ctx.payer.address, protocol: 'eip3009' },
+          prepareSchema,
+        );
+        if (prep.pay_to.toLowerCase() !== ctx.payTo.toLowerCase())
+          throw new Error(`prepare_payment pay_to ${prep.pay_to} is not ${ctx.payTo}`);
+        await save('prepared', ids);
+        if (deps.balanceOf) {
+          const bal = await deps.balanceOf(
+            String(prep.eip712.domain.verifyingContract ?? ''),
+            ctx.payer.address,
+          );
+          if (bal < BigInt(prep.token_total_raw))
+            throw new Error(`insufficient balance ${bal} < ${prep.token_total_raw}`);
+        }
+        const signature = await ctx.payer.signTypedData(
+          prep.eip712 as Parameters<LocalAccount['signTypedData']>[0],
+        );
+        const fin = await client.callTool(
+          'finalize_payment',
+          {
+            signature,
+            payment_payload: prep.payment_payload,
+            payment_mandate_contents: prep.payment_mandate_contents,
+            cart_hash: prep.cart_hash,
+          },
+          finalizeSchema,
+        );
+        await save('finalized', ids);
+        await save('submitted', ids); // write-ahead: a crash inside submit_payment resumes by polling
+        await client.callTool(
+          'submit_payment',
+          { payment_mandate_json: fin.payment_mandate_json ?? fin },
+          submitSchema,
+        );
+        break;
+      } catch (e) {
+        if (!(e instanceof HspToolError && e.code === QUOTE_EXPIRED)) throw e;
+        if (attempt >= MAX_RE_PREPARES)
+          return { ...ids, outcome: 'payment-failed', statusReason: 'quote kept expiring' };
+      }
+    }
+  }
+  return poll(client, ids, now, sleep, save);
+}
+
+function createOrder(client: HspClient, ctx: HspCtx, nowMs: number) {
+  return client.callTool('get_chain_config', {}, chainConfigSchema).then((cfg) => {
+    const net =
+      cfg.networks.find((n) => ctx.chainId === undefined || Number(n.chain_id) === ctx.chainId) ??
+      cfg.networks[0];
+    const tok = net?.tokens.find((t) => t.payment_protocol === 'eip3009');
+    if (!net || !tok) throw new Error('no eip3009 token in HSP chain config');
+    const id = `bathom-${ctx.hourStart}-${ctx.termsHash.slice(2, 10)}`;
+    // Every argument shape here is unverified: the spike never reached the server.
+    return client.callTool(
+      'create_order',
+      {
+        merchant_name: MERCHANT_NAME,
+        pay_to: ctx.payTo,
+        cart_mandate: {
+          contents: {
+            id,
+            cart_expiry: new Date(nowMs + 30 * 60_000).toISOString(),
+            payment_request: {
+              method_data: [
+                {
+                  supported_methods: 'https://www.x402.org/',
+                  data: {
+                    x402Version: 2,
+                    network: net.network ?? net.name,
+                    chain_id: net.chain_id,
+                    contract_address: tok.address,
+                    coin: tok.symbol ?? tok.coin,
+                  },
+                },
+              ],
+              details: {
+                id,
+                total: {
+                  label: 'Total',
+                  amount: { currency: 'USD', value: usd(ctx.amountMicros) },
+                },
+              },
+            },
+          },
+        },
+      },
+      orderSchema,
+    );
+  });
+}
+
+async function poll(
+  client: HspClient,
+  ids: Ids,
+  now: () => number,
+  sleep: (ms: number) => Promise<void>,
+  save: (s: HspStage, i: Ids, status?: string) => Promise<void>,
+): Promise<HspOutcome> {
+  const start = now();
+  for (;;) {
+    const q = await client.callTool(
+      'query_payment',
+      {
+        flow_id: ids.flowId,
+        payment_request_id: ids.paymentRequestId,
+        expected_merchant_name: MERCHANT_NAME,
+      },
+      queryPaymentSchema,
+    );
+    await save('submitted', ids, q.status);
+    if (SUCCESS.has(q.status))
+      return { ...ids, outcome: 'payment-safe', txHash: q.payment?.tx_signature };
+    if (q.status === 'payment-failed')
+      return { ...ids, outcome: 'payment-failed', statusReason: q.status_reason ?? 'unknown' };
+    if (q.status === 'payment-timeout') return { ...ids, outcome: 'payment-timeout' };
+    if (!PENDING.has(q.status)) throw new Error(`unknown HSP status ${q.status}`);
+    if (now() - start >= POLL_FOR_MS) return { ...ids, outcome: 'payment-timeout' };
+    await sleep(POLL_EVERY_MS);
+  }
+}
