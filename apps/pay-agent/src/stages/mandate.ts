@@ -15,8 +15,12 @@ export async function run(ctx: HourCtx) {
   });
 
   // An order already placed (or paid) was approved when it was placed; a lapsed mandate must not strand it.
+  // An owner-approved reset row has stage 'ordered' but no order yet, so it still faces the check.
   const prior = await db.readPayment(termsHash, hour);
-  if (prior && (IN_FLIGHT.includes(prior.stage) || prior.status === 'payment-safe'))
+  if (
+    prior &&
+    ((IN_FLIGHT.includes(prior.stage) && prior.flow_id) || prior.status === 'payment-safe')
+  )
     return { next: 'hsp' as const };
 
   const raw = await db.clientMandate();
@@ -28,6 +32,7 @@ export async function run(ctx: HourCtx) {
     payTo: terms.pay_to as Address,
     termsHash,
     dayTotalMicros: await db.paidToday(hour),
+    approvedMicros: await db.approvedMicros(termsHash, hour),
     now: now(),
   });
   return check.ok ? { next: 'hsp' as const } : pause(check.rule);
