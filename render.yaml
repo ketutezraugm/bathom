@@ -1,0 +1,71 @@
+services:
+  - type: web
+    name: bathom-web
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci && npm run build -w apps/web
+    startCommand: npm run start -w apps/web
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - fromGroup: shared-public
+      - fromGroup: web-secrets
+
+  - type: worker
+    name: bathom-mm-agent
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm run start -w apps/mm-agent
+    autoDeploy: true
+    envVars:
+      - fromGroup: shared-public
+      - fromGroup: mm-secrets
+
+envVarGroups:
+  - name: shared-public
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: RPC_URL
+        value: https://mainnet.hsk.xyz
+      - key: VAULT_ADDRESS
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: DEMO_MODE_DEFAULT
+        value: 'false'
+      - key: CHAT_ENABLED
+        value: 'false'
+      - key: HSP_LIVE
+        value: 'false'
+      - key: ARB_ENABLED
+        value: 'false'
+      - key: MM_ENABLED
+        value: 'false'
+
+  - name: mm-secrets
+    envVars:
+      - key: OPERATOR_PRIVATE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+
+  - name: web-secrets
+    envVars:
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: OPERATOR_CONSOLE_ADDRESS
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
