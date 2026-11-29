@@ -156,6 +156,9 @@ export function createMemoryDb(): Db {
     async pendingPayments() {
       return [];
     },
+    async approvedMicros() {
+      return 0n; // client mode has no owner approvals
+    },
     async meterUid(hourStart) {
       return (reports.get(hourStart)?.meter_uid as Hex | undefined) ?? null;
     },
