@@ -18,7 +18,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T11 Chain readers (client, snapshot, ticks, ABIs) (00a2d70)
 - [ ] T12 Hour replay from logs
 - [x] T13 Supabase schema, RLS, seed (18db3c9)
-- [ ] T14 mm-agent policy (pure)
+- [x] T14 mm-agent policy (pure) (07909b2)
 - [ ] T15 mm-agent loop + vault client + heartbeat
 - [x] T16 Signed terms (sign, verify, publish) (37e76f5)
 - [ ] T17 EAS lib (register, attest, read)
