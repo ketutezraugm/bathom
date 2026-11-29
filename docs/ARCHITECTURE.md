@@ -178,7 +178,7 @@ Rules:
 | `Rebalanced(tokenId, lo, hi, a0, a1, reasonHash)` | reasonHash = keccak of the reason string logged in DB |
 | `Swapped(zeroForOne, amountIn, amountOut, priceBefore, priceAfter, reasonHash)` | |
 | `Tripped(caller, value, hwm)` | |
-| `Paused(by)` / `Unpaused(by)` | |
+| `VaultPaused(by)` / `VaultUnpaused(by)` | Named apart from the `Paused` error (D23) |
 | `MandateSet(old, new)` | |
 | `OperatorSet(old, new)` | |
 | `Withdrawn(token, amount)` | |
