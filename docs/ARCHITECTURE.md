@@ -455,7 +455,7 @@ Rules:
 5. No key in logs; the worker redacts addresses of keys by using public addresses only.
 6. Key rotation: owner calls `setOperator`; terms re-signed and the client re-pins the new hash.
 
-The attester for MeterHour: pay-agent key (client side), so the metering belongs to the payer, not the MM. `unverified` whether EAS lets any address attest on an open schema (it does by default, no resolver); confirm in M1.
+The attester for MeterHour: pay-agent key (client side), so the metering belongs to the payer, not the MM. Any address can attest on an open schema: verified on a fork at block 30793800 (T17; attest gas about 424k MeterHour, 397k PaymentLink).
 
 ## 14. CI
 

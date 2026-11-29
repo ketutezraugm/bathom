@@ -21,7 +21,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T14 mm-agent policy (pure) (07909b2)
 - [ ] T15 mm-agent loop + vault client + heartbeat
 - [x] T16 Signed terms (sign, verify, publish) (37e76f5)
-- [ ] T17 EAS lib (register, attest, read)
+- [x] T17 EAS lib (register, attest, read) (08511a9)
 - [ ] T18 HUMAN-CONFIRM register EAS schemas
 - [ ] T19 pay-agent runner + terms/meter/attest stages
 - [ ] T20 Web scaffold + public API routes
