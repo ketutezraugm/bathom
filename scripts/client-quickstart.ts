@@ -70,7 +70,7 @@ const last = Math.floor((Date.now() - SETTLE_MS) / HOUR_MS) * HOUR_MS - HOUR_MS;
 for (let n = hours - 1; n >= 0; n--) {
   const hour = new Date(last - n * HOUR_MS).toISOString();
   const code = await new Promise<number>((done) => {
-    const child = spawn('npx', ['tsx', 'apps/pay-agent/src/index.ts', '--hour', hour], {
+    const child = spawn('npx', ['tsx', 'apps/pay-agent/src/index.ts', '--client', '--hour', hour], {
       env: childEnv,
       stdio: 'inherit',
       shell: true,

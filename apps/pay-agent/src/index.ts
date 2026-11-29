@@ -12,13 +12,17 @@ const SETTLE_MS = 60_000; // the hour's last block must be final before it is me
 
 const config = parseConfig(process.env);
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = config;
+// --client runs without our database (outside clients, D20); anywhere else a missing DB env must fail loudly.
+const clientMode = process.argv.includes('--client');
+if (!clientMode && !(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY))
+  throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required (or pass --client)');
 const db =
-  SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
-    ? createDb(
+  clientMode || !SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY
+    ? createMemoryDb()
+    : createDb(
         { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY },
         process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev',
-      )
-    : createMemoryDb();
+      );
 const deps: HourCtx['deps'] = {
   db,
   config,

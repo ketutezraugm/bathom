@@ -62,7 +62,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 
 - [ ] T48 Post-deploy e2e + scheduled production smoke
 - [ ] T49 README
-- [ ] T51 Outside-client quickstart (L2)
+- [ ] T51 Outside-client quickstart (L2) (merged 0e49c64; live check needs vault, schemas and an outside key)
 - [ ] T52 Run history page (L3)
 - [ ] T53 HUMAN-CONFIRM HSP live gate (L1), target 12-01 12:00 WIB
 
