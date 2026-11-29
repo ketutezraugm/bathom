@@ -57,7 +57,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T39 HUMAN-CONFIRM enable `ARB_ENABLED` live
 - [ ] T40 Record demo hour + zero-pay fixture + regression
 - [ ] T41 Demo mode in web
-- [ ] T42 Client console + over-cap approve (F9)
+- [x] T42 Client console + over-cap approve (F9) (68f9a4b)
 - [ ] T43 Playwright e2e, public happy path
 
 - [ ] T48 Post-deploy e2e + scheduled production smoke

@@ -34,3 +34,13 @@ begin
   if (select count(*) from hourly_rollup) <> 48 then raise exception 'FAIL anon cannot read hourly_rollup'; end if;
   raise notice 'PASS anon select on hourly_rollup works';
 end $$;
+
+do $$
+begin
+  begin
+    update payments_public set status = 'payment-safe';
+    raise exception 'FAIL anon write through payments_public succeeded';
+  exception when insufficient_privilege then
+    raise notice 'PASS anon write through payments_public is denied';
+  end;
+end $$;

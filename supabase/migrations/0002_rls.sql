@@ -21,4 +21,6 @@ create policy public_read_terms_history on terms_history for select to anon, aut
 -- The view runs as its owner (security_invoker off) so anon reads the safe columns
 -- without any policy on payments, which keeps flow_id and payment_request_id unreachable.
 alter view payments_public set (security_invoker = false);
+-- The view is auto-updatable and runs as its owner, so a write grant would bypass RLS on payments: select only.
+revoke all on payments_public from anon, authenticated;
 grant select on payments_public to anon, authenticated;
