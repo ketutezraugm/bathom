@@ -23,7 +23,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T16 Signed terms (sign, verify, publish) (37e76f5)
 - [x] T17 EAS lib (register, attest, read) (08511a9)
 - [ ] T18 HUMAN-CONFIRM register EAS schemas
-- [ ] T19 pay-agent runner + terms/meter/attest stages
+- [x] T19 pay-agent runner + terms/meter/attest stages (34391df)
 - [x] T20 Web scaffold + public API routes (269d978)
 - [x] T21 Public page: hero, slider, feed, reports (02a5793)
 - [x] T50 Public liquidity-by-price chart (with/without toggle) (657059f)
@@ -42,7 +42,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T31 Console chat UI + diff + owner-sign path (e6cee41)
 - [ ] T32 Eval set (25 cases) + scorer (merged 9c2d3df; dry run 25/25; live run needs ANTHROPIC_API_KEY)
 - [ ] T33 `bathom-verify` CLI
-- [x] T44 `render.yaml` + CI workflow (2c4a8f2; Dockerfile build waits for T19)
+- [x] T44 `render.yaml` + CI workflow (2c4a8f2; pay-agent image builds as of 34391df)
 - [ ] T45 Sentry, health, footer heartbeats, flags, gas alert
 - [ ] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid)
 - [ ] T47 Deploy, health, rollback drill, uptime ping
