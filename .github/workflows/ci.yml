@@ -4,9 +4,13 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '0 20 * * *'
+  workflow_dispatch:
 
 jobs:
   check:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,6 +25,7 @@ jobs:
       - run: npm run build -w apps/web
 
   fork:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +41,7 @@ jobs:
       - run: npm run test:fork
 
   migrations:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -56,3 +62,23 @@ jobs:
             grant usage on schema public to anon, authenticated, service_role;
             alter default privileges in schema public grant all on tables to anon, authenticated, service_role;"
       - run: for f in supabase/migrations/*.sql supabase/seed.sql supabase/tests/rls.sql; do psql -v ON_ERROR_STOP=1 -f "$f"; done
+
+  # Nightly chat eval; reports only, never blocks a PR.
+  eval:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run eval
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "no ANTHROPIC_API_KEY, skipping"; exit 0; fi
+          if [ ! -f evals/run.ts ]; then echo "evals/run.ts not present yet, skipping"; exit 0; fi
+          npm run eval
