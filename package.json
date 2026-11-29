@@ -1,0 +1,50 @@
+{
+  "name": "bathom",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "tsx scripts/setup.ts",
+    "lint": "eslint . --max-warnings 0 && prettier --check .",
+    "format": "prettier --write .",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:unit": "vitest run --exclude \"**/*.int.test.ts\" --exclude \"**/*.fork.test.ts\"",
+    "test:fork": "npm test -w packages/contracts --if-present",
+    "eval": "tsx evals/run.ts",
+    "deploy:vault": "npm run deploy -w packages/contracts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
+    "@ethereum-attestation-service/eas-sdk": "2.10.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@sentry/node": "11.20.0",
+    "@supabase/supabase-js": "2.119.2",
+    "viem": "2.58.8",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.4",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "globals": "17.14.0",
+    "prettier": "3.10.1",
+    "supabase": "3.4.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  },
+  "allowScripts": {
+    "esbuild": false,
+    "keccak": false,
+    "secp256k1": false
+  }
+}

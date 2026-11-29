@@ -1,0 +1,10 @@
+docs
+spikes
+node_modules
+package-lock.json
+**/artifacts
+**/cache
+**/.next
+*.sol
+*.md
+.claude
