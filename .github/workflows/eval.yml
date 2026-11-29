@@ -1,0 +1,27 @@
+name: Chat eval
+
+# Costs Anthropic credit (about $3.50 a run on Opus), so it runs only when the chat changes or by hand (D28).
+on:
+  push:
+    branches: [main]
+    paths: ['apps/web/lib/chat/**', 'evals/**']
+  workflow_dispatch:
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run eval
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "no ANTHROPIC_API_KEY, skipping"; exit 0; fi
+          if [ ! -f evals/run.ts ]; then echo "evals/run.ts not present yet, skipping"; exit 0; fi
+          npm run eval
