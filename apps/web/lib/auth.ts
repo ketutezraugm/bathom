@@ -55,13 +55,16 @@ export function sessionCookie(): string {
   return `${COOKIE}=${payload}.${mac(payload)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${SESSION_TTL_S}`;
 }
 
-export function requireOperator(req: Request): void {
-  const raw = req.headers
+/** The operator session cookie's value, or '' when absent. */
+export const sessionToken = (req: Request): string =>
+  req.headers
     .get('cookie')
     ?.split(/;\s*/)
     .find((c) => c.startsWith(`${COOKIE}=`))
-    ?.slice(COOKIE.length + 1);
-  const [payload, sig] = raw?.split('.') ?? [];
+    ?.slice(COOKIE.length + 1) ?? '';
+
+export function requireOperator(req: Request): void {
+  const [payload, sig] = sessionToken(req).split('.');
   if (!payload || !sig) throw new Unauthorized('no session');
   const want = Buffer.from(mac(payload));
   const got = Buffer.from(sig);

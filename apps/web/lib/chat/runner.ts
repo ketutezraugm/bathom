@@ -22,11 +22,11 @@ import {
 } from '@bathom/shared';
 import { parseAbi, type Address } from 'viem';
 import { z } from 'zod';
-import { COOKIE, requireOperator, Unauthorized } from '../auth';
+import { requireOperator, sessionToken, Unauthorized } from '../auth';
 import { must } from '../supabase';
 import { SYSTEM_PROMPT } from './prompt';
 import { proposeChange, type ProposeResult } from './propose';
-import type { createLimiter } from './ratelimit';
+import { TOKEN_RESERVE, type createLimiter } from './ratelimit';
 import { TOOLS } from './tools';
 
 export const UNAVAILABLE = 'Chat is unavailable. Controls still work.';
@@ -250,16 +250,15 @@ export async function handleChat(
   const body = Body.safeParse(await req.json().catch(() => undefined));
   if (!body.success) return fail('invalid body', 400);
 
-  const cookie = req.headers.get('cookie') ?? '';
-  const token = cookie.split(`${COOKIE}=`)[1] ?? '';
-  const session = createHash('sha256').update(token).digest('hex');
+  // The parsed session cookie, so extra cookies in the header can't open a fresh rate window.
+  const session = createHash('sha256').update(sessionToken(req)).digest('hex');
   const verdict = limiter.check(session);
   if (verdict === 'rate') return fail('Rate limit: 20 chat calls per hour.', 429);
   if (verdict === 'budget') return fail('Daily chat budget reached.', 429);
 
   // JSON, not streamed: replies are capped at 800 tokens and the tool loop runs server-side.
   const result = await runChat(body.data.messages, { ...deps, session });
-  limiter.addTokens(result.tokens_in + result.tokens_out);
+  limiter.addTokens(result.tokens_in + result.tokens_out - TOKEN_RESERVE);
   return Response.json(result);
 }
 
