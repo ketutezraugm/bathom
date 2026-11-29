@@ -16,3 +16,7 @@ Short ADRs. Newest last. A change to a decision or to a core flow after the free
 | D10 | 11-28 | TypeScript npm-workspaces monorepo, viem, Hardhat 2.30 (no Foundry), Next.js, Supabase, Render (web + 2 workers) | Spikes proved this toolchain on Windows; two workers keep the two-company separation | ARCHITECTURE.md |
 | D11 | 11-29 | HSP allowlist via the public QA sheet (one new row per IP, never edit old rows); Render egress IPs added at T46 | Frances, 2026-11-29 | user |
 | D12 | 11-29 | No GitHub Issues board; PROGRESS.md mirrors the plan | Solo; one tracker is enough | Phase 4 gate |
+| D13 | 11-29 | `rebalance` carries one bounded ratio swap (<= half of max notional, 1% slippage vs reference, within 150 bps of TWAP); arb `swap()` keeps $50 + cooldown | Red-team: after a ±1% band goes out of range the vault holds one token; the $50 cap and 50 bps centre rule made a centred re-mint impossible | Phase 9 |
+| D14 | 11-29 | Terms `l_min` defaults to $100 and must be at most 75% of deployed notional | The $150 example exceeded a $100 deployment, so no block would ever count | Phase 9 |
+| D15 | 11-29 | Verify runs as `npm run verify -- <uid>` from a clone; npm publish optional and HUMAN-CONFIRM | `npx bathom-verify` implied publishing a package, an outward action nobody planned | Phase 9 |
+| D16 | 11-29 | Payer EOA holds mainnet HSK too (EAS attestations on 177) besides QA USDC | Attestations are mainnet txs | Phase 9 |

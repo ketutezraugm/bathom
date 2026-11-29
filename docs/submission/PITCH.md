@@ -11,7 +11,7 @@ Two-minute script for Demo Day, then the judge Q&A sheet. Numbers are from the 2
 | 0:35-0:55 | The market-making agent | Feed: a recentre line with its reason and tx; click through to Blockscout | "An agent keeps a band within 1% of the 30-minute price. It just recentred because the reference moved 0.6%. This is chain 177, real funds, [NEED: $ amount]." |
 | 0:55-1:10 | Limits | Mandate line with the reverted tx; kill switch and `trip()` | "The vault has a mandate: band no wider than 4%, notional under $250. We sent it a 5% range on purpose. The vault said no, here is the tx. Anyone can trigger the stop-loss. The agent can't withdraw." |
 | 1:10-1:35 | The payment agent | Hourly report row; then the HSP status | "The client's agent replays every block from a public RPC. This hour depth was held in 1,692 of 1,800 blocks. It owes 94% of the retainer and pays it through HSP. HSP runs on the QA testnet; the vault is on mainnet." |
-| 1:35-1:50 | Zero-pay hour and verify | Zero-pay row `Paying 0. No order created.`; terminal with `bathom-verify` | "When the market maker is paused, the owed amount is 0 and no order is created. Don't take our word for any of it: `npx bathom-verify` re-runs the hour and exits 1 on a mismatch." |
+| 1:35-1:50 | Zero-pay hour and verify | Zero-pay row `Paying 0. No order created.`; terminal with `bathom-verify` | "When the market maker is paused, the owed amount is 0 and no order is created. Don't take our word for any of it: `npm run verify --` re-runs the hour and exits 1 on a mismatch." |
 | 1:50-2:00 | Close and scope | Slide with the honest-scope line, the URL | "We run both agents here. In production they belong to different companies. Pay for the depth that was there. bathom.xyz." |
 
 Rehearsal rules: one number per sentence, no profit claims, say the HSP testnet split out loud. If a live element fails, switch to `?demo=1` and say so (LAUNCH section 2).
@@ -51,7 +51,7 @@ On WHSK/USDT no: $200 on $835k changes impact by about 0.001 points. So the demo
 Partly. The defences are the 30-minute window, the 50 bps centre limit, the swap cap and `trip()`. An attacker can push the TWAP and force a pause, which we accept: it costs us uptime, not funds. The reference could be pushed enough to shift where we centre; that is bounded by the 400-tick width and $250 notional.
 
 **11. Is the metering reproducible by me?**
-Yes. `npx bathom-verify <UID>` fetches the attestation, the signed terms and the block range from a public RPC and prints attested and recomputed values. It exits 1 on mismatch. Limits: public RPC `getLogs` caps at 5,000 blocks, so a full hour takes `[NEED: measured seconds]`.
+Yes. `npm run verify -- <UID>` fetches the attestation, the signed terms and the block range from a public RPC and prints attested and recomputed values. It exits 1 on mismatch. Limits: public RPC `getLogs` caps at 5,000 blocks, so a full hour takes `[NEED: measured seconds]`.
 
 **12. Is the agent a language model?**
 Not for anything with money. A deterministic policy decides recentres and swaps. Claude only answers questions and proposes parameter changes, which the server validates, clamps to the mandate and shows as a diff for confirmation. Mandate changes need the owner's wallet signature. Our 25-case eval, including injection cases, scored `[NEED: N of 25]`.
@@ -65,3 +65,5 @@ We don't know yet, and we have `[NEED: N]` people's feedback to show for it. The
 **15. What did you get wrong?**
 The premise. We believed HSKSwap was nearly empty because two data sites said so. The chain said $1M, mostly idle. We rewrote the story after a day of measurement. It is in the write-up.
 
+**16. WBTC/USDT had 11 swaps in 7 days. Who benefits from depth nobody trades against?**
+Fair. Today, almost nobody. Depth comes before volume: a router sends size to the pool that can take it, and $89k sitting full-range takes a $200 sell at 0.45%. Our terms pay for depth being available in each block, like an uptime SLA, not for volume. Our own arbitrage trades are the only regular flow we can point to, and we say so.

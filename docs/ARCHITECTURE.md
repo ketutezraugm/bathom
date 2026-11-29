@@ -97,7 +97,7 @@ bathom/
     meter/                     # pure V3 math, per-block check, hourly aggregate, counterfactual
     contracts/                 # BathomVault.sol, hardhat config, deploy scripts, fork tests, ABIs
     shared/                    # zod schemas (terms, mandate, proposals), constants, chain config
-    verify/                    # bathom-verify CLI (bin)
+    verify/                    # bathom-verify CLI, run as `npm run verify -- <uid>` from a clone (npm publish optional, HUMAN-CONFIRM)
   apps/
     mm-agent/                  # block loop, policy, vault client
     pay-agent/                 # hourly state machine, HSP client, journal
@@ -150,7 +150,7 @@ Solidity 0.8, Hardhat 2, deployed to mainnet 177, verified on Blockscout. Starts
 
 | Function | Access | Effect | Reverts |
 |---|---|---|---|
-| `rebalance(lo, hi, a0, a1, min0, min1)` | operator | Exit current position, mint new inside mandate | `NotOperator`, `Paused`, `BadTicks` (lo >= hi or off spacing), `BandTooWide(w, max)`, `CenterOffReference(dev, max)`, `NotionalTooHigh(usd, max)`, `TwapUnavailable` |
+| `rebalance(lo, hi, a0, a1, min0, min1, swapZeroForOne, swapIn, swapMinOut)` | operator | Exit current position, optional ratio swap, mint new inside mandate | `NotOperator`, `Paused`, `BadTicks` (lo >= hi or off spacing), `BandTooWide(w, max)`, `CenterOffReference(dev, max)`, `NotionalTooHigh(usd, max)`, `TwapUnavailable` |
 | `swap(zeroForOne, amountIn, minOut, reasonHash)` | operator | Swap through the pool inside caps | `NotOperator`, `Paused`, `SwapTooLarge(usd, max)`, `SwapCooldown(blocksLeft)`, `PriceTooFarFromReference(devBps, max)`, `SwapSlippage` |
 | `trip()` | anyone | If value at reference < stopLossBps of `hwm`: exit, `paused = true` | `NotTripped(value, threshold)` |
 | `pause()` | owner | Exit position, `paused = true` | `NotOwner` |
@@ -166,7 +166,7 @@ Rules:
 1. Reference price = arithmetic-mean tick over `twapWindow` from `observe`; price from `getSqrtRatioAtTick`. Cardinality 240 verified on the pool (SPIKES).
 2. Centre check as in spike a: band-mid sqrt price vs reference sqrt price, deviation in bps of price (about 2 times the sqrt deviation).
 3. `swap` rule: amount in valued at reference <= `maxSwapUsd`; at most one swap per `swapCooldownBlocks`; after the swap `|p_after - ref| / ref <= maxSwapDevBps`; `minOut` at least the amount at reference less 1% (`SwapSlippage`). No direction rule: the on-chain reference is the pool's own TWAP, which converges to the pool price when the pool has been off APRO for a while, so "toward the reference" would block exactly the arb we want. Direction (toward APRO) is enforced off chain by the agent, and on chain only once APRO whitelists the vault (F13). The caps bound the worst case to $50 per minute and 1.5% from the 30-min price.
-4. `rebalance` does not swap; tokens must already be in the vault in the right ratio (spike a). Leftovers stay in the vault.
+4. `rebalance` may include one ratio swap before the mint (`swapIn = 0` skips it). After the price leaves a ±1% band the vault holds one token, and a centred re-mint needs about half of it swapped, which the $50 arb cap can't do. Ratio-swap rules: value at reference <= `maxNotionalUsd / 2`; `swapMinOut` within 1% of reference; post-swap price within `maxSwapDevBps` of TWAP; no cooldown (it only serves the mint in the same tx). The arb `swap()` keeps its $50 cap and cooldown. Leftovers stay in the vault.
 5. `value()` counts everything in the vault and the position, so a pulled position does not read as a loss.
 6. `trip()` is permissionless by design: the stop-loss does not depend on the operator being alive. Known limit: someone who pushes the 30-min TWAP down 10% can trip it. That costs them real money on an $89k pool and only pauses us (no funds leave), so it is accepted.
 
@@ -231,7 +231,7 @@ Served at `https://<web>/.well-known/bathom-terms.json`. Validated by zod in `pa
 | `pool` | address | `0xd9EA...449A` |
 | `chain_id` | int | 177 |
 | `band_bps` | int | 200 (±2%) |
-| `l_min_usd_micros` | uint | 150000000 (depth within band that counts) |
+| `l_min_usd_micros` | uint | 100000000 (depth within band that counts; set at publish to at most 75% of deployed notional, so a $150 position qualifies with headroom) |
 | `price_usd_micros_per_hour` | uint | 1000000 (full hour at L_min) |
 | `reference` | string | `pool-twap-1800s` |
 | `pay_to` | address | MM payee |
@@ -439,7 +439,7 @@ Pages: `/` public view, `/console` operator console, `/client` client report vie
 |---|---|---|---|
 | Owner | MM operator human | `pause`, `unpause`, `setMandate`, `setOperator`, `withdraw` | Browser wallet; never on server |
 | MM operator | mm-agent worker | `rebalance`, `swap`; signs terms | Render env secret |
-| Payer EOA | pay-agent worker | Signs HSP payments; attests EAS | Render env secret, small QA balance |
+| Payer EOA | pay-agent worker | Signs HSP payments (QA testnet); attests EAS (mainnet 177, needs HSK for gas) | Render env secret, small QA USDC + mainnet HSK balance |
 | Client owner | Client human (same person in demo) | Signs client mandate and cap raises | Browser wallet |
 | Supabase service role | web server routes + workers | Writes | Render env secret |
 | Supabase anon | browser | Reads public tables | Public |

@@ -29,7 +29,7 @@ The second problem is on the buying side. A project that hires a market maker pa
 - Hourly attestation: One EAS attestation per hour per terms hash, so anyone can look up what was claimed.
 - Payment agent: Fetches signed terms from a well-known URL, checks the hash, applies the client's caps and payee allowlist, then runs the HSP flow: `create_order`, `prepare_payment`, `finalize_payment`, `submit_payment`, `query_payment`.
 - Public page: No login. Depth, a size slider for the with-and-without impact, the action feed, the hourly reports.
-- `bathom-verify`: `npx bathom-verify <attestationUID>` re-meters the hour from a public RPC and exits 1 on any mismatch.
+- `bathom-verify`: `npm run verify -- <attestationUID>` re-meters the hour from a public RPC and exits 1 on any mismatch.
 - Chat: The operator asks for a change, sees the diff against the mandate, and confirms. Claude proposes only; no tool can move funds. Mandate changes need the owner's wallet signature.
 
 ## How we built it

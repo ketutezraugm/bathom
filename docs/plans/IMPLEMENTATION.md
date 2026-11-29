@@ -115,6 +115,8 @@ Done: `npm test -w packages/contracts` shows all mandate tests and the 8 ported 
 - [ ] 1. Failing `test/swap.test.js`: $51 `SwapTooLarge`; second swap inside 30 blocks `SwapCooldown`; swap ending 151 bps from reference `PriceTooFarFromReference`; `minOut` below reference less 1% `SwapSlippage`; valid $50 swap emits `Swapped` and prints gas (spike: 126,138).
 - [ ] 2. `function swap(bool zeroForOne, uint256 amountIn, uint256 minOut, bytes32 reasonHash) external onlyOperator`. Default route SwapRouter02 `exactInputSingle` (router address from the spike test). If gas or revert behaviour is clearly worse than a direct pool swap with callback, switch and leave a one-line decision comment. No direction rule on chain (ARCHITECTURE 4.3 rule 3).
 
+- [ ] Also: the ratio-swap leg inside `rebalance` (ARCHITECTURE 4.3 rule 4, PRD S-VAULT-4b), sharing the slippage/deviation checks with `swap()`; fork test: price leaves the band, vault holds one token, a single `rebalance` with a ratio leg recentres.
+
 Done: `npm test -w packages/contracts -- --grep swap` all pass.
 
 ### T04 Vault trip, pause, withdraw, access, ABI (full TDD)
@@ -403,7 +405,7 @@ Done: `npx playwright test -c apps/web/playwright.config.ts` exits 0.
 Done: a manual `workflow_dispatch` run against the live URL is green. (M2b, depends T43, T47; owns `.github/workflows/smoke.yml`; 1.5 h)
 
 ### T49 README
-- [ ] 1. README: one-paragraph story with measured numbers, live link, verify-it-yourself (`npx bathom-verify <uid>`, Blockscout links), architecture diagram from ARCHITECTURE, setup (`npm install && npm run setup`), test commands, honest-scope table, tracks. Hero image and GIF slots left for the design pass. Verified on a clean clone.
+- [ ] 1. README: one-paragraph story with measured numbers, live link, verify-it-yourself (`npm run verify -- <uid>`, Blockscout links), architecture diagram from ARCHITECTURE, setup (`npm install && npm run setup`), test commands, honest-scope table, tracks. Hero image and GIF slots left for the design pass. Verified on a clean clone.
 
 Done: fresh clone + README setup steps run green; every link resolves. (M2b, depends T22, T33; owns `README.md`; 1.5 h)
 

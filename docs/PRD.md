@@ -194,7 +194,7 @@ States: button disabled with reason when already paused; `trip()` call from the 
 
 ### F10. Verify CLI (Core)
 
-1. `npx bathom-verify <attestationUID>`.
+1. `npm run verify -- <attestationUID>`.
 2. CLI reads the attestation from EAS, fetches terms by `termsHash`, replays the block range from public RPC with the same meter version.
 3. Output: `blocksInBand 1692 (attested 1692)  owed 940000 micros (attested 940000)  samplesHash match`. Exit code 0 on match, 1 on mismatch with a field-level diff.
 4. States: RPC limit (second RPC, backoff), unknown `meterVersion` (message names the version to install).
@@ -251,6 +251,7 @@ HSP dependency: the QA server returned 403 from our IP (Cloudflare, spike c). Un
 | S-VAULT-2 | Mandate: centre | Band centre within 50 bps of TWAP reference | Centre at 51 bps reverts `CenterOffReference`; 50 passes |
 | S-VAULT-3 | Mandate: notional | Total notional at most $250 (6-dec USD) | $251 reverts `NotionalTooHigh` |
 | S-VAULT-4 | Mandate: swap | At most $50 per swap, one per 30 blocks, post-swap price within 150 bps of TWAP | $51 reverts `SwapTooLarge`; second swap within 30 blocks reverts `SwapCooldown`; swap ending 151 bps off reverts `PriceTooFarFromReference` |
+| S-VAULT-4b | Ratio swap in rebalance | One swap leg before mint: <= half of max notional, minOut within 1% of reference, post-swap within 150 bps of TWAP | Leg of 51% notional reverts `SwapTooLarge`; out-of-range position (all WBTC) recentres in one tx on the fork |
 | S-VAULT-5 | Stop-loss | Value at reference below 90% of high-water mark lets anyone `trip()` | At 91% `trip()` reverts `NotTripped`; at 89% pulls liquidity and pauses |
 | S-VAULT-5b | Withdraw | `withdraw` scales `hwm` by the value removed | Withdraw 50% then `trip()` reverts `NotTripped` |
 | S-VAULT-6 | Kill switch | `pause()` owner only; exits position | Non-owner reverts `NotOwner`; owner call leaves `tokenId = 0` |
@@ -375,7 +376,7 @@ Runbook: freeze 12-02 12:00 WIB; after the freeze only config, no code. Daily ch
 
 | # | Type | Risk | Likelihood | Mitigation | Fallback |
 |---|---|---|---|---|---|
-| R1 | Technical | HSP IP allowlist not granted | High | Request now with egress IP; Telegram follow-up; static egress IP for pay-agent (`unverified` on Render plan) | Submit under Track 1; HSP path code-complete and tested on a mock; Track 2 claim stated honestly |
+| R1 | Technical | HSP IP allowlist not granted | Medium (home IP on the sheet 11-29) | Home IP on the QA sheet; pay-agent egress needs a fixed IP: Render dedicated IPs cost $100/month (Pro+), so use Render shared ranges or a ~$5 VPS (decision pending, REDTEAM.md) | Submit under Track 1; HSP path code-complete and tested on a mock; Track 2 claim stated honestly |
 | R2 | Technical | APRO never whitelists the vault | Medium | TWAP is the on-chain reference from day one | TWAP only; APRO read off chain and logged |
 | R3 | Technical | Impermanent loss or BTC exposure on $100-200 | Medium | Caps, ±1% default, stop-loss, labelled; no profit claim | `trip()`; pause |
 | R4 | Technical | Public RPC limits | Medium | Second RPC, backoff, logs-based replay | Cached snapshot; demo mode |

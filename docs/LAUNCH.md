@@ -21,7 +21,7 @@ Every surface uses the name `Bathom`, the tagline "Liquidity for HSKSwap, paid f
 | 9 | README tables | Markdown: track-requirement tables, real-vs-simulated table, contract addresses with tx links | README | PRD sections 8 and 9 | Copy |
 | 10 | Web app `/` | Responsive, desktop first; hero numbers readable across a room | Judge link on BUIDL page | Hero, impact slider, feed, hourly reports | Design |
 | 11 | Web app `/reports` and per-hour view | Same | Linked from `/` | Hour list, EAS and HSP links, in-band strip | Design |
-| 12 | Web app `/verify` | Same | Linked from `/` and README | `npx bathom-verify <UID>`, copy button, example output | Design |
+| 12 | Web app `/verify` | Same | Linked from `/` and README | `npm run verify -- <UID>`, copy button, example output | Design |
 | 13 | `/.well-known/bathom-terms.json` | Signed JSON | Fetched by pay-agent | Payment terms | None |
 | 14 | `/?demo=1` | Same as `/`, persistent label `Replay of recorded hour, not live` | Fallback and recorded clips | Replay of a recorded hour | Design |
 | 15 | Operator and client consoles | Desktop, dense | Clips and Demo Day only, not linked publicly | Mandate headroom, chat, caps | Design |
@@ -52,7 +52,7 @@ Design pass inputs: DESIGN.md and tokens, the three hero numbers, the pool-depth
 | 2 | Drag the slider from $10 to $2,000; both figures move in under 300 ms | Computed, not typed in |
 | 3 | Feed: latest recentre line with reason; click the tx to Blockscout | On mainnet 177 |
 | 4 | Report row: `held in 1,692 of 1,800 blocks (94%), owed 0.94 of 1.00 USDC, HSP payment-safe` | What the client pays for |
-| 5 | Terminal: `npx bathom-verify <UID>`; output matches the attestation | Re-run it |
+| 5 | Terminal: `npm run verify -- <UID>`; output matches the attestation | Re-run it |
 | 6 | Zero-pay hour: `Paying 0. No order created.` | No depth, no payment |
 | 7 | Mandate line with the reverted tx on Blockscout | The vault rejects a wide range |
 | 8 | Footer: heartbeats and the label that HSP is on QA testnet | Disclosure |
@@ -126,7 +126,7 @@ Posts follow `PRODUCT.md`: numbers, units, limits first, no profit claims, no ex
 
 | Person | Task | Time |
 |---|---|---|
-| DeFi or LP person | Open the page, drag the slider, run `npx bathom-verify <UID>` for one hour, report match or mismatch | 10 min |
+| DeFi or LP person | Open the page, drag the slider, run `npm run verify -- <UID>` for one hour, report match or mismatch | 10 min |
 | Token-project operator | Read one hourly report and one zero-pay hour; say what they would still want to check | 5 min |
 | HSK Chain community member | Open the page cold on a phone and a laptop; say in one sentence what they think it is | 3 min |
 
