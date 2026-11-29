@@ -1,7 +1,7 @@
-import { DEFAULT_MANDATE } from '@bathom/shared';
+import { DEFAULT_MANDATE, DEFAULT_PARAMS } from '@bathom/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newRun, type StepCtx } from '../src/loop';
-import { DEFAULT_PARAMS, type SwapArgs } from '../src/policy';
+import type { SwapArgs } from '../src/policy';
 import { step } from '../src/steps/arb';
 
 const NOW = 1_800_000_000;
