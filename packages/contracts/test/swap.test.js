@@ -6,9 +6,6 @@ const NO_REASON = ethers.ZeroHash;
 const REASON = ethers.id('arb');
 const BTC = 10n ** 5n; // 0.001 WBTC, about $59 at the pinned block
 
-// eslint config only declares describe/it/before as globals
-const { beforeEach, afterEach } = globalThis;
-
 describe('swap', function () {
   // each test moves the pool or the clock, so start every one from the pinned fork state
   let snap;

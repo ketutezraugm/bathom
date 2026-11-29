@@ -11,7 +11,14 @@ export default tseslint.config(
     files: ['packages/contracts/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-      globals: { ...globals.node, describe: 'readonly', it: 'readonly', before: 'readonly' },
+      globals: {
+        ...globals.node,
+        describe: 'readonly',
+        it: 'readonly',
+        before: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly',
+      },
     },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
   },
