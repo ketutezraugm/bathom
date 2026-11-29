@@ -12,6 +12,7 @@ export const EnvSchema = z.object({
   BLOCKSCOUT_API_URL: z.url(),
   OWNER_ADDRESS: address,
   OPERATOR_ADDRESS: address,
+  CLIENT_OWNER_ADDRESS: address,
   OPERATOR_PRIVATE_KEY: hex,
   PAYER_PRIVATE_KEY: hex,
   OPERATOR_CONSOLE_ADDRESS: address,

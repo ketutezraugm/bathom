@@ -1,4 +1,5 @@
 import type { LocalAccount } from 'viem';
+import type { z } from 'zod';
 import { HspBlocked, HspToolError, connectHsp, type HspClient } from './client';
 import {
   MERCHANT_NAME,
@@ -35,6 +36,38 @@ const PENDING = new Set([
   'payment-included',
 ]);
 const SUCCESS = new Set(['payment-safe', 'payment-finalized']); // finalized is unverified
+
+class TypedDataMismatch extends Error {
+  constructor(readonly field: string) {
+    super(`typed data mismatch: ${field}`);
+  }
+}
+
+type Eip712 = z.infer<typeof prepareSchema>['eip712'];
+type Token = { chainId: number; address: string };
+
+const same = (a: unknown, b: string) =>
+  typeof a === 'string' && a.toLowerCase() === b.toLowerCase();
+
+// pay_to is not part of the signed message, so the message itself must say: from us, to the payee,
+// for no more than owed, on the chain and token the config named. Throws before anything is signed.
+function checkTypedData(
+  { domain, types, primaryType, message: m }: Eip712,
+  ctx: HspCtx,
+  tok: Token,
+) {
+  const bad = (field: string) => new TypedDataMismatch(field);
+  if (primaryType !== 'TransferWithAuthorization') throw bad('primaryType');
+  const declared = types[primaryType]?.map((f) => f.name) ?? [];
+  if (!['from', 'to', 'value'].every((f) => declared.includes(f))) throw bad('types');
+  if (!same(m.from, ctx.payer.address)) throw bad('from');
+  if (!same(m.to, ctx.payTo)) throw bad('to');
+  // unverified: QA USDC has 6 decimals, so owed USD micros are raw token units
+  if (typeof m.value !== 'string' || !/^\d+$/.test(m.value) || BigInt(m.value) > ctx.amountMicros)
+    throw bad('value');
+  if (Number(domain.chainId) !== tok.chainId) throw bad('chainId');
+  if (!same(domain.verifyingContract, tok.address)) throw bad('verifyingContract');
+}
 
 const usd = (m: bigint) => `${m / 1_000_000n}.${(m % 1_000_000n).toString().padStart(6, '0')}`;
 
@@ -74,17 +107,16 @@ async function run(
 
   const rec = await journal.read(ctx.hourStart);
   let ids: Ids = { flowId: rec?.flowId, paymentRequestId: rec?.paymentRequestId };
-  let stage = rec?.stage;
-
-  if (!ids.flowId) {
-    const order = await createOrder(client, ctx, now());
-    ids = { flowId: order.flow_id, paymentRequestId: order.payment_request_id };
-    stage = 'ordered';
-    await save(stage, ids);
-  }
+  const stage = rec?.stage;
 
   // A journaled "submitted" means submit_payment may already have gone out: never repeat it, only poll.
   if (stage !== 'submitted') {
+    const { net, tok } = await chainToken(client, ctx);
+    if (!ids.flowId) {
+      const order = await createOrder(client, ctx, now(), net, tok);
+      ids = { flowId: order.flow_id, paymentRequestId: order.payment_request_id };
+      await save('ordered', ids);
+    }
     for (let attempt = 0; ; attempt++) {
       try {
         const prep = await client.callTool(
@@ -94,6 +126,7 @@ async function run(
         );
         if (prep.pay_to.toLowerCase() !== ctx.payTo.toLowerCase())
           throw new Error(`prepare_payment pay_to ${prep.pay_to} is not ${ctx.payTo}`);
+        checkTypedData(prep.eip712, ctx, { chainId: Number(net.chain_id), address: tok.address });
         await save('prepared', ids);
         if (deps.balanceOf) {
           const bal = await deps.balanceOf(
@@ -125,6 +158,8 @@ async function run(
         );
         break;
       } catch (e) {
+        if (e instanceof TypedDataMismatch)
+          return { ...ids, outcome: 'payment-failed', statusReason: e.message };
         if (!(e instanceof HspToolError && e.code === QUOTE_EXPIRED)) throw e;
         if (attempt >= MAX_RE_PREPARES)
           return { ...ids, outcome: 'payment-failed', statusReason: 'quote kept expiring' };
@@ -134,51 +169,63 @@ async function run(
   return poll(client, ids, now, sleep, save);
 }
 
-function createOrder(client: HspClient, ctx: HspCtx, nowMs: number) {
-  return client.callTool('get_chain_config', {}, chainConfigSchema).then((cfg) => {
-    const net =
-      cfg.networks.find((n) => ctx.chainId === undefined || Number(n.chain_id) === ctx.chainId) ??
-      cfg.networks[0];
-    const tok = net?.tokens.find((t) => t.payment_protocol === 'eip3009');
-    if (!net || !tok) throw new Error('no eip3009 token in HSP chain config');
-    const id = `bathom-${ctx.hourStart}-${ctx.termsHash.slice(2, 10)}`;
-    // Every argument shape here is unverified: the spike never reached the server.
-    return client.callTool(
-      'create_order',
-      {
-        merchant_name: MERCHANT_NAME,
-        pay_to: ctx.payTo,
-        cart_mandate: {
-          contents: {
-            id,
-            cart_expiry: new Date(nowMs + 30 * 60_000).toISOString(),
-            payment_request: {
-              method_data: [
-                {
-                  supported_methods: 'https://www.x402.org/',
-                  data: {
-                    x402Version: 2,
-                    network: net.network ?? net.name,
-                    chain_id: net.chain_id,
-                    contract_address: tok.address,
-                    coin: tok.symbol ?? tok.coin,
-                  },
+type ChainConfig = z.infer<typeof chainConfigSchema>;
+type Net = ChainConfig['networks'][number];
+
+async function chainToken(client: HspClient, ctx: HspCtx) {
+  const cfg = await client.callTool('get_chain_config', {}, chainConfigSchema);
+  const net =
+    cfg.networks.find((n) => ctx.chainId === undefined || Number(n.chain_id) === ctx.chainId) ??
+    cfg.networks[0];
+  const tok = net?.tokens.find((t) => t.payment_protocol === 'eip3009');
+  if (!net || !tok) throw new Error('no eip3009 token in HSP chain config');
+  return { net, tok };
+}
+
+function createOrder(
+  client: HspClient,
+  ctx: HspCtx,
+  nowMs: number,
+  net: Net,
+  tok: Net['tokens'][number],
+) {
+  const id = `bathom-${ctx.hourStart}-${ctx.termsHash.slice(2, 10)}`;
+  // Every argument shape here is unverified: the spike never reached the server.
+  return client.callTool(
+    'create_order',
+    {
+      merchant_name: MERCHANT_NAME,
+      pay_to: ctx.payTo,
+      cart_mandate: {
+        contents: {
+          id,
+          cart_expiry: new Date(nowMs + 30 * 60_000).toISOString(),
+          payment_request: {
+            method_data: [
+              {
+                supported_methods: 'https://www.x402.org/',
+                data: {
+                  x402Version: 2,
+                  network: net.network ?? net.name,
+                  chain_id: net.chain_id,
+                  contract_address: tok.address,
+                  coin: tok.symbol ?? tok.coin,
                 },
-              ],
-              details: {
-                id,
-                total: {
-                  label: 'Total',
-                  amount: { currency: 'USD', value: usd(ctx.amountMicros) },
-                },
+              },
+            ],
+            details: {
+              id,
+              total: {
+                label: 'Total',
+                amount: { currency: 'USD', value: usd(ctx.amountMicros) },
               },
             },
           },
         },
       },
-      orderSchema,
-    );
-  });
+    },
+    orderSchema,
+  );
 }
 
 async function poll(

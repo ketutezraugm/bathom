@@ -8,6 +8,8 @@ const ConfigSchema = EnvSchema.pick({
   PINNED_TERMS_HASH: true,
   HSP_LIVE: true,
 }).extend({
+  // Absent in client mode; the mandate stage refuses every mandate without it.
+  CLIENT_OWNER_ADDRESS: EnvSchema.shape.CLIENT_OWNER_ADDRESS.optional(),
   // Both absent means client mode: an outside client's run writes nothing to our database.
   SUPABASE_URL: EnvSchema.shape.SUPABASE_URL.optional(),
   SUPABASE_SERVICE_ROLE_KEY: EnvSchema.shape.SUPABASE_SERVICE_ROLE_KEY.optional(),

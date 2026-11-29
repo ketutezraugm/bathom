@@ -19,22 +19,32 @@ export const TOOLS = [
 export const mockError = (code: number, message: string) => ({ __error: { code, message } });
 type Handler = (args: Record<string, unknown>, n: number) => unknown;
 
-const eip712 = {
-  domain: {
-    name: 'Mock USD',
-    version: '1',
-    chainId: 133,
-    verifyingContract: '0x0000000000000000000000000000000000000001',
+/** A prepare_payment reply whose typed data is EIP-3009 for `payer` -> `payTo`; tests tamper with a copy. */
+export const prepareReply = (payTo: string, payer: string) => ({
+  payment_request_id: 'pr-1',
+  pay_to: payTo,
+  cart_hash: '0xcart',
+  token_total_raw: '1000000',
+  eip712: {
+    domain: {
+      name: 'Mock USD',
+      version: '1',
+      chainId: 133,
+      verifyingContract: '0x0000000000000000000000000000000000000001',
+    },
+    types: {
+      TransferWithAuthorization: [
+        { name: 'from', type: 'address' },
+        { name: 'to', type: 'address' },
+        { name: 'value', type: 'uint256' },
+      ],
+    },
+    primaryType: 'TransferWithAuthorization',
+    message: { from: payer, to: payTo, value: '1000000' } as Record<string, unknown>,
   },
-  types: {
-    TransferWithAuthorization: [
-      { name: 'to', type: 'address' },
-      { name: 'value', type: 'uint256' },
-    ],
-  },
-  primaryType: 'TransferWithAuthorization',
-  message: { to: '0x0000000000000000000000000000000000000002', value: '1000000' },
-};
+  payment_payload: { p: 1 },
+  payment_mandate_contents: { m: 1 },
+});
 
 export interface MockHsp {
   url: string;
@@ -66,15 +76,7 @@ export async function startMockHsp(payTo: string): Promise<MockHsp> {
       ],
     }),
     create_order: () => ({ flow_id: 'flow-1', payment_request_id: 'pr-1' }),
-    prepare_payment: () => ({
-      payment_request_id: 'pr-1',
-      pay_to: payTo,
-      cart_hash: '0xcart',
-      token_total_raw: '1000000',
-      eip712,
-      payment_payload: { p: 1 },
-      payment_mandate_contents: { m: 1 },
-    }),
+    prepare_payment: (args) => prepareReply(payTo, String(args.payer)),
     finalize_payment: () => ({ payment_mandate_json: '{"mandate":1}' }),
     submit_payment: () => ({ ok: true }),
     query_payment: () => ({

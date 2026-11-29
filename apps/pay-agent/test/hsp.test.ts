@@ -1,11 +1,11 @@
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { privateKeyToAccount } from 'viem/accounts';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HspBlocked, connectHsp, type HspClient } from '../src/hsp/client';
 import { runHspFlow } from '../src/hsp/flow';
 import { memoryJournal, type HspCtx } from '../src/hsp/types';
-import { mockError, startMockHsp, type MockHsp } from './hsp-mock/server';
+import { mockError, prepareReply, startMockHsp, type MockHsp } from './hsp-mock/server';
 
 const payer = privateKeyToAccount(
   '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d',
@@ -130,7 +130,9 @@ describe('runHspFlow', () => {
     });
     await runHspFlow(ctx, journal, deps());
     expect(names()).not.toContain('create_order');
-    expect(mock.calls[0]?.args).toMatchObject({ flow_id: 'flow-9' });
+    expect(mock.calls.find((c) => c.name === 'prepare_payment')?.args).toMatchObject({
+      flow_id: 'flow-9',
+    });
   });
 
   it('rejects a prepare_payment whose payee differs from ours', async () => {
@@ -144,6 +146,47 @@ describe('runHspFlow', () => {
     });
     await expect(runHspFlow(ctx, memoryJournal(), deps())).rejects.toThrow(/pay_to/);
     expect(mock.count('finalize_payment')).toBe(0);
+  });
+});
+
+describe('typed data check before signing', () => {
+  const other = '0x00000000000000000000000000000000000000bb';
+  const tamper = (edit: (r: ReturnType<typeof prepareReply>) => void) => {
+    mock.handlers.prepare_payment = (a) => {
+      const r = prepareReply(payTo, String(a.payer));
+      edit(r);
+      return r;
+    };
+  };
+  const cases: [string, (r: ReturnType<typeof prepareReply>) => void][] = [
+    ['to', (r) => (r.eip712.message.to = other)],
+    ['value', (r) => (r.eip712.message.value = '1500001')],
+    ['from', (r) => (r.eip712.message.from = other)],
+    ['chainId', (r) => (r.eip712.domain.chainId = 1)],
+    ['verifyingContract', (r) => (r.eip712.domain.verifyingContract = other)],
+    ['primaryType', (r) => (r.eip712.primaryType = 'Permit')],
+    ['types', (r) => (r.eip712.types.TransferWithAuthorization.length = 1)],
+  ];
+
+  it.each(cases)('a wrong %s is payment-failed and never signed', async (field, edit) => {
+    tamper(edit);
+    const signTypedData = vi.fn();
+    const out = await runHspFlow(
+      { ...ctx, payer: { ...payer, signTypedData } },
+      memoryJournal(),
+      deps(),
+    );
+    expect(out).toMatchObject({
+      outcome: 'payment-failed',
+      statusReason: `typed data mismatch: ${field}`,
+    });
+    expect(signTypedData).not.toHaveBeenCalled();
+    expect(mock.count('finalize_payment')).toBe(0);
+  });
+
+  it('a value below what is owed is still signed', async () => {
+    tamper((r) => (r.eip712.message.value = '1000'));
+    expect((await runHspFlow(ctx, memoryJournal(), deps())).outcome).toBe('payment-safe');
   });
 });
 
