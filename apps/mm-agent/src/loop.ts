@@ -95,7 +95,8 @@ async function settle(ctx: Ctx, snap: Snapshot, row: ActionRow): Promise<boolean
 
 /** Writes the intent row, then sends; a restart finds the row and settles it instead of resending. */
 export async function act(c: StepCtx, d: Decision): Promise<void> {
-  if (d.kind === 'noop') return;
+  // One tx in flight at a time: an arb swap sent by a step holds back this block's recentre.
+  if (d.kind === 'noop' || c.run.pending) return;
   const { run, snap } = c;
   const key = JSON.stringify(d.args);
   const last = run.lastRevert;

@@ -49,7 +49,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 
 ## M2b remaining Must (by 12-02 12:00 WIB feature freeze)
 
-- [ ] T34 Arb step + APRO off-chain read
+- [x] T34 Arb step + APRO off-chain read (95a5ce1)
 - [ ] T35 Console vault page + owner buttons
 - [ ] T36 Revert-demo + record-action scripts
 - [ ] T37 HUMAN-CONFIRM deliberate reverted mainnet tx
