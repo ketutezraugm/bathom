@@ -1,4 +1,4 @@
-import type { Address } from 'viem';
+import { isAddressEqual, type Address } from 'viem';
 import type { HourCtx } from '../hourly';
 import { ClientMandateSchema, checkMandate, verifyMandateSig } from '../mandate';
 
@@ -26,6 +26,9 @@ export async function run(ctx: HourCtx) {
   const raw = await db.clientMandate();
   if (!raw) return pause('no_mandate');
   const mandate = ClientMandateSchema.parse(raw);
+  // The row is writable by the payee side, so its own `owner` proves nothing: pin the client's address.
+  const pinned = ctx.deps.config.CLIENT_OWNER_ADDRESS;
+  if (!pinned || !isAddressEqual(mandate.owner, pinned as Address)) return pause('mandate_owner');
   if (!(await verifyMandateSig(mandate))) return pause('mandate_sig');
   const check = checkMandate(mandate, {
     owedMicros: result.owedUsdMicros,

@@ -110,7 +110,7 @@ describe('POST /api/client/approve', () => {
         termsHash,
         terms: { pay_to: payTo },
         result: { owedUsdMicros: OWED },
-        deps: { db: w.db, now: () => NOW },
+        deps: { db: w.db, now: () => NOW, config: { CLIENT_OWNER_ADDRESS: owner.address } },
       }) as unknown as HourCtx;
     // The runner re-runs open rows each hour; reaching the hsp stage is one payment.
     const resume = async () => {

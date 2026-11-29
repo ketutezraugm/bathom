@@ -18,6 +18,7 @@ nano /etc/bathom/pay-agent.env
 ```
 RPC_URL=https://mainnet.hsk.xyz
 VAULT_ADDRESS=
+CLIENT_OWNER_ADDRESS=
 PAYER_PRIVATE_KEY=
 HSP_MCP_URL=https://mcp-qa.hashkeymerchant.com/
 TERMS_URL=

@@ -24,7 +24,7 @@ vi.mock('../src/hsp/flow', async (orig) => {
 });
 
 import { parseConfig } from '../src/config';
-import type { Db, PaymentStatusRow } from '../src/db';
+import { countsTowardDay, type Db, type PaymentStatusRow } from '../src/db';
 import { runHour, STAGES, type HourCtx } from '../src/hourly';
 import { HspBlocked, connectHsp, type HspClient } from '../src/hsp/client';
 import type { JournalRec } from '../src/hsp/types';
@@ -57,8 +57,18 @@ async function mandateRow(signer = owner) {
   return { ...raw, owner_sig: await signMandate(ClientMandateSchema.parse(raw), signer) };
 }
 
-function memoryDb(mandate: unknown, paidToday = 0n) {
+/** An earlier hour of the same day with its row and owed amount. */
+type Seed = { hour: string; owed: bigint; row: Partial<Row> };
+
+function memoryDb(mandate: unknown, seeds: Seed[] = []) {
   const rows = new Map<string, Row>();
+  const owed = new Map(seeds.map((s) => [s.hour, s.owed]));
+  for (const s of seeds)
+    rows.set(`${termsHash}|${s.hour}`, {
+      hour_start: s.hour,
+      terms_hash: termsHash,
+      ...s.row,
+    } as Row);
   const get = (t: string, h: string) => rows.get(`${t}|${h}`);
   const merge = (r: Row) =>
     void rows.set(`${r.terms_hash}|${r.hour_start}`, { ...get(r.terms_hash, r.hour_start), ...r });
@@ -73,7 +83,11 @@ function memoryDb(mandate: unknown, paidToday = 0n) {
     readLink: async (t: string, h: string) => get(t, h) ?? null,
     pendingPayments: async () => [],
     clientMandate: async () => mandate,
-    paidToday: async () => paidToday,
+    paidToday: async (h: string) =>
+      [...rows.values()]
+        .filter((r) => r.hour_start !== h && r.hour_start.slice(0, 10) === h.slice(0, 10))
+        .filter(countsTowardDay)
+        .reduce((sum, r) => sum + (owed.get(r.hour_start) ?? 0n), 0n),
     approvedMicros: async () => 0n,
   };
 }
@@ -97,7 +111,12 @@ const terms = { pay_to: payTo } as unknown as Terms;
 const result = (owed: bigint) =>
   ({ owedUsdMicros: owed, blocksInBand: 1, blocksTotal: 1800, meterVersion: '1.0.0' }) as never;
 
-async function drive(owed: bigint, given?: ReturnType<typeof memoryDb>, live = true) {
+async function drive(
+  owed: bigint,
+  given?: ReturnType<typeof memoryDb>,
+  live = true,
+  clientOwner: string = owner.address,
+) {
   const db = given ?? memoryDb(await mandateRow());
   const config = parseConfig({
     PAYER_PRIVATE_KEY: `0x${'22'.repeat(32)}`,
@@ -108,6 +127,7 @@ async function drive(owed: bigint, given?: ReturnType<typeof memoryDb>, live = t
     SUPABASE_URL: 'https://example.test',
     SUPABASE_SERVICE_ROLE_KEY: 'k',
     HSP_LIVE: String(live),
+    CLIENT_OWNER_ADDRESS: clientOwner,
   });
   const ctx: HourCtx = {
     hourStart: HOUR,
@@ -161,8 +181,36 @@ describe('zero, mandate, hsp and paylink stages', () => {
   });
 
   it('day cap counts what was already paid today', async () => {
-    const { ctx } = await drive(1_000_000n, memoryDb(await mandateRow(), 9_500_000n));
+    const seed = {
+      hour: '2026-11-29T08:00:00.000Z',
+      owed: 9_500_000n,
+      row: { status: 'payment-safe' },
+    };
+    const { ctx } = await drive(1_000_000n, memoryDb(await mandateRow(), [seed]));
     expect(ctx).toMatchObject({ status: 'paused_for_owner', statusReason: 'day_cap' });
+  });
+
+  it('day cap counts hours still in flight, not failed ones', async () => {
+    const at = (h: string) => `2026-11-29T${h}:00:00.000Z`;
+    const inFlight: Seed[] = ['00', '01', '02', '03', '04'].map((h, i) => ({
+      hour: at(h),
+      owed: 2_000_000n,
+      row: i % 2 ? { stage: 'submitted' } : { stage: 'submitted', status: 'payment-timeout' },
+    }));
+    const failed: Seed = {
+      hour: at('05'),
+      owed: 9_000_000n,
+      row: { stage: 'submitted', status: 'payment-failed' },
+    };
+    const db = memoryDb(await mandateRow(), [...inFlight, failed]);
+    const { ctx } = await drive(1_000_000n, db);
+    expect(ctx).toMatchObject({ status: 'paused_for_owner', statusReason: 'day_cap' });
+  });
+
+  it('a mandate whose owner is not the pinned client pauses before the signature check', async () => {
+    const { ctx } = await drive(1_000_000n, undefined, true, stranger.address);
+    expect(ctx).toMatchObject({ status: 'paused_for_owner', statusReason: 'mandate_owner' });
+    expect(mock.calls).toHaveLength(0);
   });
 
   it('HSP_LIVE=false is blocked: HSP off, no calls and no PaymentLink', async () => {

@@ -74,7 +74,7 @@ async function stage(approved: bigint, prior?: Prior) {
     termsHash,
     terms: { pay_to: payTo },
     result: { owedUsdMicros: 3_200_000n },
-    deps: { db, now: () => now },
+    deps: { db, now: () => now, config: { CLIENT_OWNER_ADDRESS: owner.address } },
   } as unknown as HourCtx;
   return mandateStage(ctx);
 }
