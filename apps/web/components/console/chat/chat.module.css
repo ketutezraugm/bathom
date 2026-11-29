@@ -1,0 +1,89 @@
+.panel {
+  max-width: var(--size-content-max);
+  margin: var(--space-4) auto;
+  padding: 0 var(--space-3);
+  display: grid;
+  gap: var(--space-3);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.user {
+  justify-self: end;
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+.assistant {
+  display: grid;
+  gap: var(--space-2);
+}
+.skeleton {
+  height: var(--space-4);
+  background: var(--color-placeholder);
+  border-radius: var(--radius-sm);
+}
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+.input {
+  flex: 1;
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.button {
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: var(--color-surface);
+  cursor: pointer;
+  transition: opacity var(--duration-fast);
+}
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.input:focus-visible,
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+.card {
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-2);
+}
+.card h3 {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+.grid {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+.grid dd {
+  margin: 0;
+  font-family: var(--font-family-mono);
+}
+.error {
+  border-left: var(--space-1) solid var(--color-text);
+  padding-left: var(--space-2);
+  margin: 0;
+}
