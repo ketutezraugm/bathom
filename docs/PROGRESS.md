@@ -31,7 +31,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 
 ## M2a core flows + ops (by 11-30 20:00 WIB freeze; ops by 12-01 12:00)
 
-- [ ] T23 HSP client port + 8-tool mock server
+- [x] T23 HSP client port + 8-tool mock server (849622d)
 - [ ] T24 Journal + resume (money)
 - [x] T25 Client mandate check + signature (5c4466c)
 - [ ] T26 pay-agent zero, mandate, HSP, PaymentLink stages
