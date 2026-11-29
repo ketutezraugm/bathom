@@ -34,7 +34,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T23 HSP client port + 8-tool mock server (849622d)
 - [x] T24 Journal + resume (money) (d6dbc08)
 - [x] T25 Client mandate check + signature (5c4466c)
-- [ ] T26 pay-agent zero, mandate, HSP, PaymentLink stages
+- [x] T26 pay-agent zero, mandate, HSP, PaymentLink stages (172cfca)
 - [x] T27 Chat lib: tools, propose, clamp, prompt (d6dbc08)
 - [x] T28 Operator auth (signed nonce) (3ecd5d0)
 - [x] T29 `/api/chat` + proposals confirm/reject (78c900e)

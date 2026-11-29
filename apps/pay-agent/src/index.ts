@@ -46,7 +46,10 @@ if (flag > 0) {
 
 // A crash after submit_payment leaves an open journal row; rerunning its hour polls it and links it, never re-orders.
 const journal = createJournal(db, config.PINNED_TERMS_HASH, config.JOURNAL_FILE);
-for (const rec of await journal.resumePending()) await run(new Date(rec.hourStart));
+const resume = async () => {
+  for (const rec of await journal.resumePending()) await run(new Date(rec.hourStart));
+};
+await resume();
 
 const stop = new AbortController();
 process.on('SIGTERM', () => stop.abort());
@@ -59,6 +62,8 @@ while (!stop.signal.aborted) {
   const hourStart = Math.floor((Date.now() - SETTLE_MS) / HOUR_MS) * HOUR_MS - HOUR_MS;
   if (hourStart !== done) {
     if (await run(new Date(hourStart))) done = hourStart;
+    // Timed-out payments stay open in the journal; pick them up once an hour, not only after a restart.
+    await resume().catch(console.error);
   } else await heartbeat('idle').catch(console.error);
   await sleep(60_000, undefined, { signal: stop.signal }).catch(() => undefined);
 }
