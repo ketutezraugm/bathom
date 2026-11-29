@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { hashkey } from '../chains';
 import { EnvSchema } from '../schemas/env';
 
-// RPC_URL_FALLBACK may be empty in .env, which means primary only.
+// RPC_URL defaults to the public chain RPC; an empty RPC_URL_FALLBACK means primary only.
 const RpcEnv = z.object({
-  RPC_URL: EnvSchema.shape.RPC_URL,
+  RPC_URL: EnvSchema.shape.RPC_URL.default(hashkey.rpcUrls.default.http[0]),
   RPC_URL_FALLBACK: EnvSchema.shape.RPC_URL_FALLBACK.or(z.literal('')).optional(),
 });
 
