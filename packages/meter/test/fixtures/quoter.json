@@ -1,0 +1,60 @@
+{
+  "blockNumber": "30793800",
+  "pool": "0xd9EA2cE468957Ba49cCC38C4758Ed6ecD561449A",
+  "state": {
+    "sqrtPriceX96": "1926412836557312233258611591168",
+    "tick": 63824,
+    "liquidity": "1823343427",
+    "fee": 3000,
+    "tickSpacing": 60,
+    "dec0": 8,
+    "dec1": 6
+  },
+  "ticks": [
+    {
+      "tick": -887220,
+      "liquidityNet": "1823343427"
+    },
+    {
+      "tick": 887220,
+      "liquidityNet": "-1823343427"
+    }
+  ],
+  "quotes": [
+    {
+      "sizeUsd": 6.5,
+      "zeroForOne": true,
+      "amountIn": "11111",
+      "amountOut": "6547832",
+      "sqrtPriceAfter": "1926128319258913285460254238346"
+    },
+    {
+      "sizeUsd": 50,
+      "zeroForOne": false,
+      "amountIn": "50000000",
+      "amountOut": "84224",
+      "sqrtPriceAfter": "1928578925426173511814139663896"
+    },
+    {
+      "sizeUsd": 130.6,
+      "zeroForOne": true,
+      "amountIn": "222222",
+      "amountOut": "130599010",
+      "sqrtPriceAfter": "1920738030873587572499541418891"
+    },
+    {
+      "sizeUsd": 1000,
+      "zeroForOne": false,
+      "amountIn": "1000000000",
+      "amountOut": "1649290",
+      "sqrtPriceAfter": "1969734613934537804369173045746"
+    },
+    {
+      "sizeUsd": 1272.3,
+      "zeroForOne": true,
+      "amountIn": "2222222",
+      "amountOut": "1272262615",
+      "sqrtPriceAfter": "1871130311207781019144824514346"
+    }
+  ]
+}
