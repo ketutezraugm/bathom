@@ -19,6 +19,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p apps/web",
     "test:unit": "vitest run --exclude \"**/*.int.test.ts\" --exclude \"**/*.fork.test.ts\"",
     "test:fork": "npm test -w packages/contracts --if-present",
+    "client": "tsx --env-file-if-exists=.env scripts/client-quickstart.ts",
     "eval": "tsx evals/run.ts",
     "deploy:vault": "npm run deploy -w packages/contracts"
   },

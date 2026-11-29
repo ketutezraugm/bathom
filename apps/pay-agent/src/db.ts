@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Hex } from 'viem';
-import { supabaseJournalDb, type JournalDb } from './journal';
+import { supabaseJournalDb, type JournalDb, type PaymentRow } from './journal';
 
 export interface HourReportRow {
   hour_start: string;
@@ -127,5 +127,41 @@ export function createDb(
       };
       check('heartbeats upsert', (await sb.from('heartbeats').upsert(row)).error);
     },
+  };
+}
+
+/** Client mode: keeps rows for the life of the process; the EAS attestation and the journal file are the record. */
+export function createMemoryDb(): Db {
+  const reports = new Map<string, HourReportRow>();
+  const payments = new Map<string, PaymentStatusRow & PaymentRow>();
+  return {
+    async upsertPayment(row) {
+      payments.set(row.hour_start, { ...payments.get(row.hour_start), ...row } as never);
+    },
+    async readPayment(_terms, hourStart) {
+      return payments.get(hourStart);
+    },
+    async pendingPayments() {
+      return [];
+    },
+    async meterUid(hourStart) {
+      return (reports.get(hourStart)?.meter_uid as Hex | undefined) ?? null;
+    },
+    async upsertHourReport(row) {
+      reports.set(row.hour_start, row);
+    },
+    async recordPayment(row) {
+      payments.set(row.hour_start, { ...payments.get(row.hour_start), ...row } as never);
+    },
+    async readLink(_terms, hourStart) {
+      return payments.get(hourStart) ?? null;
+    },
+    async clientMandate() {
+      return null; // no mandate means a payable hour pauses; HSP payment needs its own mandate row (D11)
+    },
+    async paidToday() {
+      return 0n;
+    },
+    async writeHeartbeat() {},
   };
 }

@@ -3,7 +3,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { createWalletClient, http, type Hex } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { parseConfig } from './config';
-import { createDb } from './db';
+import { createDb, createMemoryDb } from './db';
 import { runHour, type HourCtx } from './hourly';
 import { createJournal } from './journal';
 
@@ -11,7 +11,14 @@ const HOUR_MS = 3_600_000;
 const SETTLE_MS = 60_000; // the hour's last block must be final before it is metered
 
 const config = parseConfig(process.env);
-const db = createDb(config, process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev');
+const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = config;
+const db =
+  SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY
+    ? createDb(
+        { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY },
+        process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev',
+      )
+    : createMemoryDb();
 const deps: HourCtx['deps'] = {
   db,
   config,
