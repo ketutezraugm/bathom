@@ -1,5 +1,5 @@
+import { health } from './handler';
+
 export const dynamic = 'force-dynamic';
 
-export function GET() {
-  return Response.json({ ok: true, commit: process.env.RENDER_GIT_COMMIT ?? 'local' });
-}
+export const GET = health;

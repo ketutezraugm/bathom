@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsx src/index.ts",
+    "start": "tsx --import ../../packages/shared/src/sentry-preload.ts src/index.ts",
     "dev:fork": "RPC_URL=http://127.0.0.1:8545 tsx src/index.ts"
   }
 }
