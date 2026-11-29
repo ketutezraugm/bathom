@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { fetchFeed, fetchReports, fetchSnapshot, fetchTicks } from '../../lib/data';
 import type { FeedItem, Report, Snapshot, TickInfo } from '../../lib/data';
 import { impactFor, poolState } from '../../lib/impact-client';
+import DepthChart from './DepthChart';
 import { Feed, Reports } from './Lists';
 import s from './public.module.css';
 
@@ -110,6 +111,11 @@ export default function Live() {
             </div>
           </div>
         )}
+      </section>
+
+      <section className={s.section} aria-labelledby="chart">
+        <h2 id="chart">Liquidity by price</h2>
+        <DepthChart pool={pool} ticks={map} />
       </section>
 
       <section className={s.section} aria-labelledby="slider">
