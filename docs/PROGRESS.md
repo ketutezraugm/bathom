@@ -1,0 +1,67 @@
+# PROGRESS
+
+Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command passed; add the commit hash.
+
+## M1 demo slice (by 11-30 12:00 WIB)
+
+- [ ] T01 Root scaffold + shared skeleton
+- [ ] T02 Vault port + TWAP reference + rebalance mandate
+- [ ] T03 Vault `swap`: cooldown, dev cap, slippage
+- [ ] T04 Vault trip, pause, withdraw-hwm, access, ABI export
+- [ ] T05 Deploy, verify, inspect, first-mint scripts
+- [ ] T06 HUMAN-CONFIRM deploy vault + Blockscout verify
+- [ ] T07 HUMAN-CONFIRM fund vault ($100-200)
+- [ ] T07b HUMAN-CONFIRM first mint
+- [ ] T08 Meter package + V3 math port
+- [ ] T09 Meter in-band check + hour aggregate
+- [ ] T10 Meter counterfactual impact
+- [ ] T11 Chain readers (client, snapshot, ticks, ABIs)
+- [ ] T12 Hour replay from logs
+- [ ] T13 Supabase schema, RLS, seed
+- [ ] T14 mm-agent policy (pure)
+- [ ] T15 mm-agent loop + vault client + heartbeat
+- [ ] T16 Signed terms (sign, verify, publish)
+- [ ] T17 EAS lib (register, attest, read)
+- [ ] T18 HUMAN-CONFIRM register EAS schemas
+- [ ] T19 pay-agent runner + terms/meter/attest stages
+- [ ] T20 Web scaffold + public API routes
+- [ ] T21 Public page: hero, slider, feed, reports
+- [ ] T22 M1 smoke gate (agents live, page, attestation)
+
+## M2a core flows + ops (by 11-30 20:00 WIB freeze; ops by 12-01 12:00)
+
+- [ ] T23 HSP client port + 8-tool mock server
+- [ ] T24 Journal + resume (money)
+- [ ] T25 Client mandate check + signature
+- [ ] T26 pay-agent zero, mandate, HSP, PaymentLink stages
+- [ ] T27 Chat lib: tools, propose, clamp, prompt
+- [ ] T28 Operator auth (signed nonce)
+- [ ] T29 `/api/chat` + proposals confirm/reject
+- [ ] T30 mm-agent reads strategy params
+- [ ] T31 Console chat UI + diff + owner-sign path
+- [ ] T32 Eval set (25 cases) + scorer
+- [ ] T33 `bathom-verify` CLI
+- [ ] T44 `render.yaml` + CI workflow
+- [ ] T45 Sentry, health, footer heartbeats, flags, gas alert
+- [ ] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid)
+- [ ] T47 Deploy, health, rollback drill, uptime ping
+
+## M2b remaining Must (by 12-02 12:00 WIB feature freeze)
+
+- [ ] T34 Arb step + APRO off-chain read
+- [ ] T35 Console vault page + owner buttons
+- [ ] T36 Revert-demo + record-action scripts
+- [ ] T37 HUMAN-CONFIRM deliberate reverted mainnet tx
+- [ ] T38 HUMAN-CONFIRM pause one full hour, then unpause
+- [ ] T39 HUMAN-CONFIRM enable `ARB_ENABLED` live
+- [ ] T40 Record demo hour + zero-pay fixture + regression
+- [ ] T41 Demo mode in web
+- [ ] T42 Client console + over-cap approve (F9)
+- [ ] T43 Playwright e2e, public happy path
+
+## Should (only after M2b)
+
+- [ ] S1 24-48 h run history page (F14): hourly rollup chart and report list
+- [ ] S2 WETH/USDT second pool (F12): pool param in config, `pool` proposal enum live; a second vault deploy is HUMAN-CONFIRM
+- [ ] S3 APRO on-chain check (F13): `maxTwapAproDevBps` in a v2 vault; only if APRO whitelists the vault
+- [ ] S4 Open market (F11): several MM terms, client picks, reputation from MeterHour history

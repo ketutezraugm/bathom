@@ -1,45 +1,51 @@
 # HANDOFF
 
-Resume: `Read docs/HANDOFF.md, then run Stage <N> of docs/PLAYBOOK.md`
+Resume (planning): `Read docs/HANDOFF.md, then run Stage 4 of docs/PLAYBOOK.md`
+Resume (build, can run in parallel): `Read CLAUDE.md and docs/HANDOFF.md, then run Phase 13 of docs/PLAYBOOK.md for milestone M1, starting with the wave-0/1 critical-path tasks in docs/plans/IMPLEMENTATION.md`
 
 ## Key facts
 - Hackathon: HSK Chain Horizon Hackathon (Seoul edition), https://dorahacks.io/hackathon/hskchainseoul
-- Deadline: **2026-12-03 13:00 KST = 11:00 WIB = 04:00 UTC**. Hard close, no late entries.
-- Demo selection announced 2026-12-04; Demo Day 2026-12-05 (Seoul, online allowed); winners 2026-12-06.
-- MODE: SOLO
-- Tracks: (1) AI Agent Trading, (2) Agent Payments & A2A Settlement (HSP). One project may enter both (Q26).
-- Product / team name: **Bathom** (HSP merchant_name `Bathom`, exact). docs/PRODUCT.md
-- Chosen idea (Phase 2 gate, 2026-11-28): liquidity-for-hire AI market maker on HSKSwap + client payment agent that meters delivered depth on-chain and pays via HSP (docs/IDEAS.md #1). Includes oracle-divergence arb module. Bolder open-market version = Should tier. Fallback if HSP access late by 12-01: submit Track 1 with HSP code ready.
-- Core-flow freeze: _TBD (Phase 4)_ · Feature freeze: _TBD (Phase 4)_
+- Deadline: **2026-12-03 13:00 KST = 11:00 WIB = 04:00 UTC**. Hard close. Submit by 12-03 08:00 WIB.
+- Demo selection 2026-12-04; Demo Day 2026-12-05 (Seoul, online allowed); winners 2026-12-06.
+- MODE: SOLO. Tracks: (1) AI Agent Trading, (2) Agent Payments & A2A (HSP). One project enters both.
+- Product / team / HSP `merchant_name`: **Bathom** (exact).
+- Idea: MM agent on **HSKSwap WBTC/USDT 0.3%** (`0xd9EA2cE468957Ba49cCC38C4758Ed6ecD561449A`) inside a mandate vault + client pay-agent that meters depth per block and pays via HSP; EAS attestations. Story: HSKSwap liquidity is idle (~$1M, ~1% within ±2%). Capital $100-200. See docs/DECISIONS.md.
+- **M1 demo slice 11-30 12:00 WIB · Core-flow freeze 11-30 20:00 WIB · Feature freeze 12-02 12:00 WIB.**
+- Fallback (approved): if HSP not live by 12-01, submit Track 1 with the HSP path code-complete and mocked.
 
 ## Current state
-- **Stage 2 done (2026-11-28).** Stage 3 in progress: Phase 4 step 0, spikes a/b/c running as Sonnet subagents in `spikes/{vault-fork,depth-meter,hsp-mcp}/` (each writes RESULT.md). Spikes a-d DONE (docs/research/SPIKES.md). Premise broke: WHSK/USDT is $835k, not $1.5k; all live pools full-range; APRO blocks contract reads. User chose (2026-11-28): WBTC/USDT + idle-liquidity story, $100-200 capital, pool TWAP on chain + ask APRO whitelist. Decisions: docs/plans/DECISIONS-SUMMARY.md. PRD.md + ARCHITECTURE.md drafted and reviewed (fixed: swap rule had no on-chain direction reference; hwm on withdraw; versions filled). IMPLEMENTATION.md written (52 tasks, ~103 agent-h). AT Phase 4 gate (user reviews PRD + plan); then Phases 5-6.
-- HSP QA still 403 from <home IP> (2026-11-28 evening); HSP MCP in Claude Code also needs sign-in. No forge/anvil; spikes use npm (Hardhat/viem).
+- **Stage 3 done (2026-11-29).** Phases 4-6 complete: spikes (docs/research/SPIKES.md), PRD.md, ARCHITECTURE.md, plans/IMPLEMENTATION.md (52 tasks, ~103 agent-h vs ~87 wall-clock h: needs 2-4 parallel lanes), CLAUDE.md, DECISIONS.md, PROGRESS.md. Phase 4 gate approved 11-29 with defaults.
+- No product code yet. Spike code in `spikes/` is reference to port.
+- HSP: user added home IP <home IP> to the public QA sheet on 11-29; waiting for ✅. Then run `spikes/hsp-mcp` (`npx tsx --env-file=.env pay.ts 1 <pay_to>`; needs payer key + test USDC).
 
-## Done
-- git init; PLAYBOOK, DESIGN-PLAYBOOK, VIDEO-PLAYBOOK copied into `docs/`
-- `.claude/settings.json` with attribution off
-- ASSUMPTIONS.md started; memory entry added
-- Phase 1: docs/research/RECON.md, COMPETITORS.md (+ raw/)
-- Phase 2: docs/IDEAS.md (pick #1 + gate decision)
-- Phase 3: docs/PRODUCT.md (context profile, name, voice)
+## Recent decisions
+D3 retarget to WBTC/USDT · D4 capital $100-200, ±1% band · D5 pool TWAP reference, APRO off chain · D6 swap caps without direction rule · D11 HSP sheet: new row per IP (docs/DECISIONS.md).
 
-## Next steps
-1. Phase 4 step 0 spikes (Sonnet subagents, spikes/<name>/): (a) V3 vault on mainnet fork can mint/burn/collect an HSKSwap position via NPM 0xDF0A...cad5 with mandate checks; (b) depth meter: liquidity within +-2% of APRO price per block from pool tick data, and price impact of a $200 sell with vs without a given position; (c) HSP MCP flow end to end (blocked until allowlisted; build against schema, run when listed)
-2. Decisions summary -> Sonnet drafts PRD.md + ARCHITECTURE.md; Haiku verifies versions
-3. Sonnet runs writing-plans -> docs/plans/IMPLEMENTATION.md; Phase 5 (SOLO focus list), Phase 6 (CLAUDE.md, DECISIONS.md, PROGRESS.md)
-Timing: deadline 12-03 11:00 WIB. Aim: planning done 11-29 midday, M1 build starts 11-29.
+## Daily focus (SOLO, Phase 5)
+- **11-29:** start M1 lanes: T01 scaffold, T02-T04 vault (critical), T08-T10 meter, T13 Supabase. HUMAN: approve T06 deploy + T07 fund (~$200 WBTC/USDT from a fresh wallet; have HSK for gas), check HSP sheet ✅, ask Telegram re APRO contract whitelist.
+- **11-30:** T07b first mint, T11-T22 to the M1 smoke gate by 12:00; M2a pay-agent + chat by 20:00 freeze. HUMAN: T18 EAS schemas, confirm the measured impact cut (D4 rule).
+- **12-01:** DESIGN-PLAYBOOK pass (separate session); ops live by 12:00 (T44-T47; HUMAN: paid Render + Supabase, add Render egress IPs to HSP sheet). M2b in parallel.
+- **12-02:** M2b done by 12:00 feature freeze; HUMAN: T37 deliberate revert, T38 paused hour, T39 arb live. Video + submission draft.
+- **12-03:** submit by 08:00 WIB.
 
-## Open questions / human-only actions (start early, they have lead time)
-- HSP QA allowlist: Frances maintains a read-only sheet (Team Name, Contact Email, Public Egress IP, Connection Environment=QA, Remark) filled from DMs: https://docs.google.com/spreadsheets/d/1p840RUhD3vc-0xaSSWxJogW9-nzxWxxHBFCF2qvg6Ls . User DM'd @w3frances; follow-up with those fields pending (team name `Bathom`). Home IP <home IP> (likely dynamic; add server static egress IP later). Blocks all HSP MCP calls (403 until listed). Team name = HSP merchant_name, must be chosen and kept identical.
-- Test tokens (official): USDC via Circle faucet (Ethereum Sepolia), HSK via faucet.hsk.xyz. Group language English/Korean, incl. Demo Day.
-- Still unanswered: two BUIDLs per project for both tracks? recommended-products list? pitch slots per track? HSKSwap on testnet?
-- Mainnet capital approved: $20-50 in HSK/USDT from a fresh wallet.
-- Install HSP MCP: `claude mcp add --transport http hsp-agentic-payment https://mcp-qa.hashkeymerchant.com/ --scope user`
-- Install OKX Onchain OS wallet skills: `npx -y @okxweb3/onchainos-installer install`
-- Authorize context7 and render MCP (`/mcp` in an interactive session)
-- Optional: Foundry for contracts (`forge` missing); Hardhat via npm works without it
+## Tracks
+### Build
+- Next 3: T01 root scaffold; T02 vault port + TWAP reference; T08 meter package (all wave 0-1, parallel).
+- In progress: none. Known bugs: none.
+### Design
+- Not started. Starts at the core-flow freeze with DESIGN-PLAYBOOK. Flag here any core-flow change after the freeze.
+### Video
+- Not started.
+
+## Open questions / human-only actions
+- HSP ✅ on the QA sheet (https://docs.google.com/spreadsheets/d/1p840RUhD3vc-0xaSSWxJogW9-nzxWxxHBFCF2qvg6Ls); new row per new IP.
+- APRO whitelist for a contract caller: ask in Telegram.
+- Still unanswered: two BUIDLs per project for both tracks? recommended-products list? pitch slots per track?
+- Test tokens: USDC via Circle faucet (Sepolia) or HSK testnet USDC; HSK via faucet.hsk.xyz. Payer EOA needs QA USDC.
+- Authorize context7 and render MCP (`/mcp`); HSP MCP connector in Claude Code needs sign-in (agents use the SDK client, so optional).
+- Optional: OKX Onchain OS skills (not needed: payer is a plain EOA, unverified until first live run).
 
 ## Usage notes
-- Stage 1-2 end (2026-11-28): 5h session 58% used (resets 11-29 01:09 WIB); week 26% (resets 12-04 19:59 WIB). Top driver: long sessions without /clear (77% of last 24h). Model mix opus 73% / sonnet 25% / haiku 2%, cache hit 94%. Top MCP: Claude Docs 7%, firecrawl 6%, claude-in-chrome 6% (Docs/chrome mostly other sessions).
-- Action: /clear at every stage end; keep subagents on haiku/sonnet; one milestone per build session.
+- Stage 1-2 end (11-28): <usage omitted>. Driver: long sessions without /clear. Mix opus 73 / sonnet 25 / haiku 2, cache hit 94%.
+- Stage 3 end (11-29): _run /usage and record here_.
+- Action: /clear at every stage end; subagents on haiku/sonnet; one milestone per build session.

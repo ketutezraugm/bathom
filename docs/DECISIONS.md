@@ -1,0 +1,18 @@
+# DECISIONS
+
+Short ADRs. Newest last. A change to a decision or to a core flow after the freeze gets a new entry (and a flag in HANDOFF's design section).
+
+| # | Date | Decision | Why | Source |
+|---|---|---|---|---|
+| D1 | 11-28 | Idea: liquidity-for-hire MM agent + client payment agent that pays via HSP for metered depth; enter both tracks | Highest win-potential score (29/30); uses both tracks for real | IDEAS.md gate |
+| D2 | 11-28 | Name `Bathom`, also the HSP `merchant_name` | Clear of conflicts; HSP aggregates by exact team name | PRODUCT.md gate |
+| D3 | 11-28 | Retarget from WHSK/USDT to **WBTC/USDT 0.3%**; story is idle liquidity, not missing liquidity | Spikes: WHSK/USDT holds $835k (full range); ~1% of HSKSwap TVL is within ±2%; APRO has BTC/USD | SPIKES.md, user |
+| D4 | 11-28 | Mainnet capital $100-200; default band ±1%, mandate cap ±2%; tighten to ±0.75% before adding capital if the impact cut measures under 20% | $50 barely registers; $200 at ±1% targets ~30% cut | user |
+| D5 | 11-28 | On-chain reference = pool's 30-min TWAP; APRO read off chain; ask APRO to whitelist the vault | APRO reverts `No access` for contracts; pool cardinality 240 | SPIKES.md, user |
+| D6 | 11-28 | Vault `swap` has size, cooldown, max deviation from TWAP and slippage caps, but no direction rule | TWAP converges to the pool price, so "toward reference" would block the arb; direction toward APRO is the agent's rule until APRO is on chain | PRD/ARCH review |
+| D7 | 11-28 | `withdraw` scales the stop-loss high-water mark; `trip()` permissionless; TWAP-push griefing accepted (pauses only) | Withdrawals must never trip; stop-loss must not depend on the operator | ARCH review |
+| D8 | 11-28 | Metering attested on EAS (predeploy) by the client's pay-agent key; no custom registry | Metering belongs to the payer; no extra contract to audit; EAS is a likely "recommended product" | DECISIONS-SUMMARY |
+| D9 | 11-28 | Claude `claude-opus-5-5` proposes only; strategy params apply on operator confirm, mandate changes need the owner's wallet signature | Bounded autonomy (HashKey's stated philosophy); no prompt can move funds | DECISIONS-SUMMARY |
+| D10 | 11-28 | TypeScript npm-workspaces monorepo, viem, Hardhat 2.30 (no Foundry), Next.js, Supabase, Render (web + 2 workers) | Spikes proved this toolchain on Windows; two workers keep the two-company separation | ARCHITECTURE.md |
+| D11 | 11-29 | HSP allowlist via the public QA sheet (one new row per IP, never edit old rows); Render egress IPs added at T46 | Frances, 2026-11-29 | user |
+| D12 | 11-29 | No GitHub Issues board; PROGRESS.md mirrors the plan | Solo; one tracker is enough | Phase 4 gate |

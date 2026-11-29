@@ -328,8 +328,9 @@ Done: `npx vitest run apps/web/test/health.test.ts` green and `curl localhost:30
 
 ### T46 HUMAN-CONFIRM: provision Render and Supabase
 - [ ] 1. Owner confirms paid plans. Create the Supabase project and run `supabase db push`; create the Render services from the blueprint; fill env groups (operator key into `mm-secrets`, payer key into `pay-secrets`).
+- [ ] 2. Copy the pay-agent region's outbound IPs from the Render dashboard; the owner adds each as a **new row** in the HSP QA sheet (Team `Bathom`, Environment `QA`; never edit an old row). Until a ✅ appears, pay-agent runs with `HSP_LIVE=false` or from the allowlisted home IP.
 
-Done: the Render dashboard lists three services and `supabase migration list` shows 0001 and 0002 applied.
+Done: the Render dashboard lists three services, `supabase migration list` shows 0001 and 0002 applied, and the Render egress IPs are on the HSP sheet.
 
 ### T47 Deploy, health, rollback drill, uptime ping
 - [ ] 1. Push to `main`; confirm `/health`; roll back to the previous deploy and forward again; owner creates the external 5-minute uptime ping on `/health`.

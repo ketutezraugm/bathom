@@ -1,0 +1,25 @@
+# Bathom
+
+Hackathon entry (HSK Chain Horizon, Seoul; solo; deadline 2026-12-03 11:00 WIB). A market-making agent keeps concentrated liquidity on HSKSwap WBTC/USDT inside an on-chain mandate vault; a client payment agent meters that liquidity block by block from the pool and pays through HSP only for blocks it was there, attesting each hour on EAS.
+
+## Start here
+- Resuming work: `docs/HANDOFF.md` (state, next steps, your track's section). Edit only your track's section.
+- Building a task: `docs/plans/IMPLEMENTATION.md` (task, owned files, done-command), then tick it in `docs/PROGRESS.md`.
+- What and why: `docs/PRD.md` (flows, acceptance criteria), `docs/ARCHITECTURE.md` (contracts, schemas, data model), `docs/DECISIONS.md` (ADRs; add one for any change to a decision or a core flow).
+- Measured facts and their sources: `docs/research/SPIKES.md`, `docs/ASSUMPTIONS.md`. Product voice and copy: `docs/PRODUCT.md`.
+- Design runs from `docs/DESIGN-PLAYBOOK.md` at the core-flow freeze (2026-11-30 20:00 WIB); the demo video from `docs/VIDEO-PLAYBOOK.md` once the designed demo slice works.
+
+## Hard rules
+- Commits, PRs, README and comments are authored by the human only: no co-author lines, no AI attribution.
+- UI uses the plain token theme until DESIGN-PLAYBOOK lands. Claude Code implements designs; it does not invent visuals. All visual assets are original: no icon, illustration or animation libraries.
+- Real funds on mainnet 177. Any step that deploys, funds, mints, registers schemas or sends a deliberate revert waits for the owner's explicit yes (`HUMAN-CONFIRM` in the plan). The owner key lives only in a browser wallet; operator and payer keys come from env and are different addresses.
+- The LLM (`claude-opus-5-5`) reads state and proposes changes; no tool it can call signs or moves funds.
+- Copy: plain, numerate, limits before results. No profit or APY claims.
+- Every unverified claim in docs or UI is marked `unverified` until checked.
+- Code quality: one experienced engineer's style, small modules, no speculative abstractions, comments explain why. Full TDD for money, security and parser logic (vault mandate, meter, payment mandate, terms signature, journal); one runnable check for other non-trivial logic. Full bar added in Phase 8.
+
+## Subagents
+Every Agent call sets `model` and `effort`: Haiku/low for fetch and extract, Sonnet/medium for implementation and drafts, Opus only as reviewer. Implementers work in a git worktree on branch `task/<ID>` and touch only the files their task owns.
+
+## Run, test, deploy
+Commands live in the root `package.json` scripts (created by T01) and `render.yaml` (T44). Fork tests need `FORK_BLOCK` pinned. Spike code in `spikes/` is reference only; port it, never import it.
