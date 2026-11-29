@@ -107,6 +107,56 @@ describe('swap', function () {
       .withArgs(USD(126), USD(125));
   });
 
+  describe('ratio leg shares the swap cooldown', () => {
+    const ratio = async (c, usd = 30) => {
+      const [, tick] = await c.vault.referencePrice();
+      const mid = Math.round(Number(tick) / SPACING) * SPACING;
+      const [lo, hi] = band(mid, 120);
+      const [minOut] = await sell$(c, USD(usd));
+      return () =>
+        c.vault
+          .connect(c.op)
+          .rebalance(lo, hi, BTC, USD(60), 0, 0, false, USD(usd), minOut, NO_REASON);
+    };
+
+    it('two ratio-leg rebalances inside the cooldown revert SwapCooldown', async () => {
+      const c = await setup();
+      const go = await ratio(c);
+      await go();
+      await expect(go()).to.be.revertedWithCustomError(c.vault, 'SwapCooldown');
+    });
+
+    it('swap() right after a ratio-leg rebalance reverts SwapCooldown', async () => {
+      const c = await setup();
+      await (
+        await ratio(c)
+      )();
+      const [minOut] = await sell$(c, USD(10), 0.991);
+      await expect(
+        c.vault.connect(c.op).swap(false, USD(10), minOut, REASON),
+      ).to.be.revertedWithCustomError(c.vault, 'SwapCooldown');
+    });
+
+    it('a ratio-leg rebalance right after swap() reverts SwapCooldown', async () => {
+      const c = await setup();
+      const [minOut] = await sell$(c, USD(10), 0.991);
+      await c.vault.connect(c.op).swap(false, USD(10), minOut, REASON);
+      await expect((await ratio(c))()).to.be.revertedWithCustomError(c.vault, 'SwapCooldown');
+    });
+
+    it('a swapIn = 0 rebalance right after a swap still succeeds', async () => {
+      const c = await setup();
+      const [minOut] = await sell$(c, USD(10), 0.991);
+      await c.vault.connect(c.op).swap(false, USD(10), minOut, REASON);
+      const [, tick] = await c.vault.referencePrice();
+      const mid = Math.round(Number(tick) / SPACING) * SPACING;
+      const [lo, hi] = band(mid, 120);
+      await expect(
+        c.vault.connect(c.op).rebalance(lo, hi, BTC, USD(60), 0, 0, false, 0, 0, NO_REASON),
+      ).to.emit(c.vault, 'Rebalanced');
+    });
+  });
+
   it('non-operator reverts NotOperator', async () => {
     const c = await setup();
     await expect(

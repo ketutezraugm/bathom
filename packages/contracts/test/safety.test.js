@@ -138,6 +138,10 @@ describe('safety', function () {
       c.vault,
       'BadMandate',
     );
+    await expect(c.vault.setMandate({ ...m, twapWindow: 0 })).to.be.revertedWithCustomError(
+      c.vault,
+      'BadMandate',
+    );
     await expect(c.vault.setMandate({ ...m, maxWidthTicks: 1000 })).to.emit(c.vault, 'MandateSet');
     expect((await c.vault.mandate()).maxWidthTicks).to.eq(1000n);
   });
