@@ -31,8 +31,11 @@ D3 retarget to WBTC/USDT · D4 capital $100-200, ±1% band · D5 pool TWAP refer
 
 ## Tracks
 ### Build
-- Next 3: T01 root scaffold; T02 vault port + TWAP reference; T08 meter package (all wave 0-1, parallel).
-- In progress: none. Known bugs: none.
+- **11-29 session (Phase 12 + M1 build):** Phase 12 closed except human items. CI green (check, fork, migrations). Hello world live at https://bathom-web.onrender.com/health (Render free plan, srv-dc5sssk9v7es73bsk7e0; auto-deploys `main`). Done and ticked: T01-T05, T08-T11, T13, T14, T16, T17, T20, T23-T25, T27. T15 merged, tick waits on a dev:fork run with Supabase. Decisions D21-D24.
+- In progress: T12 replay, T21 public page, T28 operator auth, T44 render.yaml/VPS files. Next: T19 (after T12), T50, T26, T29-T32.
+- How the lead runs it: worktrees at `../bathom-wt/<ID>` made with `git worktree add` (the Agent tool's `isolation: worktree` fails on this Windows path); common brief in the session scratchpad; at most 4 parallel lanes. The public RPC `mainnet.hsk.xyz` returns 429 under parallel fork tests: rerun later, it's not a code failure.
+- Known gaps: Sentry wired but no DSN; uptime ping not created; branch protection needs the repo public (GitHub Free). HSP shapes all `unverified` until the QA allowlist ✅.
+- HUMAN-CONFIRM queue: T06 deploy (needs `.env` with `OWNER_ADDRESS`, `OPERATOR_PRIVATE_KEY`; `npm run deploy -w packages/contracts`), T07 fund, T07b first mint (`npx hardhat run scripts/first-mint.js --network hashkey`, `DRY=1` first), T18 schemas (`PAYER_PRIVATE_KEY`, ~300k gas).
 ### Design
 - Not started. Starts at the core-flow freeze with DESIGN-PLAYBOOK. Flag here any core-flow change after the freeze.
 ### Video
