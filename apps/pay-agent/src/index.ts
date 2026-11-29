@@ -1,0 +1,59 @@
+import { getClient, hashkey, rpcUrl } from '@bathom/shared';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { createWalletClient, http, type Hex } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { parseConfig } from './config';
+import { createDb } from './db';
+import { runHour, type HourCtx } from './hourly';
+
+const HOUR_MS = 3_600_000;
+const SETTLE_MS = 60_000; // the hour's last block must be final before it is metered
+
+const config = parseConfig(process.env);
+const db = createDb(config, process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev');
+const deps: HourCtx['deps'] = {
+  db,
+  config,
+  wallet: createWalletClient({
+    account: privateKeyToAccount(config.PAYER_PRIVATE_KEY as Hex),
+    chain: hashkey,
+    transport: http(rpcUrl()),
+  }),
+  journalFile: config.JOURNAL_FILE,
+  now: () => new Date(),
+};
+
+const heartbeat = async (status: string) =>
+  db.writeHeartbeat({ block: await getClient().getBlockNumber(), status });
+
+async function run(hourStart: Date): Promise<boolean> {
+  const { ctx, error } = await runHour({ hourStart, deps });
+  const hour = hourStart.toISOString();
+  if (error) console.error(error);
+  else console.log(`hour ${hour}: ${ctx.status ?? 'done'} uid=${ctx.meterUid ?? '-'}`);
+  await heartbeat(error ? `error ${hour}` : `ok ${hour}`).catch(console.error);
+  return !error;
+}
+
+const flag = process.argv.indexOf('--hour');
+if (flag > 0) {
+  const hour = new Date(process.argv[flag + 1] ?? '');
+  if (Number.isNaN(hour.getTime()) || hour.getTime() % HOUR_MS !== 0)
+    throw new Error('--hour needs an ISO time on the hour, e.g. 2026-12-01T10:00:00Z');
+  process.exit((await run(hour)) ? 0 : 1);
+}
+
+const stop = new AbortController();
+process.on('SIGTERM', () => stop.abort());
+process.on('SIGINT', () => stop.abort());
+
+// Each minute: meter the previous hour unless it is done (a failed hour is retried on the next tick),
+// else write an idle heartbeat. ponytail: after downtime only the latest hour is picked up; older ones use --hour.
+let done = 0;
+while (!stop.signal.aborted) {
+  const hourStart = Math.floor((Date.now() - SETTLE_MS) / HOUR_MS) * HOUR_MS - HOUR_MS;
+  if (hourStart !== done) {
+    if (await run(new Date(hourStart))) done = hourStart;
+  } else await heartbeat('idle').catch(console.error);
+  await sleep(60_000, undefined, { signal: stop.signal }).catch(() => undefined);
+}
