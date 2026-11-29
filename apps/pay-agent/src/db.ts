@@ -21,13 +21,26 @@ export interface PaymentStatusRow {
   status: string;
   status_reason?: string;
   stage: string;
+  hsp_tx_hash?: string;
+  link_uid?: string;
   updated: string;
+}
+
+export interface PaymentLinkRow {
+  payment_request_id?: string | null;
+  hsp_tx_hash?: string | null;
+  link_uid?: string | null;
 }
 
 export interface Db extends JournalDb {
   meterUid(hourStart: string): Promise<Hex | null>;
   upsertHourReport(row: HourReportRow): Promise<void>;
   recordPayment(row: PaymentStatusRow): Promise<void>;
+  readLink(termsHash: string, hourStart: string): Promise<PaymentLinkRow | null>;
+  /** The newest client mandate row, shaped for ClientMandateSchema; null when none exists. */
+  clientMandate(): Promise<unknown>;
+  /** USD micros paid in the UTC day of `hourStart`, not counting that hour itself. */
+  paidToday(hourStart: string): Promise<bigint>;
   writeHeartbeat(h: { block: bigint; status: string }): Promise<void>;
 }
 
@@ -58,6 +71,51 @@ export function createDb(
         .from('payments')
         .upsert(row, { onConflict: 'terms_hash,hour_start' });
       check('payments upsert', error);
+    },
+    async readLink(termsHash, hourStart) {
+      const { data, error } = await sb
+        .from('payments')
+        .select('payment_request_id,hsp_tx_hash,link_uid')
+        .eq('terms_hash', termsHash)
+        .eq('hour_start', hourStart)
+        .maybeSingle();
+      check('payments read', error);
+      return data;
+    },
+    async clientMandate() {
+      const { data, error } = await sb
+        .from('client_mandate')
+        .select(
+          'id,owner,max_usd_per_hour,max_usd_per_day,payee_allowlist,pinned_terms_hash,owner_sig,valid_until',
+        )
+        .order('id', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      check('client_mandate read', error);
+      // PostgREST sends bigint ids as numbers and timestamptz with an offset; the schema wants Z strings.
+      return (
+        data && {
+          ...data,
+          id: String(data.id),
+          valid_until: new Date(data.valid_until).toISOString(),
+        }
+      );
+    },
+    async paidToday(hourStart) {
+      const day = hourStart.slice(0, 10);
+      const paid = await sb
+        .from('payments')
+        .select('hour_start')
+        .eq('status', 'payment-safe')
+        .gte('hour_start', `${day}T00:00:00Z`)
+        .lt('hour_start', `${day}T23:59:59.999Z`)
+        .neq('hour_start', hourStart);
+      check('payments read', paid.error);
+      const hours = (paid.data ?? []).map((r) => r.hour_start as string);
+      if (hours.length === 0) return 0n;
+      const owed = await sb.from('hour_reports').select('owed_usd_micros').in('hour_start', hours);
+      check('hour_reports read', owed.error);
+      return (owed.data ?? []).reduce((sum, r) => sum + BigInt(r.owed_usd_micros), 0n);
     },
     async writeHeartbeat(h) {
       const row = {
