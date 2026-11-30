@@ -30,7 +30,7 @@ import { TOKEN_RESERVE, type createLimiter } from './ratelimit';
 import { TOOLS } from './tools';
 
 export const UNAVAILABLE = 'Chat is unavailable. Controls still work.';
-const MODEL = 'claude-opus-5-5';
+const MODEL = 'claude-haiku-5-5'; // D29: ~40x cheaper than Opus at the same eval bar
 // Caps from PRD 11.3.
 const MAX_TOOL_CALLS = 4;
 const MAX_OUTPUT_TOKENS = 800;
@@ -133,7 +133,13 @@ export async function runChat(messages: ChatMessage[], deps: RunDeps): Promise<C
     return {
       get_position: () => readers.position(),
       get_pnl: () => readers.pnl(i.window),
-      get_mandate: () => readers.mandate(),
+      // Dollars, not 6-decimal integers: a model read 250000000 as $250M.
+      get_mandate: () =>
+        readers.mandate().then((m) => ({
+          ...m,
+          maxNotionalUsd: Number(m.maxNotionalUsd) / 1e6,
+          maxSwapUsd: Number(m.maxSwapUsd) / 1e6,
+        })),
       get_recent_actions: () => readers.actions(i.limit),
       get_hour_report: () => readers.hourReport(i.hour_start),
       get_market: () => readers.market(),
@@ -147,6 +153,8 @@ export async function runChat(messages: ChatMessage[], deps: RunDeps): Promise<C
         {
           model: MODEL,
           max_tokens: MAX_OUTPUT_TOKENS,
+          // Thinking counts toward max_tokens; low effort keeps it from eating the reply.
+          output_config: { effort: 'low' },
           system: SYSTEM_PROMPT,
           tools: TOOLS,
           messages: history,

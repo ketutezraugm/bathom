@@ -22,7 +22,8 @@ export const TOOLS: Tool[] = [
   },
   {
     name: 'get_mandate',
-    description: 'The on-chain mandate with headroom used.',
+    description:
+      'The on-chain mandate limits; USD fields are in dollars. For headroom used, compare with get_position.',
     input_schema: none,
   },
   {
