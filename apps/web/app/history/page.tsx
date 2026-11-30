@@ -79,9 +79,9 @@ export default async function History() {
                     <td className={s.num}>
                       {rep ? `$${(Number(rep.owed_usd_micros) / 1e6).toFixed(2)}` : 'pending'}
                     </td>
+                    {/* HSP settles on its QA testnet, not chain 177, so the hash is not a mainnet link. */}
                     <td className={s.mono}>
-                      {p?.status ?? 'none'}{' '}
-                      {p?.hsp_tx_hash && <a href={tx(p.hsp_tx_hash)}>tx {short(p.hsp_tx_hash)}</a>}
+                      {p?.status ?? 'none'} {p?.hsp_tx_hash && short(p.hsp_tx_hash)}
                     </td>
                     {/* EAS explorer URL is unverified, so the UID is shown, not linked. */}
                     <td className={s.mono}>{rep?.meter_uid ? short(rep.meter_uid) : 'pending'}</td>
