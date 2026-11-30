@@ -6,12 +6,14 @@ import { decideArb, type Decision } from '../policy';
 
 const STALE_AFTER_S = 26 * 3600; // APRO heartbeat is 24 h; two hours of slack
 
-const log = (msg: string, extra: object = {}) =>
-  console.log(JSON.stringify({ at: new Date().toISOString(), msg, ...extra }));
-
-/** Trades the pool toward APRO when it drifts past the threshold; every block logs what it saw. */
+/** Trades the pool toward APRO when it drifts past the threshold; logs each new verdict once. */
 export async function step(ctx: StepCtx): Promise<void> {
   const { snap, state, params } = ctx;
+  const log = (msg: string, extra: object = {}) => {
+    if (msg === ctx.run.arbLog) return;
+    ctx.run.arbLog = msg;
+    console.log(JSON.stringify({ at: new Date().toISOString(), msg, ...extra }));
+  };
   const apro = readApro(snap);
   if (!apro) return log('arb: no APRO price');
   const ageS = Date.now() / 1000 - apro.updatedAt;

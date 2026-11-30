@@ -19,6 +19,8 @@ export type Run = {
   params: StrategyParams;
   paramsReadAt: bigint;
   paramsClampLog: string;
+  /** Last arb verdict logged, so an unchanged one doesn't print every block. */
+  arbLog: string;
 };
 export const newRun = (): Run => ({
   skips: 0,
@@ -27,6 +29,7 @@ export const newRun = (): Run => ({
   params: { ...DEFAULT_PARAMS },
   paramsReadAt: -1_000_000n,
   paramsClampLog: '',
+  arbLog: '',
 });
 
 export type Ctx = {

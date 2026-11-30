@@ -95,6 +95,14 @@ describe('arb step', () => {
     expect(log.mock.calls.some(([m]) => String(m).includes('0.60%'))).toBe(true);
   });
 
+  it('logs an unchanged verdict once, not every block', async () => {
+    const log = logs();
+    const { ctx } = setup({ pool: bps(-60) });
+    await step(ctx);
+    await step(ctx);
+    expect(log).toHaveBeenCalledTimes(1);
+  });
+
   it('does nothing within 10 blocks of the last swap', async () => {
     const { ctx, swap } = setup({ pool: bps(-85), lastSwapBlock: 995n });
     await step(ctx);
