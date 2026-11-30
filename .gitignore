@@ -6,3 +6,4 @@ typechain-types/
 journal.json
 .next/
 *.tsbuildinfo
+supabase/.temp/
