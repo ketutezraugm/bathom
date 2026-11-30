@@ -13,7 +13,7 @@ Status: draft 2026-11-28. Binding inputs: `docs/plans/DECISIONS-SUMMARY.md`, mea
               reads (anon key, RLS)|                 | service role      | Anthropic Messages API
                                    v                 v                   v
                           +-------------------------------+      [ Claude API ]
-                          |  Supabase Postgres (RLS)      |      claude-opus-5-5
+                          |  Supabase Postgres (RLS)      |      claude-haiku-5-5
                           | samples, actions, reports,    |
                           | payments, proposals, params,  |
                           | heartbeats, chat_log          |
@@ -351,7 +351,7 @@ Stored in `client_mandate` and signed (EIP-191) by the client owner wallet; the 
 
 ## 9. Chat
 
-Route `POST /api/chat`. Model `claude-opus-5-5`, tool use, structured output, server-side fallbacks on. Streaming reply.
+Route `POST /api/chat`. Model `claude-haiku-5-5` at effort `low` (D29), tool use, JSON reply (not streamed).
 
 ### 9.1 Tools
 
