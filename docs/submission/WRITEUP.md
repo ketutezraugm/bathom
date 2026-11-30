@@ -34,7 +34,7 @@ The second problem is on the buying side. A project that hires a market maker pa
 
 ## How we built it
 
-TypeScript npm-workspaces monorepo, viem, Hardhat 2.30 for contracts and fork tests, Next.js and Supabase for the web side, Render for the web service and two separate background workers (one per agent, two keys), so the two-company separation is real in the deployment. Claude `claude-opus-5-5` powers chat. EAS is the predeployed contract at `0x4200...0021`.
+TypeScript npm-workspaces monorepo, viem, Hardhat 2.30 for contracts and fork tests, Next.js and Supabase for the web side, Render for the web service and two separate background workers (one per agent, two keys), so the two-company separation is real in the deployment. Claude `claude-haiku-5-5` powers chat. EAS is the predeployed contract at `0x4200...0021`.
 
 Spike measurements that shaped the build: the vault minted, rebalanced and pulled an HSKSwap V3 position on a mainnet fork in 8 of 8 checks (gas: mint 611k, rebalance 573k, swap 126k). The chain's RPC is archive, `getLogs` is capped at 5,000 blocks, and one multicall per block takes about 130 ms, which fits a 2-second block.
 

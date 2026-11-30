@@ -13,7 +13,7 @@ Hackathon entry (HSK Chain Horizon, Seoul; solo; deadline 2026-12-03 11:00 WIB).
 - Commits, PRs, README and comments are authored by the human only: no co-author lines, no AI attribution.
 - UI uses the plain token theme until DESIGN-PLAYBOOK lands. Claude Code implements designs; it does not invent visuals. All visual assets are original: no icon, illustration or animation libraries.
 - Real funds on mainnet 177. Any step that deploys, funds, mints, registers schemas or sends a deliberate revert waits for the owner's explicit yes (`HUMAN-CONFIRM` in the plan). The owner key lives only in a browser wallet; operator and payer keys come from env and are different addresses.
-- The LLM (`claude-opus-5-5`) reads state and proposes changes; no tool it can call signs or moves funds.
+- The LLM (`claude-haiku-5-5`, D29) reads state and proposes changes; no tool it can call signs or moves funds.
 - Copy: plain, numerate, limits before results. No profit or APY claims.
 - Every unverified claim in docs or UI is marked `unverified` until checked.
 
