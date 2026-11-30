@@ -103,6 +103,17 @@ describe('arb step', () => {
     expect(log).toHaveBeenCalledTimes(1);
   });
 
+  it('logs the verdict again after a swap', async () => {
+    const log = logs();
+    const { ctx } = setup({ pool: bps(-60) });
+    await step(ctx);
+    ctx.snap.sqrtPriceX96 = sqrt(bps(-85));
+    await step(ctx); // swaps
+    ctx.snap.sqrtPriceX96 = sqrt(bps(-60));
+    await step(ctx);
+    expect(log.mock.calls.filter(([m]) => String(m).includes('0.60%'))).toHaveLength(2);
+  });
+
   it('does nothing within 10 blocks of the last swap', async () => {
     const { ctx, swap } = setup({ pool: bps(-85), lastSwapBlock: 995n });
     await step(ctx);

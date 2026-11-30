@@ -46,6 +46,7 @@ export async function step(ctx: StepCtx): Promise<void> {
   if (!EnvSchema.shape.ARB_ENABLED.parse(process.env.ARB_ENABLED))
     return log(`arb: detected, arb off. ${d.reason}`, prices);
   if (ctx.run.pending) return log('arb: another tx is in flight, no swap', prices);
+  ctx.run.arbLog = ''; // the state after a swap is news even if the verdict text repeats
   await act(ctx, feedReason(d, poolPrice, apro.price));
 }
 

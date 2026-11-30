@@ -28,7 +28,8 @@ export default async function History() {
       .from('payments_public')
       .select('hour_start,status,hsp_tx_hash')
       .eq('source', 'live')
-      .gte('hour_start', since),
+      .gte('hour_start', since)
+      .order('updated'), // an hour can have rows under two terms; the Map keeps the latest
     sb
       .from('actions')
       .select('ts,kind,tx_hash')
@@ -55,7 +56,7 @@ export default async function History() {
           <table className={s.table}>
             <thead>
               <tr>
-                <th>Hour</th>
+                <th>Hour (UTC)</th>
                 <th className={s.num}>In band</th>
                 <th className={s.num}>Owed</th>
                 <th>Payment</th>
@@ -72,7 +73,7 @@ export default async function History() {
                 const mine = acts.filter((a) => hourOf(a.ts) === h);
                 return (
                   <tr key={r.hour_start}>
-                    <td>{new Date(r.hour_start).toLocaleString()}</td>
+                    <td>{new Date(r.hour_start).toISOString().slice(0, 16).replace('T', ' ')}</td>
                     <td className={s.num}>
                       {r.blocks_in_band} / {r.blocks_total}
                     </td>
