@@ -75,7 +75,7 @@ Network split (labelled in the UI): vault, pool, EAS on mainnet 177; HSP settlem
 | Web | Next.js | next 16.4.6, react 19.3.1 | Public pages, API routes and chat in one Render service | Vite SPA + separate API (two deploys) |
 | DB | Supabase Postgres + RLS | supabase-js 2.119.2, CLI 3.4.0 | Public-read policies for judges, service role for agents | SQLite on Render disk (no RLS, single instance); Firebase |
 | Workers | Render background worker (mm-agent) + VPS with fixed IP (pay-agent, HSP allowlist; D17) | n/a | Two separate processes with separate keys and roles | One process with two modules (loses the two-company story) |
-| LLM | Claude `claude-opus-5-5`, `@anthropic-ai/sdk` | @anthropic-ai/sdk 1.14.0 | Tool use and structured outputs; fixed by decisions | Other providers (not in decisions) |
+| LLM | Claude `claude-haiku-5-5` at effort `low` (D29), `@anthropic-ai/sdk` | @anthropic-ai/sdk 1.14.0 | Tool use; cheapest option that needs no port | Groq gpt-oss-120b, Gemini 3.8 Flash (both need a port; D29) |
 | Validation | zod | zod 4.6.7 | One schema for tool inputs, terms JSON, env | Hand-written checks |
 | Attestations | EAS predeploy `0x4200...0021` | eas-sdk 2.10.0 | No contract to write; public, indexed schema | Custom registry contract (more audit surface) |
 | HSP client | `@modelcontextprotocol/sdk` | @modelcontextprotocol/sdk 1.32.2 | Spike c built on 1.32.2; REST needs manual onboarding | HSP REST (HMAC/JWT merchant onboarding is slow) |
