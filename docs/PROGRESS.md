@@ -19,7 +19,8 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T12 Hour replay from logs (3df9e42; 1,800 blocks in ~91 s, D25)
 - [x] T13 Supabase schema, RLS, seed (18db3c9)
 - [x] T14 mm-agent policy (pure) (07909b2)
-- [ ] T15 mm-agent loop + vault client + heartbeat (merged e14dcea; loop test 7/7; dev:fork run waits for Supabase)
+- [x] T15 mm-agent loop + vault client + heartbeat (merged e14dcea; loop test 7/7; dev:fork 11-30 on a fork at block 30844533: heartbeats to Supabase block 30844537 status ok, no action with price in band; arb log dedupe 5ae63af)
+- [ ] T52 note: page merged 290b196; ticks once `/history` shows 24 real hours
 - [x] T16 Signed terms (sign, verify, publish) (37e76f5)
 - [x] T17 EAS lib (register, attest, read) (08511a9)
 - [ ] T18 HUMAN-CONFIRM register EAS schemas
@@ -45,7 +46,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T44 `render.yaml` + CI workflow (2c4a8f2; pay-agent image builds as of 34391df)
 - [x] T45 Sentry, health, footer heartbeats, flags, gas alert (3d6f6d6)
 - [ ] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid)
-- [ ] T47 Deploy, health, rollback drill, uptime ping
+- [ ] T47 Deploy, health, rollback drill, uptime ping (11-30: rollback drill done via Render API, 514cd7f -> 34677a3 in 59 s -> 514cd7f in 123 s, `/health` ok + db true throughout; open: heartbeat ages need both agents live, owner creates the 5-min uptime ping)
 
 ## M2b remaining Must (by 12-02 12:00 WIB feature freeze)
 
