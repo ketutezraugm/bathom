@@ -40,7 +40,7 @@ npm run verify -- <attestation UID>   # 0x + 64 hex
 
 | Item                       | Link                                             |
 | -------------------------- | ------------------------------------------------ |
-| Vault                      | `[after T06: vault address and Blockscout link]` |
+| Vault                      | [0xe7b4…c86B](https://hsk.blockscout.com/address/0xe7b4203A48C0bE932eC6ec33523E1745a809c86B#code) (verified source) |
 | EAS schema UIDs            | `[after T22: MeterHour and PayLink schema UIDs]` |
 | A MeterHour UID            | `[after T22: first MeterHour attestation UID]`   |
 | HSP flow ids and txs       | `[after T22: HSP order id and tx hash]`          |

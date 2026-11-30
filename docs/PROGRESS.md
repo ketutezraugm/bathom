@@ -9,7 +9,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T03 Vault `swap`: cooldown, dev cap, slippage (9a4cbc2)
 - [x] T04 Vault trip, pause, withdraw-hwm, access, ABI export (9848a3e)
 - [x] T05 Deploy, verify, inspect, first-mint scripts (fork dry run)
-- [ ] T06 HUMAN-CONFIRM deploy vault + Blockscout verify
+- [x] T06 HUMAN-CONFIRM deploy vault + Blockscout verify (11-30, vault 0xe7b4203A48C0bE932eC6ec33523E1745a809c86B, block 30854011, verified on Blockscout; inspect shows owner 0xF055…69b2, operator 0x35B1…f8f2; gas 1.385 HSK)
 - [ ] T07 HUMAN-CONFIRM fund vault ($100-200)
 - [ ] T07b HUMAN-CONFIRM first mint
 - [x] T08 Meter package + V3 math port (51f73ff)
