@@ -23,7 +23,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T52 note: page merged 290b196; ticks once `/history` shows 24 real hours
 - [x] T16 Signed terms (sign, verify, publish) (37e76f5)
 - [x] T17 EAS lib (register, attest, read) (08511a9)
-- [ ] T18 HUMAN-CONFIRM register EAS schemas
+- [x] T18 HUMAN-CONFIRM register EAS schemas (11-30, payer key, 0.17 HSK gas; MeterHour 0x9379edc32353def9ec99403d1a8996620a0ff2113f32e726e46b8a7c05a96d43, PaymentLink 0x3a5fa37d968fab3fff586e99e84cd952ba44f49ac79d661073beb59a5397d406; read back from the registry, non-revocable, match METER_HOUR_UID / PAYMENT_LINK_UID)
 - [x] T19 pay-agent runner + terms/meter/attest stages (34391df)
 - [x] T20 Web scaffold + public API routes (269d978)
 - [x] T21 Public page: hero, slider, feed, reports (02a5793)
