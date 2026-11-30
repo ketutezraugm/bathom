@@ -1,0 +1,153 @@
+# Bathom
+
+Liquidity for HSKSwap, paid for by the block it was there.
+
+<!-- design pass: hero image (wordmark, tagline, two numbers) -->
+<!-- design pass: GIF (slider drag, then a feed line landing; under 10 MB) -->
+
+Bathom is a market-making agent that keeps concentrated liquidity on HSKSwap WBTC/USDT inside an on-chain mandate vault, and a client payment agent that meters that liquidity block by block from the pool and pays through HSP only for the blocks it was there. Each hour is attested on EAS. Entered in Track 1 (AI Agent Trading) and Track 2 (Agent Payments and A2A) of HSK Chain Horizon.
+
+We run both agents in this demo; in production they belong to different companies. We make no profit or yield claims.
+
+## Why
+
+We measured HSKSwap on 2026-11-28 (re-measure before launch, `unverified` until then; source: `docs/research/SPIKES.md`). It holds about $1M across three live pools, and almost none of it is near the price.
+
+| Measure                                           | Value                                                       |
+| ------------------------------------------------- | ----------------------------------------------------------- |
+| TVL, three live pools                             | about $1M ($835k WHSK/USDT, $89k WBTC/USDT, $83k WETH/USDT) |
+| WHSK/USDT liquidity within 2% of price            | $8.3k of $835k (1%)                                         |
+| WBTC/USDT (0.3%): TVL, within 2%, swaps in 7 days | $89k, $0.9k, 11                                             |
+| Price impact of a $200 WBTC sell on that pool     | 0.445% before the fee                                       |
+| Same sell with $500 added at plus or minus 2%     | 0.302%                                                      |
+
+A project that hires a market maker pays a retainer and reads a report the market maker wrote. Here the payment agent replays every block of the hour from a public RPC, counts the blocks where depth was inside the band, attests the count, and pays that share of the retainer. A paused hour pays 0 and creates no order.
+
+## Try it
+
+- Live app: https://bathom-web.onrender.com (no login; health check at `/health`).
+- Network split, stated on every payment line: the vault, pool and EAS are on HashKey Chain mainnet (chain 177) with real funds. HSP payments run on the HSP QA testnet.
+- Chat runs on `claude-haiku-5-5` (D29). It reads state and proposes changes; no tool it can call signs or moves funds. Mandate changes need the owner's wallet signature.
+
+## Verify it yourself
+
+`bathom-verify` re-meters one attested hour from a public RPC and exits 1 on any mismatch.
+
+```sh
+npm install
+npm run verify -- <attestation UID>   # 0x + 64 hex
+```
+
+| Item                       | Link                                             |
+| -------------------------- | ------------------------------------------------ |
+| Vault                      | `[after T06: vault address and Blockscout link]` |
+| EAS schema UIDs            | `[after T22: MeterHour and PayLink schema UIDs]` |
+| A MeterHour UID            | `[after T22: first MeterHour attestation UID]`   |
+| HSP flow ids and txs       | `[after T22: HSP order id and tx hash]`          |
+| Reverted out-of-mandate tx | `[after T06: Blockscout link]`                   |
+
+Explorer: https://hsk.blockscout.com. EAS is the predeployed contract at `0x4200...0021`.
+
+## Architecture
+
+```
+                      Judge / client / MM operator (browser, no login for read)
+                                         |
+                                  [ web  (Render web service, Next.js) ]
+                                   | public view | operator console | /api/chat
+                                   |                 |                   |
+              reads (anon key, RLS)|                 | service role      | Anthropic Messages API
+                                   v                 v                   v
+                          +-------------------------------+      [ Claude API ]
+                          |  Supabase Postgres (RLS)      |      claude-haiku-5-5
+                          | samples, actions, reports,    |
+                          | payments, proposals, params,  |
+                          | heartbeats, chat_log          |
+                          +---------------+---------------+
+                                 ^ writes (service role)   ^
+                                 |                         |
+        +------------------------+--+                   +--+---------------------------+
+        | mm-agent (Render worker)  |                   | pay-agent (VPS, fixed IP)    |
+        | role: MM company          |                   | role: client company         |
+        | key: OPERATOR (hot)       |                   | key: PAYER EOA (hot, small)  |
+        | block loop 2 s, policy    |                   | hourly: terms->meter->mandate|
+        +-----+-------------+-------+                   |  ->HSP->attest               |
+              |             | publishes signed          +--+--------+---------+--------+
+              |             | terms (served by web)        |        |         |
+   rebalance/ |             +----------- terms JSON -------+        |         |
+   swap       |                                                     |         |
+              v                                                     v         v
+   +------------------------------------------+        +-------------------+  +----------------------+
+   | HSK Mainnet (chain 177)                   |        | HSP MCP (QA)      |  | HSP QA testnet chain |
+   |  BathomVault  --> HSKSwap NPM / pool      |<-------| 8-tool flow       |->| (payment settlement) |
+   |  WBTC/USDT 0xd9EA...449A                  | reads  | IP-allowlisted    |  +----------------------+
+   |  EAS 0x4200...0021 (MeterHour, PayLink)   | (meter)+-------------------+
+   |  APRO BTC/USD (EOA reads only)            |
+   +------------------+------------------------+
+                      ^  public RPC (mainnet.hsk.xyz + second RPC), archive, getLogs max 5,000 blocks
+                      |
+        bathom-verify CLI (anyone) re-meters from public RPC
+```
+
+Details: `docs/ARCHITECTURE.md`. Product flows and acceptance criteria: `docs/PRD.md`. Decisions: `docs/DECISIONS.md`.
+
+- `BathomVault` enforces the mandate: band width at most 400 ticks (plus or minus 2%), centre within 50 bps of the pool's 30-minute TWAP, notional at most $250, swaps at most $50 with a 30-block cooldown. The operator key can rebalance and swap, nothing else.
+- The owner can `pause()`. Anyone can call `trip()` once vault value falls below 90% of its high-water mark.
+- `packages/meter` computes in-band depth per block with the same V3 math as QuoterV2.
+
+## Run it
+
+Needs Node 24 or newer.
+
+```sh
+npm install && npm run setup
+```
+
+`setup` creates `.env` from `.env.example` and, if `LOCAL_DB_URL` is set, resets the local database. Keys and URLs are listed in `.env.example`; the owner key is never in env.
+
+| Command                   | What it does                                                 |
+| ------------------------- | ------------------------------------------------------------ |
+| `npm run test:unit`       | Unit tests (no network, no fork)                             |
+| `npm run test:fork`       | Contract tests on a mainnet fork; set `FORK_BLOCK` in `.env` |
+| `npm run eval`            | Chat eval; passes at 22/25 or better with no cap breach      |
+| `npm run verify -- <uid>` | Re-meter an attested hour                                    |
+| `npm run client`          | Client quickstart (`docs/CLIENT-QUICKSTART.md`)              |
+| `npm run lint`            | eslint, prettier, token check; zero warnings                 |
+| `npm run typecheck`       | `tsc` for the packages and the web app                       |
+| `npm run deploy:vault`    | Deploys the vault; spends real funds, owner confirms first   |
+
+Web app in development: `npm run dev -w apps/web`.
+
+Test counts: `[after T48: N unit tests, N fork tests]`. Chat eval: `[after T48: N of 25]`.
+
+## Honest scope
+
+| Item                              | Status                                                                                                                |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Vault, position, recentres, swaps | Real, mainnet 177, $100-200 of capital `[after T06: confirm]`                                                         |
+| Metering and attestations         | Real; EAS on mainnet 177 `[after T22: confirm network]`                                                               |
+| HSP payments                      | HSP QA testnet `[after T22: live or mock]`                                                                            |
+| Client and market maker           | Both run by us for the demo                                                                                           |
+| APRO oracle                       | Read off chain only; it reverts for contract callers, so the vault uses the pool TWAP `[after T06: whitelist status]` |
+| Replay (`?demo=1`)                | Recorded, labelled on screen                                                                                          |
+| Pool volume                       | Low (11 swaps in 7 days on WBTC/USDT); metering charges for depth held, not volume                                    |
+| Thin-pool manipulation            | Bounded by the 50 bps centre limit, $50 swap cap, $250 notional cap and `trip()`, not by agent behaviour              |
+
+Unverified claims are marked `unverified` where they appear in `docs/`.
+
+## Tracks
+
+- Track 1, AI Agent Trading: an autonomous market-making agent, a vault with named reverts for every mandate rule, a permissionless stop-loss, an owner kill switch, and a chat that proposes changes and shows the diff. Requirement table: `docs/submission/WRITEUP.md`.
+- Track 2, Agent Payments and A2A: a payment agent that checks signed terms, applies the client's own caps and payee allowlist, and pays through the HSP flow (`create_order`, `prepare_payment`, `finalize_payment`, `submit_payment`, `query_payment`) for attested hours only.
+
+## Roadmap
+
+Open liquidity market, maker reputation built from MeterHour history, more pools, APRO on chain if it whitelists the vault. Dated roadmap: `[after launch: roadmap link]`.
+
+## Links
+
+Video `[after video: link]`. Site `[after launch: bathom.xyz]`. X `[after launch: @bathomxyz]`.
+
+## License
+
+MIT. See `LICENSE`.
