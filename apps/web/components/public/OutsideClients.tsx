@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import CopyHash from '../CopyHash';
+import Icon from '../Icon';
+import ui from '../ui.module.css';
+import { num, usdc } from './format';
 import s from './public.module.css';
 
 const ListSchema = z.array(
@@ -34,15 +38,34 @@ export default function OutsideClients({
     );
   if (!items.length) return <p>No outside client has metered our terms in the last 48 hours.</p>;
   return (
-    <ul className={s.list}>
+    <div className={s.stack}>
       {items.map((c) => (
-        <li key={c.uid}>
-          <strong>{new Date(c.time * 1000).toLocaleString()}</strong>: held {c.blocks_in_band} of{' '}
-          {c.blocks_total} blocks, owed ${(c.owed_usd_micros / 1e6).toFixed(2)}. Attester{' '}
-          <span className={s.mono}>{c.attester}</span>{' '}
-          <span className={s.mono}>EAS {c.uid.slice(0, 10)}</span>
-        </li>
+        <div key={c.uid} className={s.stackTight}>
+          <p>
+            <span className={ui.mono}>
+              {new Date(c.time * 1000).toISOString().slice(0, 16).replace('T', ' ')} UTC
+            </span>{' '}
+            An outside client’s agent counted {num(c.blocks_in_band)} of {num(c.blocks_total)}{' '}
+            blocks and owed {usdc(c.owed_usd_micros)} USDC.
+          </p>
+          <details className={ui.details}>
+            <summary>
+              <Icon name="chevron" size="sm" />
+              Proof
+            </summary>
+            <dl className={ui.gloss}>
+              <dt>Their attester</dt>
+              <dd>
+                <CopyHash value={c.attester} label="attester address" />
+              </dd>
+              <dt>EAS record</dt>
+              <dd>
+                <CopyHash value={c.uid} label="EAS record" />
+              </dd>
+            </dl>
+          </details>
+        </div>
       ))}
-    </ul>
+    </div>
   );
 }
