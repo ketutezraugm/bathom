@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bathom · Vault</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;family=Atkinson+Hyperlegible+Next:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E2A24}
+a{color:#E8F1EC}a:hover{color:#FF8370}
+::selection{background:#FF8370;color:#0E2A24}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #FFD9CF;outline-offset:3px}
+.mono{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:100%}
+.disp{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:112.5%;font-weight:700;letter-spacing:-0.02em}
+.muted{color:#93AFA5}
+.tab{color:#93AFA5;text-decoration:none;padding:10px 0;min-width:44px;text-align:center;border-bottom:2px solid transparent;transition:color 100ms cubic-bezier(0.2,0,0,1)}.tab:hover{color:#E8F1EC}
+.tab[aria-current="page"]{color:#E8F1EC;border-bottom-color:#E8F1EC}
+.copy{font:700 15px 'Atkinson Hyperlegible Next',sans-serif;color:#E8F1EC;background:transparent;border:1px solid #2C4A43;padding:4px 10px;min-height:32px;margin-left:6px;cursor:pointer;position:relative;vertical-align:baseline}
+.copy::after{content:'';position:absolute;inset:-6px -4px}
+.copy:hover{border-color:#93AFA5}
+.navsep{width:1px;background:#2C4A43;margin:10px 0 12px}
+.btn-primary{transition:background-color 100ms cubic-bezier(0.2,0,0,1)}.btn-primary:hover:not(:disabled){background:#FFA394}.btn-primary:active:not(:disabled){background:#E5705E;transform:translateY(1px)}
+.btn-outline:hover:not(:disabled){border-color:#E8F1EC}.btn-outline:active:not(:disabled){transform:translateY(1px)}
+button:disabled{cursor:not-allowed}
+.btn-outline:disabled{border-color:#2C4A43 !important;color:#93AFA5 !important}
+.veg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(16,auto);grid-auto-columns:minmax(0,1fr);gap:1px}
+.veg>div{aspect-ratio:1}
+.now{animation:nowcol 800ms cubic-bezier(0.2,0,0,1) 400ms both}
+@keyframes nowcol{from{opacity:.6}to{opacity:1}}
+.bar{height:8px;background:#2C4A43;position:relative;overflow:hidden}
+.bar>div{position:absolute;inset:0;background:#E8F1EC;transform-origin:left;transition:transform 200ms cubic-bezier(0.2,0,0,1)}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media (max-width:900px){.panels{grid-template-columns:1fr}}
+@media (max-width:640px){.old{display:none}.since-24h{display:none}.since-8h{display:inline !important}}
+@media (prefers-reduced-motion:reduce){.now{animation:none}.bar>div,.btn-primary{transition:none}}
+@media (max-width:640px){.navlinks{order:3;width:100%;column-gap:12px !important}}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{transition:transform 150ms cubic-bezier(0.2,0,0,1)}
+details[open]>summary svg{transform:rotate(90deg)}
+.gloss{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin:8px 0 0;max-width:880px}
+.gloss dt{font-weight:700}.gloss dd{margin:0;color:#93AFA5}
+@media (max-width:800px){.gloss{grid-template-columns:1fr;gap:2px}.gloss dd{margin-bottom:10px}}
+.term{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.since-8h{display:none}
+.skip{position:absolute;left:16px;top:-60px;background:#FF8370;color:#0E2A24;padding:10px 16px;font-weight:700;text-decoration:none}.skip:focus{top:12px}.skip:hover{color:#0E2A24;background:#FFA394}
+</style>
+</helmet>
+<div style="min-height: 900px; position: relative; background: #0E2A24; color: #E8F1EC; font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <a class="skip" href="#main">Skip to content</a>
+  <p role="note" style="margin: 0; background: #173A32; color: #E8F1EC; font-size: 15px; line-height: 1.5; padding: 12px clamp(16px, 5vw, 80px); text-align: center"><span style="font-weight: 700">Sample data, not live.</span> Until our first live position opens, this page shows example numbers. Then every figure here comes from HashKey Chain.</p>
+  <header style="width: 100%; max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 16px clamp(16px, 5vw, 80px) 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; border-bottom: 1px solid #2C4A43">
+    <a class="disp" href="Home.dc.html" style="font-size: 22px; text-decoration: none; color: #E8F1EC; padding-bottom: 12px; flex-grow: 1">bathom</a>
+    <nav aria-label="Main" class="navlinks" style="display: flex; flex-wrap: wrap; gap: 0 24px; align-self: flex-end">
+      <a class="tab" href="Home.dc.html">Live pool</a>
+      <a class="tab" href="History.dc.html">Run history</a>
+      <a class="tab" href="Client.dc.html">Client</a>
+      <span class="navsep" aria-hidden="true"></span>
+      <a class="tab" href="Console.dc.html">Chat</a>
+      <a class="tab" href="#" aria-current="page">Vault</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 16px; padding-bottom: 12px">
+      <span class="mono muted" style="font-size: 15px">Operator 0x8A21…4c07</span>
+      <button class="btn-outline" type="button" style="font: 700 15px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 14px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer">Sign out</button>
+    </div>
+  </header>
+
+  <main id="main" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 32px clamp(16px, 5vw, 80px) 64px; display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <h1 class="disp" style="margin: 0; font-size: clamp(28px, 3.6vw, 50px); line-height: 1.12">Vault</h1>
+      <p class="muted" style="margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px">
+        <span class="mono" style="font-size: 15px; color: #E8F1EC">0xe7b4203A…a809c86B</span>
+        <button class="btn-outline" type="button" onClick="{{ copy }}" aria-label="Copy vault address" style="font: 700 15px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 12px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer">{{ copyLabel }}</button>
+        <span style="display: inline-flex; align-items: center; gap: 8px; color: #E8F1EC; font-weight: 700"><span aria-hidden="true" style="width: 8px; height: 8px; background: {{ statusDot }}"></span>{{ statusText }}</span>
+        <span>value $134.41 at the 30-minute average price · Sample · Updated 12 s ago</span>
+      </p>
+    </div>
+
+    <section aria-labelledby="band-h" style="display: flex; flex-direction: column; gap: 16px">
+      <h2 id="band-h" style="margin: 0; font-size: 15px; font-weight: 700">Band</h2>
+      <sc-if value="{{ hasPos }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px">
+          <span class="disp" style="font-size: 32px; line-height: 1.15">$58,710–$59,890 per WBTC</span>
+          <span class="muted">−0.7% / +1.3% vs the spot price $59,124 · 200 <a class="term" href="#terms" onClick="{{ openTerms }}">ticks</a>, about ±1.0% (1 tick ≈ 0.01% of price)</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{ noPos }}" hint-placeholder-val="{{ false }}">
+        <p class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">No position. Liquidity is out of the pool.</p>
+      </sc-if>
+      <sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0; font-weight: 700">Paused. The agent makes no changes until the owner unpauses.</p>
+      </sc-if>
+      <div style="display: flex; gap: 12px">
+        <div class="mono muted" aria-hidden="true" style="display: flex; flex-direction: column; justify-content: space-between; font-size: 15px; text-align: right; flex: 0 0 80px"><span>$60,543</span><span>$59,124</span><span>$57,705</span></div>
+        <div class="veg" style="flex: 1 1 0; min-width: 0" role="img" aria-label="{{ egLabel }}">
+          <sc-for list="{{ eg }}" as="c" hint-placeholder-count="1008"><div class="{{ c.cls }}" style="background: {{ c.bg }}"></div></sc-for>
+        </div>
+      </div>
+      <div class="mono muted" aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 15px; padding-left: 92px"><span class="since-24h">24 h ago</span><span class="since-8h">8 h ago</span><span>now · $59,124</span></div>
+      <div class="muted" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px">
+        <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #FF8370"></span>Our band</span>
+        <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #2C4A43"></span>Other liquidity</span>
+        <span>Each column is 20 minutes; the same trace as the <a href="Home.dc.html">live pool</a>.</span>
+      </div>
+    </section>
+
+    <div class="panels">
+      <section aria-labelledby="own-h" style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 id="own-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Owner controls</h2>
+        <p style="margin: 0">Pause pulls the liquidity out of the pool into the vault and stops the agent. Unpause lets the agent deploy it again and resets the stop-loss high to today’s value. Both need the owner wallet.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+          <button class="{{ connectCls }}" type="button" disabled="{{ connected }}" onClick="{{ connect }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 18px; border: {{ connectBd }}; background: {{ connectBg }}; color: {{ connectFg }}; cursor: pointer">{{ connectLabel }}</button>
+          <sc-if value="{{ showPause }}" hint-placeholder-val="{{ true }}"><button class="{{ pauseCls }}" type="button" disabled="{{ pauseOff }}" aria-describedby="ctl-why" onClick="{{ pause }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 18px; border: {{ pauseBd }}; background: {{ pauseBg }}; color: {{ pauseFg }}; cursor: pointer">{{ pauseLabel }}</button></sc-if>
+          <sc-if value="{{ paused }}" hint-placeholder-val="{{ false }}"><button class="{{ unpauseCls }}" type="button" disabled="{{ unpauseOff }}" aria-describedby="ctl-why" onClick="{{ unpause }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 18px; border: {{ unpauseBd }}; background: {{ unpauseBg }}; color: {{ unpauseFg }}; cursor: pointer">{{ unpauseLabel }}</button></sc-if>
+        </div>
+        <p id="ctl-why" class="muted" style="margin: 0; font-size: 15px">{{ ctlWhy }}</p>
+        <sc-if value="{{ notOwner }}" hint-placeholder-val="{{ false }}">
+          <p role="alert" style="margin: 0; font-weight: 700">The connected account (0x3B9d…e1A0) is not the vault owner. Switch to 0xF055…69b2 in your wallet, then connect again.</p>
+        </sc-if>
+        <sc-if value="{{ wrongNet }}" hint-placeholder-val="{{ false }}">
+          <div role="alert" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px">
+            <p style="margin: 0; font-weight: 700">Your wallet is on Ethereum (1). The vault is on HashKey Chain (177).</p>
+            <button class="btn-outline" type="button" onClick="{{ switchNet }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 18px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer">Switch to HashKey Chain (177)</button>
+          </div>
+        </sc-if>
+        <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+          <p role="status" style="margin: 0">{{ submittedText }} <a class="mono" href="#" style="font-size: 15px">tx 0xa41c…77e0</a><button class="copy" type="button" aria-label="Copy transaction hash" onClick="{{ cpTx }}">{{ cpTxLabel }}</button></p>
+        </sc-if>
+      </section>
+
+      <section aria-labelledby="inv-h" style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="inv-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Inventory</h2>
+        <table style="border-collapse: collapse; width: 100%">
+          <thead><tr class="muted" style="font-size: 15px; text-align: left"><th style="padding: 6px 0; font-weight: 700"></th><th style="padding: 6px 0; font-weight: 700; text-align: right">WBTC, in USD</th><th style="padding: 6px 0; font-weight: 700; text-align: right">USDT, in USD</th></tr></thead>
+          <tbody class="mono" style="font-size: 15px">
+            <tr style="border-top: 1px solid #2C4A43"><th scope="row" style="padding: 10px 0; text-align: left; font: 400 16px 'Atkinson Hyperlegible Next', sans-serif">In position</th><td style="text-align: right">{{ inPosW }}</td><td style="text-align: right">{{ inPosU }}</td></tr>
+            <tr style="border-top: 1px solid #2C4A43"><th scope="row" style="padding: 10px 0; text-align: left; font: 400 16px 'Atkinson Hyperlegible Next', sans-serif">Idle in vault</th><td style="text-align: right">{{ idleW }}</td><td style="text-align: right">{{ idleU }}</td></tr>
+          </tbody>
+        </table>
+        <p class="muted" style="margin: 0; font-size: 15px">Fees earned and impermanent loss: not tracked yet.</p>
+      </section>
+
+      <section aria-labelledby="head-h" style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <h2 id="head-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Mandate headroom</h2>
+        <p class="muted" style="margin: 0; font-size: 15px">Each bar fills toward its limit. A full bar means the limit is reached.</p>
+        <sc-for list="{{ bars }}" as="b" hint-placeholder-count="3">
+          <div style="display: flex; flex-direction: column; gap: 6px">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="font-weight: 700">{{ b.label }}</span><span class="mono muted" style="font-size: 15px">{{ b.note }}</span></div>
+            <div class="bar" role="img" aria-label="{{ b.aria }}"><div style="transform: scaleX({{ b.pct }})"></div></div>
+          </div>
+        </sc-for>
+        <p class="muted" style="margin: 0; font-size: 15px">Band width can change from <a href="Console.dc.html">Chat</a> without typing; the limits change only with the owner wallet.</p>
+      </section>
+
+      <section aria-labelledby="sl-h" style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+        <h2 id="sl-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Stop-loss</h2>
+        <p style="margin: 0; display: flex; flex-direction: column; gap: 4px"><span class="disp" style="font-size: 32px; line-height: 1.15">$120.97</span><span class="muted">Trips below this value: 90% of the $134.41 high. Value is 11% ($13.44) above it now.</span></p>
+        <p class="muted" style="margin: 0">Anyone can call <span class="mono" style="font-size: 15px; color: #E8F1EC">trip()</span>. It only works once value is below the <a class="term" href="#terms" onClick="{{ openTerms }}">stop-loss</a> line, and pulls the liquidity out.</p>
+        <sc-if value="{{ connected }}" hint-placeholder-val="{{ false }}">
+          <button class="btn-outline" type="button" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 18px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer; align-self: flex-start">Call trip()</button>
+        </sc-if>
+        <sc-if value="{{ disconnected }}" hint-placeholder-val="{{ true }}">
+          <p style="margin: 0">No wallet connected. Calldata for <span class="mono" style="font-size: 15px">trip()</span>: <span class="mono" style="font-size: 15px">0xb518ba29</span><button class="copy" type="button" aria-label="Copy calldata" onClick="{{ cpData }}">{{ cpDataLabel }}</button>. <a href="#">Open the write tab on Blockscout</a></p>
+        </sc-if>
+      </section>
+    </div>
+    <details id="terms" open="{{ termsOpen }}" style="max-width: 880px">
+      <summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>What the terms on this page mean</summary>
+      <dl class="gloss">
+          <dt>Tick</dt><dd>The pool’s price step, about 0.01% of price.</dd>
+          <dt>Notional</dt><dd>What the vault holds, valued at the 30-minute average price.</dd>
+          <dt>Pause</dt><dd>Pulls the liquidity out of the pool into the vault and stops the agent. Owner only.</dd>
+          <dt>Stop-loss</dt><dd>A floor at 90% of the vault’s highest value. Below it, anyone can call trip(), which pulls the liquidity out and pauses the vault.</dd>
+          <dt>Mandate</dt><dd>The limits the vault contract enforces: band width, notional, pool, stop-loss.</dd>
+      </dl>
+    </details>
+  </main>
+  <footer class="muted" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 24px clamp(16px, 5vw, 80px) 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 15px; border-top: 1px solid #2C4A43">
+    <span>Vault and pool on HashKey Chain mainnet (177). HSP payments on QA testnet. <a href="Home.dc.html#how">How Bathom works</a></span>
+    <span class="mono" style="font-size: 13px">build d809519</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["position","no position","paused"],"default":"position"},"wallet":{"editor":"enum","options":["not connected","owner","not owner","wrong network"],"default":"not connected"},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var mode = st.mode || (this.props.state ?? 'position');
+    var wallet = st.wallet || (this.props.wallet ?? 'not connected');
+    var busy = st.busy || '';
+    var hasPos = mode === 'position', paused = mode === 'paused';
+    var wrongNet = wallet === 'wrong network';
+    var connected = wallet !== 'not connected', owner = wallet === 'owner';
+    var ownerBlock = !connected ? 'Connect the owner wallet first.' : wrongNet ? 'Switch the wallet to HashKey Chain (177) first.' : !owner ? 'The connected account is not the vault owner.' : '';
+    var pauseWhy = ownerBlock || (paused ? 'The vault is already paused. Unpause resumes the agent.' : '');
+    var unpauseWhy = ownerBlock || (paused ? '' : 'The vault is not paused, so there is nothing to unpause.');
+
+    var ROWS = 16, COLS = 72, center = 14, at = [], moves = 0;
+    for (var t = 0; t < COLS; t++) {
+      var p = 14 + 4 * Math.sin(t / 11) + 1.6 * Math.sin(t / 3.7);
+      if (Math.abs(p - center) > 2.5) { center = Math.round(p); moves++; }
+      at.push(center - 6);
+    }
+    var ramp = ['#143530', '#2C4A43', '#8E5A50', '#FF8370', '#FFD9CF'];
+    var eg = [];
+    for (var x = 0; x < COLS; x++) for (var r = 0; r < ROWS; r++) {
+      var d = Math.abs(r - at[x]);
+      var lvl = !hasPos ? 1 : d === 0 ? 4 : d <= 2 ? 3 : d === 3 ? 2 : 1;
+      eg.push({ bg: ramp[lvl], cls: (x < COLS - 24 ? 'old' : '') + (x === COLS - 1 && hasPos ? ' now' : '') });
+    }
+    var bars = [
+      { label: 'Band width', note: (hasPos ? 200 : 0) + ' of 400 ticks', pct: hasPos ? 0.5 : 0, aria: hasPos ? '50% of the width limit used' : 'No band, 0% used' },
+      { label: 'Notional', note: '$134.41 of $250', pct: 0.54, aria: '54% of the notional limit used' },
+      { label: 'Drawdown toward the stop-loss at $120.97', note: '0.0% of 10%', pct: 0, aria: 'No drawdown yet: value is at its high, 10% above the stop-loss at $120.97.' }
+    ];
+    var canPause = !pauseWhy && !busy, canUnpause = !unpauseWhy && !busy;
+    // the action you can take now is the primary; the other is outlined
+    var look = function (primary, on) { return primary && on ? ['btn-primary', '0', '#FF8370', '#0E2A24'] : ['btn-outline', '1.5px solid #93AFA5', 'transparent', on ? '#E8F1EC' : '#93AFA5']; };
+    var pl = look(!paused, canPause), ul = look(paused, canUnpause);
+    var flash = function (key) { return function () { self.setState({ copied: key }); setTimeout(function () { self.setState({ copied: '' }); }, 1500); }; };
+    var me = this;
+    return {
+      termsOpen: !!(this.state && this.state.terms),
+      openTerms: function () { me.setState({ terms: false }); setTimeout(function () { me.setState({ terms: true }); }, 0); },
+      copyLabel: st.copied ? 'Copied' : 'Copy',
+      copy: function () { self.setState({ copied: true }); setTimeout(function () { self.setState({ copied: false }); }, 1500); },
+      statusText: paused ? 'Paused' : 'Active',
+      hasPos: hasPos, noPos: !hasPos, paused: paused,
+      egLabel: hasPos ? 'Our band over the last 24 hours, sample data, now at the right edge.' : 'No band: only other liquidity in the pool.',
+      eg: eg,
+      inPosW: hasPos ? '$54.41' : '$0.00', inPosU: hasPos ? '$54.39' : '$0.00',
+      idleW: hasPos ? '$0.00' : '$54.41', idleU: hasPos ? '$25.61' : '$80.00',
+      bars: bars,
+      connected: connected, disconnected: !connected,
+      connectLabel: busy === 'connect' ? 'Connecting...' : connected ? 'Connected ' + (owner ? '0xF055…69b2' : '0x3B9d…e1A0') : 'Connect wallet',
+      connectCls: look(true, !connected)[0], connectBd: look(true, !connected)[1], connectBg: look(true, !connected)[2], connectFg: look(true, !connected)[3],
+      connect: function () { self.setState({ busy: 'connect' }); setTimeout(function () { self.setState({ busy: '', wallet: 'owner' }); }, 900); },
+      pauseOff: !canPause, pauseCls: pl[0], pauseBd: pl[1], pauseBg: pl[2], pauseFg: pl[3],
+      pauseLabel: busy === 'pause' ? 'Waiting for wallet...' : 'Pause',
+      ctlWhy: paused ? unpauseWhy : pauseWhy,
+      showPause: !paused,
+      statusDot: paused ? '#93AFA5' : '#FF8370',
+      pause: function () { self.setState({ busy: 'pause' }); setTimeout(function () { self.setState({ busy: '', mode: 'paused', submitted: true }); }, 1400); },
+      unpauseOff: !canUnpause, unpauseCls: ul[0], unpauseBd: ul[1], unpauseBg: ul[2], unpauseFg: ul[3],
+      unpauseLabel: busy === 'unpause' ? 'Waiting for wallet...' : 'Unpause',
+      unpause: function () { self.setState({ busy: 'unpause' }); setTimeout(function () { self.setState({ busy: '', mode: 'position', submitted: 'Unpaused. The agent resumes at the next block.' }); }, 1400); },
+      notOwner: connected && !owner && !wrongNet,
+      wrongNet: wrongNet,
+      switchNet: function () { self.setState({ wallet: 'owner' }); },
+      submitted: !!st.submitted,
+      submittedText: typeof st.submitted === 'string' ? st.submitted : 'Paused. The liquidity is back in the vault and the agent makes no changes.',
+      cpTx: flash('tx'), cpTxLabel: st.copied === 'tx' ? 'Copied' : 'Copy',
+      cpData: flash('data'), cpDataLabel: st.copied === 'data' ? 'Copied' : 'Copy',
+    };
+  }
+}
+</script>
+</body>
+</html>

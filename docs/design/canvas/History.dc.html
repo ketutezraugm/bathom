@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bathom · Run history</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;family=Atkinson+Hyperlegible+Next:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E2A24}
+a{color:#E8F1EC}a:hover{color:#FF8370}
+::selection{background:#FF8370;color:#0E2A24}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #FFD9CF;outline-offset:3px}
+.mono{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:100%}
+.disp{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:112.5%;font-weight:700;letter-spacing:-0.02em}
+.muted{color:#93AFA5}
+.tab{color:#93AFA5;text-decoration:none;padding:10px 0;min-width:44px;text-align:center;border-bottom:2px solid transparent;transition:color 100ms cubic-bezier(0.2,0,0,1)}.tab:hover{color:#E8F1EC}
+.tab[aria-current="page"]{color:#E8F1EC;border-bottom-color:#E8F1EC}
+.hash{font:15px 'Martian Mono',ui-monospace,monospace;color:#E8F1EC;background:transparent;border:0;padding:12px 0;display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-decoration:underline dotted #93AFA5;text-underline-offset:4px}.hash:hover{text-decoration-style:solid}.hash svg{color:#93AFA5;flex:none}
+.copy{font:700 15px 'Atkinson Hyperlegible Next',sans-serif;color:#E8F1EC;background:transparent;border:1px solid #2C4A43;padding:4px 10px;min-height:32px;margin-left:6px;cursor:pointer;position:relative;vertical-align:baseline}
+.copy::after{content:'';position:absolute;inset:-6px -4px}
+.copy:hover{border-color:#93AFA5}
+.btn-primary:hover{background:#FFA394}
+.t{border-collapse:collapse;width:100%;min-width:820px}
+.t tr.pending td{color:#93AFA5}
+.t tr:target td{background:#173A32}
+.seg{font:700 15px 'Atkinson Hyperlegible Next',sans-serif;min-height:44px;padding:0 14px;border:1.5px solid #93AFA5;cursor:pointer}
+.t th{font:700 15px 'Atkinson Hyperlegible Next',sans-serif;color:#93AFA5;text-align:left;padding:10px 12px 10px 0;position:sticky;top:0;background:#0E2A24}
+.t td{padding:12px 12px 12px 0;border-top:1px solid #2C4A43;font-size:15px;white-space:nowrap}
+.t td.wrap{white-space:normal;min-width:200px}
+.find{min-height:44px;box-sizing:border-box;padding:0 12px;background:#0E2A24;color:#E8F1EC;border:1.5px solid #93AFA5;font:15px 'Martian Mono',ui-monospace,monospace;width:220px}
+.find::placeholder{color:#93AFA5;opacity:1}
+input:focus-visible{outline:2px solid #FFD9CF;outline-offset:3px}
+.t .num{text-align:right}
+.t th.num{text-align:right}
+.t td.num,.t th.num{padding-left:28px}
+.t td.num+td:not(.num),.t th.num+th:not(.num){padding-left:24px}
+.t tbody tr:hover td{background:#173A32}
+.t th:first-child,.t td:first-child{position:sticky;left:0;background:#0E2A24}
+.scroll-hint{display:none}
+.btn-outline:hover{border-color:#E8F1EC}
+@media (max-width:1100px){.scroll-hint{display:block}}
+@media (max-width:640px){.t{min-width:0}.t thead{display:none}.t tr{display:grid;grid-template-columns:minmax(0,1fr);padding:12px 0;border-top:1px solid #2C4A43}.t td{border-top:0;padding:6px 0;white-space:normal;position:static !important;text-align:left !important}.t td[data-label]::before{content:attr(data-label) ': ';color:#93AFA5;font:15px 'Atkinson Hyperlegible Next',sans-serif}.scroll-hint{display:none !important}}
+@media (max-width:640px){.navlinks{order:3;width:100%}}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{transition:transform 150ms cubic-bezier(0.2,0,0,1)}
+details[open]>summary svg{transform:rotate(90deg)}
+.gloss{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin:8px 0 0;max-width:880px}
+.gloss dt{font-weight:700}.gloss dd{margin:0;color:#93AFA5}
+@media (max-width:800px){.gloss{grid-template-columns:1fr;gap:2px}.gloss dd{margin-bottom:10px}}
+.term{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.since-8h{display:none}
+.skip{position:absolute;left:16px;top:-60px;background:#FF8370;color:#0E2A24;padding:10px 16px;font-weight:700;text-decoration:none}.skip:focus{top:12px}.skip:hover{color:#0E2A24;background:#FFA394}
+</style>
+</helmet>
+<div style="min-height: 900px; position: relative; background: #0E2A24; color: #E8F1EC; font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <a class="skip" href="#main">Skip to content</a>
+  <p role="note" style="margin: 0; background: #173A32; color: #E8F1EC; font-size: 15px; line-height: 1.5; padding: 12px clamp(16px, 5vw, 80px); text-align: center"><span style="font-weight: 700">Sample data, not live.</span> Until our first live position opens, this page shows example numbers. Then every figure here comes from HashKey Chain.</p>
+  <header style="width: 100%; max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 16px clamp(16px, 5vw, 80px) 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; border-bottom: 1px solid #2C4A43">
+    <a class="disp" href="Home.dc.html" style="font-size: 22px; text-decoration: none; color: #E8F1EC; padding-bottom: 12px; flex-grow: 1">bathom</a>
+    <nav aria-label="Main" class="navlinks" style="display: flex; flex-wrap: wrap; gap: 0 24px; align-self: flex-end">
+      <a class="tab" href="Home.dc.html">Live pool</a>
+      <a class="tab" href="#" aria-current="page">Run history</a>
+      <a class="tab" href="Client.dc.html">Client</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 16px; padding-bottom: 12px">
+      <a class="btn-outline" href="SignIn.dc.html" style="color: #E8F1EC; border: 1.5px solid #93AFA5; padding: 0 14px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; font-weight: 700; font-size: 15px; text-decoration: none">Operator console</a>
+    </div>
+  </header>
+
+  <main id="main" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 24px clamp(16px, 5vw, 80px) 64px; display: flex; flex-direction: column; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 8px; max-width: 760px">
+      <h1 class="disp" style="margin: 0; font-size: clamp(28px, 3.6vw, 50px); line-height: 1.12">Run history</h1>
+      <p class="muted" style="margin: 0">{{ rangeText }}, one row per hour. Owed is what the client’s meter charged for the <a class="term" href="#terms" onClick="{{ openTerms }}">blocks that counted</a>. HSP runs on the QA testnet. Updated 3 min ago.</p>
+    </div>
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+      <div aria-busy="true" aria-label="Loading run history" style="display: flex; flex-direction: column; gap: 12px"><div style="height: 44px; width: 520px; max-width: 100%; background: #143530"></div><div style="height: 18px; background: #143530"></div><div style="height: 18px; background: #143530"></div><div style="height: 18px; background: #143530"></div></div>
+    </sc-if>
+    <sc-if value="{{ failed }}" hint-placeholder-val="{{ false }}">
+      <p role="alert" style="margin: 0; font-weight: 700">Run history is unavailable right now. The page retries every 30 seconds; each hour’s record is also on EAS.</p>
+    </sc-if>
+    <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
+      <p style="margin: 0; font-size: 20px">No hours have been recorded yet.</p>
+    </sc-if>
+
+    <sc-if value="{{ full }}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+          <button class="seg" type="button" aria-pressed="{{ onlyPressed }}" onClick="{{ toggleOnly }}" style="background: {{ onlyBg }}; color: {{ onlyFg }}">Only hours not fully paid</button>
+          <div role="group" aria-label="Time range" style="display: flex">
+            <sc-for list="{{ ranges }}" as="g" hint-placeholder-count="3"><button class="seg" type="button" aria-pressed="{{ g.pressed }}" onClick="{{ g.pick }}" style="background: {{ g.bg }}; color: {{ g.fg }}; margin-left: -1.5px">{{ g.label }}</button></sc-for>
+          </div>
+          <input class="find" type="search" aria-label="Find an hour or a payment, attestation or transaction hash" placeholder="Hour or hash" value="{{ q }}" onChange="{{ onQ }}">
+          <button class="seg" type="button" onClick="{{ csv }}" style="background: transparent; color: #E8F1EC">{{ csvLabel }}</button>
+        </div>
+        <sc-if value="{{ noMatch }}" hint-placeholder-val="{{ false }}">
+          <p role="status" style="margin: 0">No hours match “{{ q }}”. <button class="seg" type="button" onClick="{{ clearQ }}" style="background: transparent; color: #E8F1EC; margin-left: 8px">Clear search</button></p>
+        </sc-if>
+        <p class="scroll-hint muted" style="margin: 0; font-size: 15px">Scroll the table sideways for Owed, Payment and Attestation.</p>
+        <div style="overflow-x: auto">
+          <table class="t">
+            <thead><tr><th scope="col">Hour, UTC</th><th scope="col" class="num">Blocks counted</th><th scope="col" class="num">Owed</th><th scope="col">HSP payment</th><th scope="col">Attestation</th><th scope="col">Agent actions</th></tr></thead>
+            <tbody class="mono">
+              <sc-for list="{{ rows }}" as="r" hint-placeholder-count="10">
+                <tr id="{{ r.id }}" class="{{ r.cls }}">
+                  <td><a href="#{{ r.id }}" style="text-decoration: none" aria-label="{{ r.linkAria }}">{{ r.hs }}</a></td>
+                  <td class="num" data-label="Blocks counted">{{ r.band }}</td>
+                  <td class="num" data-label="Owed">{{ r.owed }}</td>
+                  <td class="wrap" data-label="Payment">{{ r.pay }}<sc-if value="{{ r.payRef }}" hint-placeholder-val="{{ false }}"><button class="hash" type="button" aria-label="{{ r.payAria }}" onClick="{{ r.cpPay }}">{{ r.payShown }}<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h9v9H7zM4 13V4h9"/></svg></button></sc-if></td>
+                  <td data-label="Attestation"><sc-if value="{{ r.easRef }}" hint-placeholder-val="{{ false }}"><a href="#" aria-label="{{ r.easLink }}">{{ r.eas }}</a></sc-if><sc-if value="{{ r.easNone }}" hint-placeholder-val="{{ false }}">{{ r.eas }}</sc-if></td>
+                  <td class="wrap" data-label="Agent actions">{{ r.act }}<sc-if value="{{ r.actTx }}" hint-placeholder-val="{{ false }}"> <a href="#" style="white-space: nowrap">{{ r.actTx }}</a></sc-if></td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted" style="margin: 0; font-size: 15px">Sample rows: 8 hours shown. Payment hashes live on the HSP QA testnet, so they aren't linked; recentre and pause hashes open on Blockscout.</p>
+      </div>
+    </sc-if>
+    <details id="terms" open="{{ termsOpen }}" style="max-width: 880px">
+      <summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>What the terms on this page mean</summary>
+      <dl class="gloss">
+          <dt>Blocks counted</dt><dd>Blocks, out of about 1,800 an hour, where our liquidity sat in the pool within 2% of the price.</dd>
+          <dt>Owed</dt><dd>What the client’s meter charged for the blocks that counted.</dd>
+          <dt>HSP payment</dt><dd>The payment reference on HashKey’s payment protocol (QA testnet).</dd>
+          <dt>Attestation</dt><dd>The hour’s public record on EAS, the Ethereum Attestation Service.</dd>
+      </dl>
+    </details>
+  </main>
+
+  <footer class="muted" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 24px clamp(16px, 5vw, 80px) 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 15px; border-top: 1px solid #2C4A43">
+    <span>Vault and pool on HashKey Chain mainnet (177). HSP payments on QA testnet. <a href="Home.dc.html#how">How Bathom works</a></span>
+    <span class="mono" style="font-size: 13px">build d809519</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["sample","empty","loading","chain data unavailable"],"default":"sample"},"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this, st = this.state || {};
+    var flash = function (key) { return function () { self.setState({ copied: key }); setTimeout(function () { self.setState({ copied: '' }); }, 1500); }; };
+    var lbl = function (key) { return st.copied === key ? 'Copied' : 'Copy'; };
+    var range = st.range || '48 h', q = (st.q || '').trim().toLowerCase();
+    var mode = this.props.state ?? 'sample';
+    var empty = mode === 'empty', loading = mode === 'loading', failed = mode === 'chain data unavailable';
+    var r = function (h, band, owed, pay, eas, rec, recTx, pau, pauTx) {
+      var m = /^Paid (0x\S+)$/.exec(pay), ref = m ? m[1] : '', isHash = eas.indexOf('0x') === 0;
+      var id = 'h-' + h.replace(/[^0-9]/g, '');
+      return { h: h, hs: h.slice(5), band: band, owed: owed, pay: m ? '' : pay, payRef: ref, eas: eas, easRef: isHash ? eas : '',
+        act: rec === '1' ? 'Recentre' : rec === 'refused' ? 'Refused' : pau === '1' ? 'Pause' : '—', actTx: recTx || pauTx,
+        id: id, linkAria: 'Link to the ' + h + ' UTC row', cls: pay === 'Hour still open' ? 'pending' : '', full: !!m,
+        cpPay: flash('p' + h), payShown: lbl('p' + h) === 'Copied' ? 'Copied' : ref, payAria: 'Copy HSP payment ' + ref,
+        easLink: 'Open EAS record ' + eas + ' for ' + h, easNone: !isHash };
+    };
+    var me = this;
+    var out = {
+      termsOpen: !!(this.state && this.state.terms),
+      openTerms: function () { me.setState({ terms: false }); setTimeout(function () { me.setState({ terms: true }); }, 0); },
+      empty: empty, full: mode === 'sample', loading: loading, failed: failed,
+      rangeText: 'Last ' + ({ '24 h': '24 hours', '48 h': '48 hours', '7 days': '7 days' })[range] + ' (sample: 8 hours shown)',
+      ranges: ['24 h', '48 h', '7 days'].map(function (g) { var on = g === range; return { label: g, pressed: String(on), bg: on ? '#E8F1EC' : 'transparent', fg: on ? '#0E2A24' : '#E8F1EC', pick: function () { self.setState({ range: g }); } }; }),
+      q: st.q || '', onQ: function (e) { self.setState({ q: e.target.value }); }, clearQ: function () { self.setState({ q: '' }); },
+      onlyPressed: String(!!st.only), onlyBg: st.only ? '#E8F1EC' : 'transparent', onlyFg: st.only ? '#0E2A24' : '#E8F1EC',
+      toggleOnly: function () { self.setState({ only: !st.only }); },
+      csvLabel: st.copied === 'csv' ? 'Downloaded history.csv' : 'Download CSV',
+      csv: flash('csv'),
+      rows: [
+        r('2026-12-02 15:00', '612 so far', '—', 'Hour still open', '—', '0', '', '0', ''),
+        r('2026-12-02 14:00', '1,692 / 1,800', '0.94 USDC', 'Paid 0x7c1e…a902', '0x3f9a…11c4', '1', '0x9b2f…4e10', '0', ''),
+        r('2026-12-02 13:00', '1,800 / 1,800', '1.00 USDC', 'Waiting for owner approval (over cap)', '0x77e0…2a91', '0', '', '0', ''),
+        r('2026-12-02 12:00', '1,744 / 1,800', '0.97 USDC', 'Paid 0xa2f9…0e65', '0x0c5b…f874', '1', '0x41ac…07d2', '0', ''),
+        r('2026-12-02 11:00', '0 / 1,800', '0.00 USDC', 'Nothing owed', '0x9d13…6b20', '0', '', '1', '0xc83e…b15f'),
+        r('2026-12-02 10:00', '1,620 / 1,800', '0.90 USDC', 'Paid 0x5be1…94dc', '0xe402…7a3f', 'refused', '0x2d90…e6a1', '0', ''),
+        r('2026-12-02 09:00', '1,692 / 1,800', '0.94 USDC', 'Paid 0x61af…c08e', '0x4b1d…e902', '0', '', '0', ''),
+        r('2026-12-02 08:00', '1,701 / 1,800', '0.95 USDC', 'Paid 0x3c77…1d52', '0xb8e6…4419', '0', '', '0', '')
+      ].filter(function (x) { return (!st.only || !x.full) && (!q || (x.h + ' ' + x.payRef + ' ' + x.easRef + ' ' + x.actTx).toLowerCase().indexOf(q) >= 0); })
+    };
+    out.noMatch = out.full && out.rows.length === 0;
+    return out;
+  }
+}
+</script>
+</body>
+</html>

@@ -1,60 +1,190 @@
-/* The only file allowed to hold raw colors and px values; components use these variables. */
+/* The only file allowed to hold raw colors and px values; components use these variables. Values: docs/IDENTITY.md. */
 :root {
-  --color-bg: #fafafa;
-  --color-surface: #ffffff;
-  --color-border: #d4d4d4;
-  --color-text: #1a1a1a;
-  --color-text-muted: #666666;
-  --color-accent: #404040;
-  --color-focus: #1a1a1a;
-  --color-placeholder: #e5e5e5;
+  --color-ground: #0e2a24;
+  --color-surface: #173a32;
+  --color-ink: #e8f1ec;
+  --color-muted: #93afa5;
+  --color-primary: #ff8370;
+  --color-primary-hover: #ffa394;
+  --color-primary-active: #e5705e;
+  --color-focus: #ffd9cf;
+  --color-line: #2c4a43;
+  --color-disabled-bg: #2c4a43;
+  --echo-0: #143530;
+  --echo-1: #2c4a43;
+  --echo-2: #8e5a50;
+  --echo-3: #ff8370;
+  --echo-4: #ffd9cf;
 
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --font-size-sm: 0.875rem;
-  --font-size-md: 1rem;
-  --font-size-lg: 1.25rem;
-  --font-size-xl: 2rem;
-  --line-height: 1.5;
+  /* next/font sets --font-martian and --font-atkinson on <html> (app/layout.tsx) */
+  --font-display: var(--font-martian), ui-monospace, monospace;
+  --font-mono: var(--font-martian), ui-monospace, monospace;
+  --font-text: var(--font-atkinson), system-ui, sans-serif;
+  --stretch-display: 112.5%;
+  --tracking-display: -0.02em;
+
+  --text-xs: 13px;
+  --text-sm: 15px;
+  --text-md: 16px;
+  --text-h4: 17px;
+  --text-lead: 20px;
+  --text-h3: 22px;
+  --text-h2: 32px;
+  --text-h1: clamp(28px, 3.6vw, 50px);
+  --text-hero: clamp(32px, 4vw, 56px);
+  --text-display: 96px;
+  --leading-text: 1.5;
+  --leading-display: 1.12;
 
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 16px;
-  --space-4: 24px;
-  --space-5: 40px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
 
+  --size-content-max: 1440px;
+  --size-text-max: 760px;
+  --size-gutter: clamp(16px, 5vw, 80px);
+  --size-target: 44px;
+  --size-target-lg: 48px;
   --size-icon: 20px;
-  --size-content-max: 960px;
+  --size-icon-sm: 16px;
+  --size-swatch: 12px;
+  --size-dot: 8px;
+  --size-axis: 80px;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --border-width: 1px;
+  --radius: 0;
+  --border-control: 1.5px;
+  --border-rule: 1px;
+  --underline-offset: 3px;
+  --underline-offset-hash: 4px;
   --focus-ring-width: 2px;
-  --focus-ring-offset: 2px;
+  --focus-ring-offset: 3px;
 
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 8%);
-  --shadow-md: 0 4px 12px rgb(0 0 0 / 12%);
+  --duration-instant: 100ms;
+  --duration-quick: 200ms;
+  --duration-deliberate: 320ms;
+  --duration-signature: 800ms;
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
 
-  --duration-fast: 100ms;
-  --duration-base: 200ms;
+  /* ponytail: aliases for the pre-design names; deleted once every screen moves to the names above */
+  --color-bg: var(--color-ground);
+  --color-border: var(--color-line);
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-muted);
+  --color-accent: var(--color-primary);
+  --color-placeholder: var(--echo-1);
+  --font-family: var(--font-text);
+  --font-family-mono: var(--font-mono);
+  --font-size-sm: var(--text-sm);
+  --font-size-md: var(--text-md);
+  --font-size-lg: var(--text-lead);
+  --font-size-xl: var(--text-h2);
+  --line-height: var(--leading-text);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --border-width: var(--border-rule);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --duration-fast: var(--duration-instant);
+  --duration-base: var(--duration-quick);
+}
+
+html {
+  background: var(--color-ground);
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-family);
-  font-size: var(--font-size-md);
-  line-height: var(--line-height);
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-text);
+  font-size: var(--text-md);
+  line-height: var(--leading-text);
 }
 
 main {
   max-width: var(--size-content-max);
   margin: 0 auto;
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-6) var(--size-gutter) var(--space-8);
+  box-sizing: border-box;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-stretch: var(--stretch-display);
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--text-h1);
+}
+
+h2 {
+  font-size: var(--text-h3);
+}
+
+h3 {
+  font-family: var(--font-text);
+  font-stretch: normal;
+  letter-spacing: normal;
+  font-size: var(--text-h4);
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: var(--color-ink);
+  text-underline-offset: var(--underline-offset);
+}
+
+a:hover {
+  color: var(--color-primary);
+}
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-ground);
 }
 
 :focus-visible {
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
+}
+
+input::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+button:disabled,
+input:disabled {
+  cursor: not-allowed;
+}
+
+kbd {
+  font: var(--text-xs) var(--font-mono);
+  border: var(--border-rule) solid var(--color-line);
+  padding: 0 var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

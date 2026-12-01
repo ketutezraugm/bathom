@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bathom · Not found</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;family=Atkinson+Hyperlegible+Next:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E2A24}
+a{color:#E8F1EC}a:hover{color:#FF8370}
+::selection{background:#FF8370;color:#0E2A24}
+a:focus-visible,button:focus-visible{outline:2px solid #FFD9CF;outline-offset:3px}
+.disp{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:112.5%;font-weight:700;letter-spacing:-0.02em}
+.btn-primary:hover{background:#FFA394}.btn-primary:active{background:#E5705E;transform:translateY(1px)}
+.empty{display:grid;grid-template-columns:repeat(36,minmax(0,1fr));gap:1px;width:100%}
+.empty>div{aspect-ratio:1;background:#143530}
+.mono{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:100%}
+.muted{color:#93AFA5}
+.tab{color:#93AFA5;text-decoration:none;padding:10px 0;min-width:44px;text-align:center;border-bottom:2px solid transparent;transition:color 100ms cubic-bezier(0.2,0,0,1)}.tab:hover{color:#E8F1EC}
+.tab[aria-current="page"]{color:#E8F1EC;border-bottom-color:#E8F1EC}
+.copy{font:700 15px 'Atkinson Hyperlegible Next',sans-serif;color:#E8F1EC;background:transparent;border:1px solid #2C4A43;padding:4px 10px;min-height:32px;margin-left:6px;cursor:pointer;position:relative;vertical-align:baseline}
+.copy::after{content:'';position:absolute;inset:-6px -4px}
+.copy:hover{border-color:#93AFA5}
+@media (max-width:640px){.navlinks{order:3;width:100%}}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #0E2A24; color: #E8F1EC; font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 16px; line-height: 1.5; display: flex; flex-direction: column">
+  <header style="width: 100%; max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 16px clamp(16px, 5vw, 80px) 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; border-bottom: 1px solid #2C4A43">
+    <a class="disp" href="Home.dc.html" style="font-size: 22px; text-decoration: none; color: #E8F1EC; padding-bottom: 12px; flex-grow: 1">bathom</a>
+    <nav aria-label="Main" class="navlinks" style="display: flex; flex-wrap: wrap; gap: 0 24px; align-self: flex-end">
+      <a class="tab" href="Home.dc.html">Live pool</a>
+      <a class="tab" href="History.dc.html">Run history</a>
+      <a class="tab" href="Client.dc.html">Client</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 16px; padding-bottom: 12px">
+      <a class="btn-outline" href="SignIn.dc.html" style="color: #E8F1EC; border: 1.5px solid #93AFA5; padding: 0 14px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; font-weight: 700; font-size: 15px; text-decoration: none">Operator console</a>
+    </div>
+  </header>
+  <main style="flex: 1 1 auto; display: flex; align-items: center; justify-content: center; padding: 48px clamp(16px, 5vw, 80px) 96px">
+    <div style="width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 32px; align-items: flex-start">
+      <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0">
+        <svg viewBox="0 0 240 64" width="240" height="64" fill="none" stroke="#93AFA5" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M60 60a60 60 0 0 1 120 0"/><path d="M96 60a24 24 0 0 1 48 0"/><path d="M120 56v4"/></svg>
+        <div class="empty" aria-hidden="true">
+          <sc-for list="{{ cells }}" as="c" hint-placeholder-count="216"><div></div></sc-for>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <h1 class="disp" style="margin: 0; font-size: 32px; line-height: 1.15">Nothing at this depth.</h1>
+        <p style="margin: 0; color: #93AFA5">This page doesn't exist. The live pool does.</p>
+      </div>
+      <a class="btn-primary" href="Home.dc.html" style="background: #FF8370; color: #0E2A24; padding: 12px 22px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none">Back to the live pool</a>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var cells = [];
+    for (var i = 0; i < 216; i++) cells.push(i);
+    return { cells: cells };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bathom · Live pool</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;family=Atkinson+Hyperlegible+Next:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E2A24}
+a{color:#E8F1EC}a:hover{color:#FF8370}
+::selection{background:#FF8370;color:#0E2A24}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #FFD9CF;outline-offset:3px}
+.skip{position:absolute;left:16px;top:-60px}.skip:focus{top:12px}.skip:hover{color:#0E2A24;background:#FFA394}
+.mono{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:100%}
+.disp{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:112.5%;font-weight:700;letter-spacing:-0.02em}
+.muted{color:#93AFA5}
+.tab{color:#93AFA5;text-decoration:none;padding:10px 0;min-width:44px;text-align:center;border-bottom:2px solid transparent;transition:color 100ms cubic-bezier(0.2,0,0,1)}.tab:hover{color:#E8F1EC}
+.tab[aria-current="page"]{color:#E8F1EC;border-bottom-color:#E8F1EC}
+.copy{font:700 15px 'Atkinson Hyperlegible Next',sans-serif;color:#E8F1EC;background:transparent;border:1px solid #2C4A43;padding:4px 10px;min-height:32px;margin-left:6px;cursor:pointer;position:relative;vertical-align:baseline}
+.copy::after{content:'';position:absolute;inset:-6px -4px}
+.copy:hover{border-color:#93AFA5}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{transition:transform 150ms cubic-bezier(0.2,0,0,1)}
+details[open]>summary svg{transform:rotate(90deg)}
+.how{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 32px}
+.how>li{border-top:1px solid #2C4A43;padding-top:16px;display:flex;flex-direction:column;gap:8px}
+.gloss{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin:8px 0 0;max-width:880px}
+.gloss dt{font-weight:700}.gloss dd{margin:0;color:#93AFA5}
+.paid{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:1px;margin-top:6px}
+.paid>span{height:28px;display:flex;align-items:center;justify-content:center;font:15px 'Martian Mono',ui-monospace,monospace;font-stretch:75%;color:#E8F1EC}
+.stamp{font-size:15px;color:#93AFA5}
+.btn-primary{transition:background-color 100ms cubic-bezier(0.2,0,0,1)}.btn-primary:hover{background:#FFA394;color:#0E2A24}.btn-primary:active{background:#E5705E;transform:translateY(1px)}
+.btn-outline:hover{border-color:#E8F1EC;color:#E8F1EC}.btn-outline:active{transform:translateY(1px)}
+.seg:disabled{cursor:not-allowed;color:#93AFA5 !important;background:transparent !important;border-color:#2C4A43 !important}
+.eg{display:grid;grid-auto-flow:column;grid-template-rows:repeat(28,auto);grid-auto-columns:minmax(0,1fr);gap:1px}
+.cell{aspect-ratio:1;position:relative}
+.bandc{position:absolute;inset:0;transition:opacity 200ms cubic-bezier(0.2,0,0,1)}
+.now{animation:nowcol 800ms cubic-bezier(0.2,0,0,1) 400ms both}
+@keyframes nowcol{from{opacity:.6}to{opacity:1}}
+.slidein{animation:slidein 320ms cubic-bezier(0.2,0,0,1) 700ms both}
+@keyframes slidein{from{opacity:0;transform:translateX(8px)}}
+.strip{display:grid;grid-template-columns:repeat(180,minmax(0,1fr));gap:1px}
+.strip>div{height:8px}
+.mini{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));gap:1px;width:100%;max-width:240px}
+.mini>div{height:12px}
+.hrow{display:grid;grid-template-columns:150px 240px minmax(0,1fr);gap:8px 24px;align-items:center;padding:14px 0;border-top:1px solid #2C4A43}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.range{width:100%;height:44px;accent-color:#FF8370;margin:0}
+.range:disabled{cursor:not-allowed}
+.since-8h{display:none}
+@media (max-width:800px){.hrow{grid-template-columns:1fr}.figs{grid-template-columns:1fr}.how{grid-template-columns:1fr}.gloss{grid-template-columns:1fr;gap:2px}.gloss dd{margin-bottom:10px}}
+@media (max-width:640px){.old{display:none}.paid{grid-template-columns:repeat(8,minmax(0,1fr))}.paid>span.old{display:none}.since-24h{display:none}.since-8h{display:inline !important}.navlinks{order:3;width:100%}.strip{grid-template-columns:repeat(90,minmax(0,1fr))}.strip>div{height:6px}.axis-pad{padding-left:0 !important}}
+@media (prefers-reduced-motion:reduce){.now,.slidein{animation:none}.bandc,.btn-primary{transition:none}}
+.term{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.since-8h{display:none}
+</style>
+</helmet>
+<div style="min-height: 900px; background: #0E2A24; color: #E8F1EC; font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 16px; line-height: 1.5; position: relative">
+  <a class="skip" href="#live" style="background: #FF8370; color: #0E2A24; padding: 10px 16px; font-weight: 700; text-decoration: none">Skip to the live pool</a>
+  <sc-if value="{{ isSample }}" hint-placeholder-val="{{ true }}">
+    <p role="note" style="margin: 0; background: #173A32; color: #E8F1EC; font-size: 15px; line-height: 1.5; padding: 12px clamp(16px, 5vw, 80px); text-align: center"><span style="font-weight: 700">Sample data, not live.</span> Until our first live position opens, this page shows example numbers. Then every figure here comes from HashKey Chain.</p>
+  </sc-if>
+
+  <header style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 16px clamp(16px, 5vw, 80px) 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; border-bottom: 1px solid #2C4A43">
+    <a class="disp" href="Home.dc.html" style="font-size: 22px; text-decoration: none; color: #E8F1EC; padding-bottom: 12px; flex-grow: 1">bathom</a>
+    <nav aria-label="Main" class="navlinks" style="display: flex; flex-wrap: wrap; gap: 0 24px; align-self: flex-end">
+      <a class="tab" href="#" aria-current="page">Live pool</a>
+      <a class="tab" href="History.dc.html">Run history</a>
+      <a class="tab" href="Client.dc.html">Client</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 16px; padding-bottom: 12px">
+      <a class="btn-outline" href="SignIn.dc.html" style="color: #E8F1EC; border: 1.5px solid #93AFA5; padding: 0 14px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; font-weight: 700; font-size: 15px; text-decoration: none">Operator console</a>
+    </div>
+  </header>
+
+  <main id="live" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 24px clamp(16px, 5vw, 80px) 64px; display: flex; flex-direction: column; gap: 64px">
+
+    <div style="display: flex; flex-direction: column; gap: 40px">
+      <div style="display: flex; flex-direction: column; gap: 20px; max-width: 1180px">
+        <h1 class="disp" style="margin: 0; font-size: clamp(28px, 3.6vw, 50px); line-height: 1.12">Liquidity for HSKSwap, paid for by the block it was there.</h1>
+        <p class="muted" style="margin: 0; font-size: 20px; line-height: 1.5; max-width: 680px">Your payment agent pays only for the blocks where our WBTC/USDT liquidity sat within 2% of the price. Our agent aims tighter, about 1% either side of the pool’s <a class="term" href="#terms" onClick="{{ openTerms }}">30-minute average price</a>.</p>
+        <p style="margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+          <span class="disp" style="font-size: clamp(32px, 4vw, 56px); line-height: 1.05">{{ heroFig }}</span>
+          <span style="font-size: 18px; max-width: 520px">{{ heroNote }}</span>
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px">
+          <a class="btn-primary" href="#reports" style="background: #FF8370; color: #0E2A24; padding: 12px 22px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none">See what was paid, hour by hour</a>
+          <a class="btn-outline" href="#how" style="color: #E8F1EC; border: 1.5px solid #93AFA5; padding: 12px 22px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none">How it works</a>
+        </div>
+        <p class="mono muted" style="margin: 0; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px">
+          <sc-for list="{{ status }}" as="s" hint-placeholder-count="3">
+            <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 8px; height: 8px; background: {{ s.dot }}"></span>{{ s.text }}</span>
+          </sc-for>
+        </p>
+      </div>
+
+      <section aria-labelledby="trace-h" style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px">
+          <h2 id="trace-h" style="margin: 0; font-size: 15px; font-weight: 700; flex-grow: 1">WBTC/USDT liquidity by price, <span class="since-24h">last 24 hours</span><span class="since-8h">last 8 hours</span></h2>
+          <div role="group" aria-label="Show our position" style="display: flex">
+            <button class="seg" type="button" aria-pressed="{{ withPressed }}" disabled="{{ noToggle }}" onClick="{{ showWith }}" style="font: 700 15px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 16px; border: 1.5px solid #93AFA5; background: {{ withBg }}; color: {{ withFg }}; cursor: pointer">With our position</button>
+            <button class="seg" type="button" aria-pressed="{{ withoutPressed }}" disabled="{{ noToggle }}" onClick="{{ showWithout }}" style="font: 700 15px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 16px; border: 1.5px solid #93AFA5; border-left: 0; background: {{ withoutBg }}; color: {{ withoutFg }}; cursor: pointer">Without</button>
+          </div>
+        </div>
+        <div style="display: flex; gap: 12px">
+          <div class="mono muted" aria-hidden="true" style="display: flex; flex-direction: column; justify-content: space-between; font-size: 15px; text-align: right; flex: 0 0 80px">
+            <span>{{ pTop }}</span><span>{{ pMid }}</span><span>{{ pBot }}</span>
+          </div>
+          <div style="flex: 1 1 0; min-width: 0; position: relative">
+            <span aria-hidden="true" style="position: absolute; right: -8px; top: 26%; bottom: 26%; width: 3px; background: #E8F1EC"></span>
+            <div class="eg" role="img" aria-label="{{ ariaLabel }}" aria-busy="{{ busy }}">
+              <sc-for list="{{ cells }}" as="c" hint-placeholder-count="2016">
+                <div class="cell {{ c.cls }}" style="background: {{ cellBg }}">
+                  <sc-if value="{{ c.band }}" hint-placeholder-val="{{ false }}">
+                    <div class="bandc" style="background: {{ c.color }}; opacity: {{ bandOpacity }}"></div>
+                  </sc-if>
+                </div>
+              </sc-for>
+            </div>
+            <sc-if value="{{ overlay }}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 16px">
+                <p role="status" style="margin: 0; background: #0E2A24; padding: 20px 24px; max-width: 520px; font-size: 16px; line-height: 1.5">{{ overlay }}</p>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+        <sc-if value="{{ paidOn }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; gap: 12px; align-items: center">
+            <a class="term mono muted" href="#terms" onClick="{{ openTerms }}" style="flex: 0 0 80px; font-size: 15px; line-height: 1.25; text-align: right">Paid<br>cents</a>
+            <div class="paid" role="img" aria-label="{{ paidAria }}" style="flex: 1 1 0; min-width: 0">
+              <sc-for list="{{ paid }}" as="h" hint-placeholder-count="24"><span class="{{ h.cls }}" style="background: {{ h.bg }}; outline: {{ h.ol }}; outline-offset: -1px">{{ h.v }}</span></sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <div class="mono muted axis-pad" aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 15px; padding-left: 92px">
+          <span class="since-24h">24 h ago</span><span class="since-8h">8 h ago</span><span>now · {{ pMid }}</span>
+        </div>
+        <div class="muted axis-pad" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px; padding-left: 92px">
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #FF8370"></span>Our band, recentred when the price leaves it</span>
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #2C4A43"></span>Other liquidity, full range</span>
+          <sc-if value="{{ paidOn }}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 12px; height: 12px; box-sizing: border-box; background: #173A32; border: 1px solid #93AFA5"></span>Cents of USDC paid that hour (dashed: waiting for approval)</span></sc-if>
+          <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 3px; height: 12px; background: #E8F1EC"></span>Blocks count while our liquidity is within 2% of the price (the bar at the right edge, around the price now)</span>
+          <span aria-live="polite" style="margin-left: auto">{{ caption }}</span>
+        </div>
+      </section>
+    </div>
+
+    <section id="how" aria-labelledby="how-h" style="display: flex; flex-direction: column; gap: 20px">
+      <h2 id="how-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">How Bathom works</h2>
+      <ol class="how">
+        <li>
+          <span class="mono muted" style="font-size: 15px">1</span>
+          <h3 style="margin: 0; font-size: 17px">Our agent keeps depth near the price</h3>
+          <p class="muted" style="margin: 0">It holds WBTC/USDT liquidity in a narrow band around the pool’s 30-minute average price and moves the band when the price leaves it. The vault’s mandate caps width, size and loss on chain.</p>
+        </li>
+        <li>
+          <span class="mono muted" style="font-size: 15px">2</span>
+          <h3 style="margin: 0; font-size: 17px">The client’s agent checks every block</h3>
+          <p class="muted" style="margin: 0">About 1,800 blocks an hour. A block counts when our liquidity sat in the pool within 2% of the price. It reads the pool itself; we report nothing.</p>
+        </li>
+        <li>
+          <span class="mono muted" style="font-size: 15px">3</span>
+          <h3 style="margin: 0; font-size: 17px">It pays only for the blocks that counted</h3>
+          <p class="muted" style="margin: 0">Payment goes through HSP, HashKey’s payment protocol. The hour is recorded on EAS, a public attestation registry, so anyone can re-check it.</p>
+        </li>
+      </ol>
+      <details id="terms" open="{{ termsOpen }}">
+        <summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>What the terms on this page mean</summary>
+        <dl class="gloss">
+          <dt>Paid cents</dt><dd>The row under the trace: what the client paid each hour, in cents of USDC. 94 = 0.94 USDC. 0 = a paused hour. A dashed cell waits for the client owner’s approval.</dd>
+          <dt>Band</dt><dd>The price range our liquidity covers, written as $low–$high per WBTC.</dd>
+          <dt>Recentre</dt><dd>Moving the band back around the price after the price leaves it.</dd>
+          <dt>30-minute average price</dt><dd>The pool’s time-weighted average price (TWAP) over 30 minutes. Harder to push around than the spot price.</dd>
+          <dt>Tick</dt><dd>The pool’s price step, about 0.01% of price. A 200-tick band is about 2% wide.</dd>
+          <dt>Mandate</dt><dd>The limits the vault contract enforces: band width, size, which pool, and a stop-loss. Only the owner wallet can change them.</dd>
+          <dt>Block</dt><dd>One step of HashKey Chain, about every 2 seconds. The meter’s unit.</dd>
+          <dt>HSP</dt><dd>HashKey’s payment protocol. Payments here run on its QA testnet.</dd>
+          <dt>EAS</dt><dd>Ethereum Attestation Service: a public record of each metered hour.</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section id="reports" aria-labelledby="rep-h" style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+        <h2 id="rep-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Hourly reports</h2>
+        <span class="stamp">{{ repStamp }}</span>
+      </div>
+      <p class="muted" style="margin: 0; max-width: 760px">One report per hour. Each cell in the strip is one block; the client paid only for the ones that counted.</p>
+      <sc-if value="{{ listLoading }}" hint-placeholder-val="{{ false }}">
+        <div aria-busy="true" style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 16px"><div style="height: 37px; width: 320px; max-width: 100%; background: #143530"></div><div style="height: 89px; background: #143530"></div></div>
+      </sc-if>
+      <sc-if value="{{ listEmpty }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0">No hours metered yet. The first report lands at the top of the hour.</p>
+      </sc-if>
+      <sc-if value="{{ listOn }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 24px">
+          <article style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+            <div style="display: flex; flex-direction: column; gap: 4px">
+              <span class="disp" style="font-size: 32px; line-height: 1.15">1,692 of 1,800 blocks</span>
+              <span class="mono muted" style="font-size: 15px">14:00-15:00 UTC, the latest hour · Sample</span>
+            </div>
+            <p style="margin: 0"><span style="font-weight: 700">Owed 0.94 of 1.00 USDC, paid through HSP.</span> Our liquidity was within 2% of the price for 94% of the hour.</p>
+            <p style="margin: 0; font-size: 15px">Recorded on EAS as <a class="mono" href="#">0x3f9a…11c4</a><button class="copy" type="button" aria-label="Copy the EAS record id" onClick="{{ cpEas }}">{{ cpEasLabel }}</button> · <a href="#">Verify this hour on EAS</a></p>
+            <details>
+              <summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>Payment reference</summary>
+              <dl class="gloss mono" style="font-size: 15px">
+                <dt style="font-weight: 400; font-family: 'Atkinson Hyperlegible Next', sans-serif">HSP payment, QA testnet</dt><dd style="color: #E8F1EC">0x7c1e…a902 <button class="copy" type="button" aria-label="Copy the HSP payment reference" onClick="{{ cpPay }}">{{ cpPayLabel }}</button></dd>
+              </dl>
+            </details>
+            <div style="display: flex; flex-direction: column; gap: 8px">
+              <div class="strip" role="img" aria-label="Block by block, 14:00 to 15:00: our depth was there in 1,692 blocks; 108 blocks not held, in three gaps around 14:20, 14:40 and 14:57.">
+                <sc-for list="{{ strip }}" as="b" hint-placeholder-count="1800"><div style="background: {{ b }}"></div></sc-for>
+              </div>
+              <div class="mono muted" aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 15px"><span>14:00</span><span>15:00</span></div>
+              <div class="muted" style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 15px">
+                <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 12px; height: 12px; background: #8E5A50"></span>Held: our depth was there (1,692)</span>
+                <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 12px; height: 12px; box-sizing: border-box; background: #143530; border: 1px solid #93AFA5"></span>Not held, not paid (108)</span>
+                <span>Each cell is one block, about 2 seconds</span>
+              </div>
+            </div>
+          </article>
+          <div>
+            <sc-for list="{{ hours }}" as="h" hint-placeholder-count="4">
+              <div class="hrow">
+                <span class="mono" style="font-size: 15px">{{ h.time }}</span>
+                <div class="mini" role="img" aria-label="{{ h.aria }}">
+                  <sc-for list="{{ h.segs }}" as="g" hint-placeholder-count="60"><div style="background: {{ g }}"></div></sc-for>
+                </div>
+                <span>{{ h.line }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+    
+      <details style="padding-top: 8px">
+        <summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>Outside clients who metered our terms</summary>
+        <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 8px">
+        <sc-if value="{{ listLoading }}" hint-placeholder-val="{{ false }}">
+          <div aria-busy="true" style="height: 18px; width: 60%; background: #143530"></div>
+        </sc-if>
+        <sc-if value="{{ listEmpty }}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0">No outside client has metered our terms in the last 48 hours.</p>
+        </sc-if>
+        <sc-if value="{{ listOn }}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <p style="margin: 0"><span class="mono" style="font-size: 15px">2026-12-02 13:00 UTC</span>  An outside client’s agent counted 1,800 of 1,800 blocks and owed 1.00 USDC. Sample.</p>
+            <details>
+              <summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>Proof</summary>
+              <dl class="gloss mono" style="font-size: 15px">
+                <dt style="font-weight: 400; font-family: 'Atkinson Hyperlegible Next', sans-serif">Their attester</dt><dd style="color: #E8F1EC">0x7a3f…c210 <button class="copy" type="button" aria-label="Copy the attester address" onClick="{{ cpAtt }}">{{ cpAttLabel }}</button></dd>
+                <dt style="font-weight: 400; font-family: 'Atkinson Hyperlegible Next', sans-serif">EAS record</dt><dd style="color: #E8F1EC"><a href="#">0x51d0…9ae3</a> <button class="copy" type="button" aria-label="Copy the EAS record id" onClick="{{ cpOut }}">{{ cpOutLabel }}</button></dd>
+              </dl>
+            </details>
+          </div>
+        </sc-if>
+        </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="depth-h" style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+        <h2 id="depth-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Pool depth and price impact</h2>
+        <span class="stamp">{{ depthStamp }}</span>
+      </div>
+      <sc-if value="{{ chainFail }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0">Chain data is unavailable right now. The page retries every 30 seconds; past hours stay in <a href="History.dc.html">Run history</a>.</p>
+      </sc-if>
+      <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}">
+        <div class="figs" aria-busy="true" aria-label="Loading">
+          <div style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 12px"><div style="height: 37px; width: 160px; background: #143530"></div><div style="height: 16px; width: 280px; max-width: 100%; background: #143530"></div></div>
+          <div style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 12px"><div style="height: 37px; width: 160px; background: #143530"></div><div style="height: 16px; width: 280px; max-width: 100%; background: #143530"></div></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ figsOn }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div class="figs">
+            <div style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+              <span class="disp" style="font-size: 32px; line-height: 1.15">{{ depth }}</span>
+              <span class="muted">Pool depth within 2% of the price</span>
+            </div>
+            <div style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 8px">
+              <span class="disp" style="font-size: 32px; line-height: 1.15">{{ impact }}</span>
+              <span class="muted">{{ impactNote }}</span>
+            </div>
+          </div>
+          <p style="margin: 0">{{ shareLine }}</p>
+        </div>
+      </sc-if>
+      <details style="max-width: 880px">
+      <summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>Try a trade size against the pool</summary>
+      <div style="display: flex; flex-direction: column; gap: 16px; padding-top: 8px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px">
+        <div role="group" aria-label="Trade side" style="display: flex">
+          <button class="seg" type="button" aria-pressed="{{ sellPressed }}" disabled="{{ sizeOff }}" onClick="{{ pickSell }}" style="font: 700 15px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 16px; border: 1.5px solid #93AFA5; background: {{ sellBg }}; color: {{ sellFg }}; cursor: pointer">Sell WBTC</button>
+          <button class="seg" type="button" aria-pressed="{{ buyPressed }}" disabled="{{ sizeOff }}" onClick="{{ pickBuy }}" style="font: 700 15px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 16px; border: 1.5px solid #93AFA5; border-left: 0; background: {{ buyBg }}; color: {{ buyFg }}; cursor: pointer">Buy WBTC</button>
+        </div>
+        <label style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 15px; font-weight: 700">Trade size: <span class="mono" style="font-weight: 400">${{ size }}</span></span>
+          <input class="range" type="range" min="10" max="1000" step="10" value="{{ size }}" onChange="{{ onSize }}" disabled="{{ sizeOff }}" aria-valuetext="{{ sizeText }}">
+        </label>
+      </div>
+      <p aria-live="polite" style="margin: 0; font-size: 20px; line-height: 1.5">{{ result }}</p>
+      </div>
+      </details>
+    </section>
+
+    <section aria-labelledby="act-h" style="display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px">
+        <h2 id="act-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Agent actions</h2>
+        <span class="stamp">{{ actStamp }}</span>
+      </div>
+      <sc-if value="{{ listLoading }}" hint-placeholder-val="{{ false }}">
+        <div aria-busy="true" style="display: flex; flex-direction: column; gap: 12px"><div style="height: 18px; width: 70%; background: #143530"></div><div style="height: 18px; width: 60%; background: #143530"></div><div style="height: 18px; width: 66%; background: #143530"></div></div>
+      </sc-if>
+      <sc-if value="{{ listEmpty }}" hint-placeholder-val="{{ false }}">
+        <p style="margin: 0">No actions yet.</p>
+      </sc-if>
+      <sc-if value="{{ listOn }}" hint-placeholder-val="{{ true }}">
+        <ul style="margin: 0; padding: 0; list-style: none; line-height: 1.6; display: flex; flex-direction: column; gap: 10px">
+          <sc-for list="{{ feed }}" as="f" hint-placeholder-count="5">
+            <li style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px">
+              <span class="mono muted" style="font-size: 15px">{{ f.t }}</span>
+              <span><span style="font-weight: 700">{{ f.kind }}</span>  {{ f.reason }} <sc-if value="{{ f.tx }}" hint-placeholder-val="{{ false }}"><span style="white-space: nowrap"><a class="mono" href="#" style="font-size: 15px">tx {{ f.tx }}</a><button class="copy" type="button" aria-label="{{ f.cpAria }}" onClick="{{ f.cp }}">{{ f.cpLabel }}</button></span></sc-if></span>
+            </li>
+          </sc-for>
+        </ul>
+        <a href="History.dc.html" style="align-self: flex-start">All agent actions in Run history</a>
+      </sc-if>
+    </section>
+
+  </main>
+
+  <footer class="muted" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 24px clamp(16px, 5vw, 80px) 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 15px; border-top: 1px solid #2C4A43">
+    <span>Vault and pool on HashKey Chain mainnet (177). HSP payments on QA testnet. <a href="#how">How Bathom works</a></span>
+    <span class="mono" style="font-size: 13px">build d809519</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["sample","before first mint","loading","chain data unavailable"],"default":"sample"},"$preview":{"width":1440,"height":3200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var mode = this.props.state ?? 'sample';
+    var premint = mode === 'before first mint', loading = mode === 'loading', chainFail = mode === 'chain data unavailable';
+    var live = mode === 'sample';
+    var without = !!st.without && live;
+    var ROWS = 28, COLS = 72, MID = 59124, STEP = 0.003;
+    var ramp = ['#143530', '#2C4A43', '#8E5A50', '#FF8370', '#FFD9CF'];
+    var c0 = ROWS / 2, center = c0, bandAt = [], moves = 0;
+    for (var t = 0; t < COLS; t++) {
+      var p = c0 + 4 * Math.sin(t / 11) + 1.6 * Math.sin(t / 3.7);
+      if (Math.abs(p - center) > 2.5) { center = Math.round(p); moves++; }
+      bandAt.push(center);
+    }
+    var cells = [];
+    for (var x = 0; x < COLS; x++) for (var r = 0; r < ROWS; r++) {
+      var d = Math.abs(r - bandAt[x]);
+      var lvl = d === 0 ? 4 : d <= 2 ? 3 : d === 3 ? 2 : 0;
+      cells.push({ band: live && lvl > 0, color: ramp[lvl], cls: (x < COLS - 24 ? 'old' : '') + (x === COLS - 1 && live ? ' now' : '') });
+    }
+    var fmt = function (v) { return '$' + Math.round(v).toLocaleString('en-US'); };
+    var half = ROWS / 2 * STEP;
+
+    var notHeld = function (i) { return (i >= 610 && i <= 650) || (i >= 1210 && i <= 1260) || (i >= 1700 && i <= 1715); };
+    var strip = [];
+    for (var b = 0; b < 1800; b++) strip.push(notHeld(b) ? '#143530' : '#8E5A50');
+    var seg = function (gaps) {
+      var out = [];
+      for (var i = 0; i < 60; i++) out.push(gaps.indexOf(i) >= 0 ? '#143530' : '#8E5A50');
+      return out;
+    };
+    var all = []; for (var k = 0; k < 60; k++) all.push(k);
+    var hours = [
+      { time: '13:00-14:00', segs: seg([]), line: 'Held in 1,800 of 1,800 blocks (100%). Owed 1.00 USDC, over the client’s 0.95 hourly cap, so it is waiting for owner approval.', aria: 'Held the whole hour.' },
+      { time: '12:00-13:00', segs: seg([22, 23]), line: 'Held in 1,744 of 1,800 blocks (97%). Owed 0.97 of 1.00 USDC. Paid through HSP.', aria: 'Held most of the hour; one short gap near 12:45.' },
+      { time: '11:00-12:00', segs: seg(all), line: 'Market maker paused at 11:02. Depth held in 0 of 1,800 blocks. Paying 0. No order created.', aria: 'Not held at all: the market maker was paused.' },
+      { time: '10:00-11:00', segs: seg([5, 6, 7, 40, 41, 42]), line: 'Held in 1,620 of 1,800 blocks (90%). Owed 0.90 of 1.00 USDC. Paid through HSP.', aria: 'Held 90% of the hour; two gaps.' }
+    ];
+    var copied = st.copied || '';
+    var cp = function (key) { return function () { self.setState({ copied: key }); setTimeout(function () { self.setState({ copied: '' }); }, 1500); }; };
+    var cpl = function (key) { return copied === key ? 'Copied' : 'Copy'; };
+    var feed = [
+      { t: '14:52:10', kind: 'recentre', reason: 'Recentred to $58,710–$59,890 per WBTC. The 30-minute average moved 0.6%.', tx: '0x9b2f…4e10' },
+      { t: '13:40:05', kind: 'swaps paused', reason: 'Pool price is 1.6% off its 30-minute average; the limit is 1.5%. Swaps paused until it settles.', tx: '' },
+      { t: '11:02:00', kind: 'pause', reason: 'Owner paused the vault.', tx: '0xc83e…b15f' },
+      { t: '10:47:31', kind: 'refused', reason: 'Range 5% wide. Mandate limit is 4%. The vault rejected it.', tx: '0x2d90…e6a1' }
+    ].map(function (f, i) { var k = 'f' + i; return Object.assign(f, { cp: cp(k), cpLabel: cpl(k), cpAria: 'Copy transaction hash ' + f.tx }); });
+
+    // one cell per hour under the trace (3 trace columns = 1 hour); the last hour is still running
+    var paid = [];
+    for (var h = 0; h < 24; h++) {
+      var known = { 16: 95, 17: 94, 18: 90, 19: 0, 20: 97, 21: 100, 22: 94 };
+      var v = h === 23 ? '' : (h in known ? known[h] : 88 + (h * 7) % 12);
+      var waiting = h === 21, paused = h === 19, running = h === 23;
+      paid.push({
+        v: String(v), cls: h < 16 ? 'old' : '',
+        bg: running || paused ? '#143530' : '#173A32',
+        ol: waiting ? '1px dashed #E8F1EC' : paused ? '1px solid #2C4A43' : '1px solid #93AFA5'
+      });
+    }
+
+    var sell = st.side !== 'buy';
+    var size = st.size ?? 200;
+    var base = 0.448 * size / 200 * (sell ? 1 : 1.04);
+    var withPos = live ? base * 0.85 : base;
+    var verb = sell ? 'Selling' : 'Buying';
+    var result = loading ? 'Waiting for pool data.'
+      : chainFail ? 'Impact needs chain data, which is unavailable right now.'
+      : live ? verb + ' $' + size + ': impact ' + withPos.toFixed(3) + '% with our position, ' + base.toFixed(3) + '% without. Sample.'
+      : verb + ' $' + size + ': impact ' + base.toFixed(3) + '%. Same with or without us until our first mint.';
+
+    var dot = '#E8F1EC';
+    var status = loading ? [{ dot: '#93AFA5', text: 'Checking the agents...' }]
+      : [
+        { dot: live ? '#FF8370' : '#93AFA5', text: live ? 'Position $58,710–$59,890 per WBTC' : chainFail ? 'Position unknown' : 'Position not deployed yet' },
+        { dot: dot, text: premint ? 'Market maker seen 12 s ago; payment agent has not run yet' : 'Agents running: market maker seen 12 s ago, payment agent ran 3 min ago (runs hourly)' }
+      ];
+    var seg2 = function (on) { return on ? ['#E8F1EC', '#0E2A24'] : ['transparent', '#E8F1EC']; };
+    var w1 = seg2(!without), w2 = seg2(without), s1 = seg2(sell), s2 = seg2(!sell);
+
+    var me = this;
+    return {
+      termsOpen: !!(this.state && this.state.terms),
+      openTerms: function () { me.setState({ terms: false }); setTimeout(function () { me.setState({ terms: true }); }, 0); },
+      status: status,
+      heroFig: live ? '1,692 / 1,800' : premint ? '0 / 1,800' : loading ? '– / 1,800' : 'Unavailable',
+      heroNote: live ? 'blocks paid for in the last full hour (14:00 UTC): 0.94 USDC through HSP. Sample.'
+        : premint ? 'blocks paid for so far: no position yet, so nothing is owed.'
+        : loading ? 'Loading the last full hour.' : 'Chain data is unavailable right now.',
+      cells: cells,
+      cellBg: loading || chainFail ? '#143530' : '#2C4A43',
+      busy: loading ? 'true' : 'false',
+      overlay: premint ? 'No band yet. After the first mint, a coral band holds near the price and the trace fills one column every 20 minutes.' : chainFail ? 'Chain data is unavailable right now.' : '',
+      bandOpacity: without ? 0 : 1,
+      noToggle: !live,
+      pTop: fmt(MID * (1 + half)), pMid: fmt(MID), pBot: fmt(MID * (1 - half)),
+      caption: without ? 'Our band is hidden: this is the pool without us. Sample.' : live ? 'Sample. The live trace starts at the first mint.' : premint ? 'Full-range liquidity only.' : '',
+      ariaLabel: live
+        ? 'Liquidity by price over 24 hours, sample data. Our band stayed within about 1% of the price and recentred ' + moves + ' times.' + (without ? ' Our band is hidden.' : '')
+        : premint ? 'Liquidity by price over 24 hours. Only full-range liquidity so far; our band appears after the first mint.'
+        : loading ? 'Loading liquidity by price.' : 'Liquidity by price is unavailable.',
+      withPressed: String(!without), withoutPressed: String(without),
+      withBg: w1[0], withFg: w1[1], withoutBg: w2[0], withoutFg: w2[1],
+      showWith: function () { self.setState({ without: false }); },
+      showWithout: function () { self.setState({ without: true }); },
+      isSample: live,
+      chainFail: chainFail, loading: loading, figsOn: live || premint,
+      depth: live ? '$1,042' : '$882',
+      impact: live ? '0.381%' : '0.448%',
+      impactNote: live ? 'Impact of a $200 sell with our position. 0.448% without. Sample.' : 'Impact of a $200 sell today. Same with or without us until our first mint.',
+      shareLine: live ? 'About 1.2% of this pool’s value is within 2% of the price. Sample.' : 'About 1.0% of this pool’s value is within 2% of the price.',
+      sizeOff: loading || chainFail,
+      sellPressed: String(sell), buyPressed: String(!sell),
+      sellBg: s1[0], sellFg: s1[1], buyBg: s2[0], buyFg: s2[1],
+      pickSell: function () { self.setState({ side: 'sell' }); },
+      pickBuy: function () { self.setState({ side: 'buy' }); },
+      size: size, sizeText: '$' + size,
+      onSize: function (e) { self.setState({ size: Number(e.target.value) }); },
+      result: result,
+      listLoading: loading, listEmpty: premint, listOn: live || chainFail,
+      strip: strip, hours: hours, feed: feed,
+      paidOn: live, paid: paid,
+      paidAria: 'What the client paid each hour, in US cents, sample data: 21 paid hours between 88 and 99 cents; 11:00 paid 0 because the market maker was paused; 13:00 owed 100 and waits for the client owner; the current hour is still running.',
+      depthStamp: live ? 'Updated 12 s ago · block 4,812,330' : premint ? 'Updated 12 s ago' : '',
+      repStamp: live ? 'Next report about 16:00 UTC' : '',
+      actStamp: live ? 'Updated 12 s ago' : '',
+      cpPay: cp('pay'), cpPayLabel: cpl('pay'), cpEas: cp('eas'), cpEasLabel: cpl('eas'),
+      cpAtt: cp('att'), cpAttLabel: cpl('att'), cpOut: cp('out'), cpOutLabel: cpl('out')
+    };
+  }
+}
+</script>
+</body>
+</html>

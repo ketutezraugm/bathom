@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bathom · Console</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;family=Atkinson+Hyperlegible+Next:wght@400;700&amp;display=swap">
+<style>
+body{margin:0;background:#0E2A24}
+a{color:#E8F1EC}a:hover{color:#FF8370}
+::selection{background:#FF8370;color:#0E2A24}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid #FFD9CF;outline-offset:3px}
+.mono{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:100%}
+.disp{font-family:'Martian Mono',ui-monospace,monospace;font-stretch:112.5%;font-weight:700;letter-spacing:-0.02em}
+.muted{color:#93AFA5}
+.tab{color:#93AFA5;text-decoration:none;padding:10px 0;min-width:44px;text-align:center;border-bottom:2px solid transparent;transition:color 100ms cubic-bezier(0.2,0,0,1)}.tab:hover{color:#E8F1EC}
+.tab[aria-current="page"]{color:#E8F1EC;border-bottom-color:#E8F1EC}
+.navsep{width:1px;background:#2C4A43;margin:10px 0 12px}
+.btn-primary{transition:background-color 100ms cubic-bezier(0.2,0,0,1)}.btn-primary:hover:not(:disabled){background:#FFA394}.btn-primary:active:not(:disabled){background:#E5705E;transform:translateY(1px)}
+.btn-outline:hover:not(:disabled){border-color:#E8F1EC}.btn-outline:active:not(:disabled){transform:translateY(1px)}
+.btn-outline:disabled{border-color:#2C4A43 !important;color:#93AFA5 !important}
+button:disabled,input:disabled{cursor:not-allowed}
+input::placeholder{color:#93AFA5;opacity:1}
+p{text-wrap:pretty}
+.step{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:#E8F1EC;border:1.5px solid #93AFA5;cursor:pointer}
+.step:hover:not(:disabled){border-color:#E8F1EC}
+.step:disabled{color:#2C4A43;border-color:#2C4A43}
+.num{width:88px;height:44px;box-sizing:border-box;text-align:center;background:#0E2A24;color:#E8F1EC;border:1.5px solid #93AFA5;border-left:0;border-right:0;font:16px 'Martian Mono',ui-monospace,monospace;-moz-appearance:textfield}
+.num::-webkit-inner-spin-button,.num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.chip{font:15px 'Atkinson Hyperlegible Next',sans-serif;min-height:44px;padding:0 14px;background:transparent;color:#E8F1EC;border:1px solid #2C4A43;cursor:pointer}
+.chip:hover{border-color:#93AFA5}
+.copy{font:700 15px 'Atkinson Hyperlegible Next',sans-serif;color:#E8F1EC;background:transparent;border:1px solid #2C4A43;padding:4px 10px;min-height:32px;margin-left:6px;cursor:pointer;position:relative;vertical-align:baseline}
+.copy::after{content:'';position:absolute;inset:-6px -4px}
+.copy:hover{border-color:#93AFA5}
+kbd{font:13px 'Martian Mono',ui-monospace,monospace;border:1px solid #2C4A43;padding:1px 6px;color:#E8F1EC}
+.now{animation:nowcol 800ms cubic-bezier(0.2,0,0,1) 400ms both}
+@keyframes nowcol{from{opacity:.6}to{opacity:1}}
+.rise{animation:rise 200ms cubic-bezier(0.2,0,0,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:640px){.since-24h{display:none}.since-8h{display:inline !important}.old{display:none}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.navlinks{order:3;width:100%;column-gap:12px !important}.keys{display:none}}
+@media (prefers-reduced-motion:reduce){.now,.rise{animation:none}.btn-primary,.tab{transition:none}}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary svg{transition:transform 150ms cubic-bezier(0.2,0,0,1)}
+details[open]>summary svg{transform:rotate(90deg)}
+.gloss{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin:8px 0 0;max-width:880px}
+.gloss dt{font-weight:700}.gloss dd{margin:0;color:#93AFA5}
+@media (max-width:800px){.gloss{grid-template-columns:1fr;gap:2px}.gloss dd{margin-bottom:10px}}
+.term{color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.since-8h{display:none}
+.skip{position:absolute;left:16px;top:-60px;background:#FF8370;color:#0E2A24;padding:10px 16px;font-weight:700;text-decoration:none}.skip:focus{top:12px}.skip:hover{color:#0E2A24;background:#FFA394}
+</style>
+</helmet>
+<div onKeyDown="{{ onKey }}" tabIndex="-1" style="outline: none; min-height: 900px; position: relative; background: #0E2A24; color: #E8F1EC; font-family: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, sans-serif; font-size: 16px; line-height: 1.5">
+  <a class="skip" href="#main">Skip to content</a>
+  <p role="note" style="margin: 0; background: #173A32; color: #E8F1EC; font-size: 15px; line-height: 1.5; padding: 12px clamp(16px, 5vw, 80px); text-align: center"><span style="font-weight: 700">Sample data, not live.</span> Until our first live position opens, this page shows example numbers. Then every figure here comes from HashKey Chain.</p>
+  <header style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 16px clamp(16px, 5vw, 80px) 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; border-bottom: 1px solid #2C4A43">
+    <a class="disp" href="Home.dc.html" style="font-size: 22px; text-decoration: none; color: #E8F1EC; padding-bottom: 12px; flex-grow: 1">bathom</a>
+    <nav aria-label="Main" class="navlinks" style="display: flex; flex-wrap: wrap; gap: 0 24px; align-self: flex-end">
+      <a class="tab" href="Home.dc.html">Live pool</a>
+      <a class="tab" href="History.dc.html">Run history</a>
+      <a class="tab" href="Client.dc.html">Client</a>
+      <span class="navsep" aria-hidden="true"></span>
+      <a class="tab" href="#" aria-current="page">Chat</a>
+      <a class="tab" href="Vault.dc.html">Vault</a>
+    </nav>
+    <div style="display: flex; align-items: center; gap: 16px; padding-bottom: 12px">
+      <span class="mono muted" style="font-size: 15px">Operator 0x8A21…4c07</span>
+      <button class="btn-outline" type="button" style="font: 700 15px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 14px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer">Sign out</button>
+    </div>
+  </header>
+
+  <main id="main" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 32px clamp(16px, 5vw, 80px) 64px; display: flex; flex-direction: column; gap: 40px">
+    <section aria-labelledby="band-h" style="display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <h1 id="band-h" style="margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px"><span style="font-size: 15px; font-weight: 700">Band now</span><span class="disp" style="font-size: 32px; line-height: 1.15">$58,710–$59,890 per WBTC</span></h1>
+        <span class="muted">−0.7% / +1.3% vs the spot price $59,124 · 200 of 400 <a class="term" href="#terms" onClick="{{ openTerms }}">ticks</a>, about ±1.0% · Active · Sample · Updated 12 s ago</span>
+      </div>
+      <p class="muted" style="margin: 0; font-size: 15px">The 24-hour trace of the band is on <a href="Vault.dc.html">Vault</a> and the <a href="Home.dc.html">live pool</a>.</p>
+
+      <sc-if value="{{ pending }}" hint-placeholder-val="{{ true }}">
+        <p class="muted" style="margin: 0; font-size: 15px">A proposal is open below. Confirm or reject it before setting another width.</p>
+      </sc-if>
+      <sc-if value="{{ noPending }}" hint-placeholder-val="{{ false }}">
+      <form onSubmit="{{ propose }}" style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; padding-top: 8px">
+        <div style="display: flex; flex-direction: column; gap: 4px">
+          <label for="w" style="font-size: 15px; font-weight: 700">Band width, ticks</label>
+          <div style="display: flex">
+            <button class="step" type="button" aria-label="20 ticks narrower" disabled="{{ decOff }}" onClick="{{ dec }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+            <input id="w" class="num" type="number" inputmode="numeric" min="20" max="400" step="20" value="{{ w }}" onChange="{{ onW }}" onKeyDown="{{ onWKey }}" aria-describedby="w-help">
+            <button class="step" type="button" aria-label="20 ticks wider" disabled="{{ incOff }}" onClick="{{ inc }}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M8 3v10"/></svg></button>
+          </div>
+        </div>
+        <sc-if value="{{ wChanged }}" hint-placeholder-val="{{ false }}"><button class="btn-outline" type="submit" disabled="{{ proposeOff }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 18px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer">{{ proposeLabel }}</button></sc-if>
+        <p id="w-help" class="muted" aria-live="polite" style="margin: 0; font-size: 15px; flex: 1 1 260px; min-height: 44px; display: flex; align-items: center">{{ wHelp }}</p>
+      </form>
+      </sc-if>
+    </section>
+
+    <section aria-label="Operator chat" style="max-width: 880px; width: 100%; display: flex; flex-direction: column; gap: 24px">
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 24px">
+        <li style="display: flex; flex-direction: column; gap: 4px; max-width: 720px"><span class="mono muted" style="font-size: 15px">You</span><p style="margin: 0; font-weight: 700">{{ ask }}</p></li>
+        <sc-if value="{{ replied }}" hint-placeholder-val="{{ true }}">
+          <li style="display: flex; flex-direction: column; gap: 12px; max-width: 720px">
+            <span class="mono muted" style="font-size: 15px">Agent</span>
+            <p style="margin: 0">{{ reply }}</p>
+
+            <sc-if value="{{ cardBand }}" hint-placeholder-val="{{ true }}">
+              <article class="rise" aria-labelledby="pc-h" tabIndex="-1" onKeyDown="{{ onCardKey }}" style="outline: none; background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+                <h2 id="pc-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Band width</h2>
+                <dl class="kv" style="margin: 0">
+                  <div><dt class="muted" style="font-size: 15px">Current</dt><dd class="mono" style="margin: 0">{{ cur }} ticks</dd></div>
+                  <div><dt class="muted" style="font-size: 15px">Proposed</dt><dd class="mono" style="margin: 0; font-weight: 700">{{ prop }} ticks</dd></div>
+                  <div><dt class="muted" style="font-size: 15px">Limit</dt><dd class="mono" style="margin: 0">400 ticks</dd></div>
+                  <div><dt class="muted" style="font-size: 15px"><a class="term" href="#terms" onClick="{{ openTerms }}">Headroom</a> after</dt><dd class="mono" style="margin: 0">{{ room }} ticks</dd></div>
+                </dl>
+                <div aria-hidden="true" style="height: 8px; background: #2C4A43; position: relative; margin: 6px 0">
+                  <div style="position: absolute; inset: 0; background: #93AFA5; transform-origin: left; transform: scaleX({{ curPct }})"></div>
+                  <div style="position: absolute; top: -6px; bottom: -6px; width: 3px; background: #E8F1EC; left: {{ propLeft }}"></div>
+                </div>
+                <div class="muted" style="display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 15px">
+                  <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 12px; height: 8px; background: #93AFA5"></span>Current {{ cur }}</span>
+                  <span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 3px; height: 14px; background: #E8F1EC"></span>Proposed {{ prop }}</span>
+                  <span>Bar end: the 400-tick limit</span>
+                </div>
+                <p class="muted" style="margin: 0">About {{ curPm }} now, {{ propPm }} after (1 tick ≈ 0.01% of price). Inside the mandate, so the agent applies it at the next block once you confirm.</p>
+                <sc-if value="{{ bandButtons }}" hint-placeholder-val="{{ true }}">
+                  <div style="display: flex; flex-wrap: wrap; gap: 12px">
+                    <button class="btn-primary" type="button" disabled="{{ working }}" aria-busy="{{ workingAttr }}" onClick="{{ confirm }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 20px; border: 0; background: {{ confirmBg }}; color: {{ confirmFg }}; cursor: pointer">{{ confirmLabel }}</button>
+                    <button class="btn-outline" type="button" disabled="{{ working }}" onClick="{{ reject }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 20px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer">Reject</button>
+                  </div>
+                  <p class="muted keys" style="margin: 0; font-size: 15px">With focus in this card: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> confirm · <kbd>Esc</kbd> reject</p>
+                </sc-if>
+                <sc-if value="{{ bandResult }}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px">
+                    <p role="status" style="margin: 0; font-weight: 700">{{ bandResult }}</p>
+                    <sc-if value="{{ canUndo }}" hint-placeholder-val="{{ false }}">
+                      <button class="btn-outline" type="button" onClick="{{ undo }}" style="font: 700 15px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 14px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer">{{ undoLabel }}</button>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </article>
+            </sc-if>
+
+            <sc-if value="{{ cardOwner }}" hint-placeholder-val="{{ false }}">
+              <article class="rise" aria-labelledby="po-h" style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+                <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px">
+                  <h2 id="po-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Width limit</h2>
+                  <span class="muted" style="font-size: 15px">Mandate change · needs the owner wallet's signature</span>
+                </div>
+                <dl class="kv" style="margin: 0">
+                  <div><dt class="muted" style="font-size: 15px">Current</dt><dd class="mono" style="margin: 0">400 ticks</dd></div>
+                  <div><dt class="muted" style="font-size: 15px">Proposed</dt><dd class="mono" style="margin: 0; font-weight: 700">600 ticks</dd></div>
+                  <div><dt class="muted" style="font-size: 15px">Limit</dt><dd class="mono" style="margin: 0">set by the owner</dd></div>
+                  <div><dt class="muted" style="font-size: 15px">Band now</dt><dd class="mono" style="margin: 0">200 ticks</dd></div>
+                </dl>
+                <p class="muted" style="margin: 0">The vault checks the new mandate on chain. The agent can't widen past 400 ticks until the transaction lands. To go back, propose 400 the same way.</p>
+                <sc-if value="{{ ownerButton }}" hint-placeholder-val="{{ true }}">
+                  <button class="btn-primary" type="button" disabled="{{ waiting }}" aria-busy="{{ waitingAttr }}" onClick="{{ sign }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 20px; border: 0; background: {{ signBg }}; color: {{ signFg }}; cursor: pointer; align-self: flex-start">{{ signLabel }}</button>
+                </sc-if>
+                <sc-if value="{{ sent }}" hint-placeholder-val="{{ false }}">
+                  <div role="status" style="display: flex; flex-direction: column; gap: 4px">
+                    <p style="margin: 0; font-weight: 700">Sent. The console updates when the chain event lands.</p>
+                    <p style="margin: 0"><a class="mono" href="#" style="font-size: 15px">tx 0x5e7a…d93c on Blockscout</a> <button class="copy" type="button" aria-label="Copy transaction hash" onClick="{{ copyTx }}">{{ copyTxLabel }}</button></p>
+                  </div>
+                </sc-if>
+              </article>
+            </sc-if>
+
+            <sc-if value="{{ cardRefused }}" hint-placeholder-val="{{ false }}">
+              <article class="rise" aria-labelledby="pr-h" style="background: #173A32; padding: 24px; display: flex; flex-direction: column; gap: 12px">
+                <h2 id="pr-h" class="disp" style="margin: 0; font-size: 22px; line-height: 1.2">Can't propose that</h2>
+                <p style="margin: 0">A range 5% wide is over the mandate's 4% limit (400 ticks), so the vault would reject it. Nothing was proposed.</p>
+                <button class="btn-outline" type="button" onClick="{{ useMax }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 18px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer; align-self: flex-start">Propose 400 ticks, the widest allowed</button>
+              </article>
+            </sc-if>
+          </li>
+        </sc-if>
+        <sc-if value="{{ sending }}" hint-placeholder-val="{{ false }}">
+          <li aria-label="Waiting for a reply" style="display: flex; flex-direction: column; gap: 10px; max-width: 720px">
+            <span class="mono muted" style="font-size: 15px">Agent</span>
+            <div style="height: 16px; width: 90%; background: #143530"></div>
+            <div style="height: 16px; width: 70%; background: #143530"></div>
+          </li>
+        </sc-if>
+      </ol>
+
+      <sc-if value="{{ chatDown }}" hint-placeholder-val="{{ false }}">
+        <p role="alert" style="margin: 0; font-weight: 700">Chat is unavailable. The width control above and the vault still work. <a href="Vault.dc.html" style="font-weight: 400">Open the vault</a> <button class="btn-outline" type="button" onClick="{{ retry }}" style="font: 700 15px 'Atkinson Hyperlegible Next', sans-serif; min-height: 44px; padding: 0 14px; margin-left: 8px; border: 1.5px solid #93AFA5; background: transparent; color: #E8F1EC; cursor: pointer">Retry</button></p>
+      </sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+          <span class="muted" style="font-size: 15px; margin-right: 4px">Try</span>
+          <sc-for list="{{ examples }}" as="x" hint-placeholder-count="3">
+            <button class="chip" type="button" onClick="{{ x.pick }}">{{ x.t }}</button>
+          </sc-for>
+        </div>
+        <form onSubmit="{{ send }}" style="display: flex; gap: 12px; flex-wrap: wrap">
+          <input id="msg" type="text" aria-label="Message to the agent" aria-describedby="keys" placeholder="Ask about the position or propose a change" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onMsgKey }}" disabled="{{ sending }}" style="flex: 1 1 320px; min-height: 48px; box-sizing: border-box; padding: 0 16px; background: #0E2A24; color: #E8F1EC; border: 1.5px solid #93AFA5; font: 16px 'Atkinson Hyperlegible Next', sans-serif">
+          <button class="btn-primary" type="submit" disabled="{{ sending }}" style="font: 700 16px 'Atkinson Hyperlegible Next', sans-serif; min-height: 48px; padding: 0 24px; border: 0; background: {{ sendBg }}; color: {{ sendFg }}; cursor: pointer">{{ sendLabel }}</button>
+        </form>
+        <p id="keys" class="muted keys" style="margin: 0; font-size: 15px"><kbd>/</kbd> jump to chat · <kbd>Enter</kbd> send · <kbd>Esc</kbd> clear · <kbd>Shift</kbd>+<kbd>Up</kbd>/<kbd>Down</kbd> in the width box steps 100 ticks (the buttons step 20)</p>
+        <p class="muted" style="margin: 0; font-size: 15px">The agent reads state and proposes. Nothing moves funds without your confirm or the owner's signature.</p>
+      </div>
+    </section>
+    <details id="terms" open="{{ termsOpen }}" style="max-width: 880px">
+      <summary><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>What the terms on this page mean</summary>
+      <dl class="gloss">
+          <dt>Band</dt><dd>The price range our liquidity covers, written as $low–$high per WBTC.</dd>
+          <dt>Tick</dt><dd>The pool’s price step, about 0.01% of price. 200 ticks is a band about 2% wide.</dd>
+          <dt>Headroom</dt><dd>How much wider the band can go before it hits the mandate limit.</dd>
+          <dt>Mandate</dt><dd>The limits the vault contract enforces on chain. Only the owner wallet can change them.</dd>
+          <dt>Recentre</dt><dd>Moving the band back around the price after the price leaves it.</dd>
+      </dl>
+    </details>
+  </main>
+  <footer class="muted" style="max-width: 1440px; margin: 0 auto; box-sizing: border-box; padding: 24px clamp(16px, 5vw, 80px) 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 15px; border-top: 1px solid #2C4A43">
+    <span>Vault and pool on HashKey Chain mainnet (177). HSP payments on QA testnet. <a href="Home.dc.html#how">How Bathom works</a></span>
+    <span class="mono" style="font-size: 13px">build d809519</span>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cardState":{"editor":"enum","options":["confirm","working","confirmed","rejected","owner signature","waiting for wallet","sent","refused","sending","chat unavailable"],"default":"confirm"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var self = this;
+    var st = this.state || {};
+    var m = st.m || (this.props.cardState ?? 'confirm');
+    var band = ['confirm', 'working', 'confirmed', 'rejected'].indexOf(m) >= 0;
+    var owner = ['owner signature', 'waiting for wallet', 'sent'].indexOf(m) >= 0;
+    var LIMIT = 400;
+    var cur = st.cur ?? 200, prop = st.prop ?? 300;
+    var pm = function (ticks) { return '±' + (ticks / 200).toFixed(1) + '%'; };
+    var w = st.w ?? cur;
+    var clampW = function (v) { return Math.max(20, Math.min(LIMIT, Math.round(v / 20) * 20)); };
+    var on = function (busy) { return busy ? ['#2C4A43', '#93AFA5'] : ['#FF8370', '#0E2A24']; };
+    var working = m === 'working', waiting = m === 'waiting for wallet', sending = m === 'sending';
+    var cb = on(working), sb = on(waiting), nb = on(sending);
+    var propose = function (ticks, ask, reply) { self.setState({ m: 'confirm', prop: ticks, ask: ask, reply: reply }); };
+    var defAsk = owner ? 'Raise the width limit to 600 ticks.' : m === 'refused' ? 'Set the range to 5% wide.' : 'Widen the band to ±1.5%.';
+    var defReply = owner ? 'That changes the vault mandate, so the owner wallet has to sign it. Here is the change.'
+      : m === 'refused' ? 'I can’t propose that. The vault would reject it.'
+      : 'Widening from ±1.0% to ±1.5% would use 75% of your width limit and cut depth near the price by about a third. Confirm?';
+    var flash = function (key) { self.setState({ copied: key }); setTimeout(function () { self.setState({ copied: '' }); }, 1500); };
+    var focusMsg = function () { var i = document.getElementById('msg'); if (i) i.focus(); };
+    var me = this;
+    return {
+      termsOpen: !!(this.state && this.state.terms),
+      openTerms: function () { me.setState({ terms: false }); setTimeout(function () { me.setState({ terms: true }); }, 0); },
+      wChanged: w !== cur,
+      pending: m === 'confirm' || m === 'working' || m === 'owner signature' || m === 'waiting for wallet',
+      noPending: !(m === 'confirm' || m === 'working' || m === 'owner signature' || m === 'waiting for wallet'),
+      onWKey: function (e) { if (e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); self.setState({ w: clampW(w + (e.key === 'ArrowUp' ? 100 : -100)), wMsg: '' }); } },
+      ask: st.ask || defAsk,
+      replied: !sending && m !== 'chat unavailable',
+      reply: st.reply || defReply,
+      cardBand: band, cardOwner: owner, cardRefused: m === 'refused',
+      cur: cur, prop: prop, room: LIMIT - prop, curPm: pm(cur), propPm: pm(prop),
+      curPct: cur / LIMIT, propLeft: 'calc(' + (prop / LIMIT * 100) + '% - 1.5px)',
+      bandButtons: m === 'confirm' || working,
+      working: working, workingAttr: String(working),
+      confirmLabel: working ? 'Working...' : 'Confirm ' + prop + ' ticks',
+      confirmBg: cb[0], confirmFg: cb[1],
+      bandResult: m === 'confirmed' ? 'Confirmed. The agent picks it up at the next block.' : m === 'rejected' ? 'Rejected. Nothing changed.' : '',
+      canUndo: m === 'confirmed',
+      undoLabel: 'Undo: propose ' + cur + ' ticks again',
+      undo: function () { propose(cur, 'Put the band back to ' + cur + ' ticks.', 'Back to ' + cur + ' ticks is inside the mandate. Here is the change.'); self.setState({ cur: prop, w: prop }); },
+      confirm: function () { self.setState({ m: 'working' }); setTimeout(function () { self.setState({ m: 'confirmed' }); }, 900); },
+      reject: function () { self.setState({ m: 'rejected' }); },
+      useMax: function () { propose(LIMIT, 'Then use the widest band allowed.', '400 ticks is the most the mandate allows, about ±2.0% of price. Here is the change.'); },
+      ownerButton: m !== 'sent', waiting: waiting, waitingAttr: String(waiting),
+      signLabel: waiting ? 'Waiting for wallet...' : 'Sign with the owner wallet',
+      signBg: sb[0], signFg: sb[1],
+      sign: function () { self.setState({ m: 'waiting for wallet' }); setTimeout(function () { self.setState({ m: 'sent' }); }, 1400); },
+      sent: m === 'sent',
+      copyTxLabel: st.copied === 'tx' ? 'Copied' : 'Copy',
+      copyTx: function () { flash('tx'); },
+      w: w,
+      decOff: w <= 20, incOff: w >= LIMIT,
+      dec: function () { self.setState({ w: clampW(w - 20), wMsg: '' }); },
+      inc: function () { self.setState({ w: clampW(w + 20), wMsg: '' }); },
+      onW: function (e) {
+        var v = Number(e.target.value) || 20;
+        self.setState({ w: clampW(v), wMsg: v > LIMIT ? 'Capped at 400, the mandate limit. A wider limit needs the owner: ask in chat.' : '' });
+      },
+      wHelp: st.wMsg || ('About ' + pm(w) + ' of price · limit 400 · ' + (LIMIT - w) + ' ticks of headroom' + (w === cur ? ' · this is the band now' : '')),
+      proposeOff: w === cur || band && m === 'confirm' && w === prop,
+      proposeLabel: 'Propose ' + w + ' ticks',
+      propose: function (e) { e.preventDefault(); propose(w, 'Set the band width to ' + w + ' ticks.', 'Inside the mandate. Here is the change.'); },
+      sending: sending, chatDown: m === 'chat unavailable',
+      onCardKey: function (e) {
+        if (m !== 'confirm') return;
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); self.setState({ m: 'working' }); setTimeout(function () { self.setState({ m: 'confirmed' }); }, 900); }
+        else if (e.key === 'Escape') self.setState({ m: 'rejected' });
+      },
+      retry: function () { self.setState({ m: 'confirm' }); },
+      sendLabel: sending ? 'Sending...' : 'Send', sendBg: nb[0], sendFg: nb[1],
+      draft: st.draft ?? '',
+      onDraft: function (e) { self.setState({ draft: e.target.value }); },
+      onMsgKey: function (e) { if (e.key === 'Escape') self.setState({ draft: '' }); },
+      onKey: function (e) {
+        var tag = e.target && e.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.key === '/') { e.preventDefault(); focusMsg(); }
+
+      },
+      send: function (e) {
+        e.preventDefault();
+        var text = (st.draft || '').trim();
+        if (!text) return;
+        self.setState({ m: 'sending', ask: text, draft: '' });
+        setTimeout(function () { self.setState({ m: 'confirm', prop: 300, reply: 'Widening to ±1.5% would use 75% of your width limit and cut depth near the price by about a third. Confirm?' }); }, 900);
+      },
+      examples: ['Why did you recentre at 14:52?', 'Widen the band to ±1.5%', 'What does the mandate allow?'].map(function (t) {
+        return { t: t, pick: function () { self.setState({ draft: t }); focusMsg(); } };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>
