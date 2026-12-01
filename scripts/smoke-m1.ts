@@ -12,7 +12,8 @@ const base = process.argv[2] ?? 'https://bathom-web.onrender.com';
 const vault = env.VAULT_ADDRESS as Address;
 const db = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 const client = getClient();
-const MAX_HEARTBEAT_S = 30;
+// The pay-agent writes once a minute between hours, so 30 s only holds for the mm-agent.
+const MAX_HEARTBEAT_S = { 'mm-agent': 30, 'pay-agent': 90 };
 
 const checks: [string, () => Promise<string>][] = [
   [
@@ -59,16 +60,16 @@ const checks: [string, () => Promise<string>][] = [
     },
   ],
   [
-    `heartbeats under ${MAX_HEARTBEAT_S} s`,
+    'heartbeats fresh (mm 30 s, pay 90 s)',
     async () => {
       const { data, error } = await db.from('heartbeats').select('agent, ts');
       if (error) throw new Error(error.message);
-      const ages = ['mm-agent', 'pay-agent'].map((agent) => {
+      const ages = (['mm-agent', 'pay-agent'] as const).map((agent) => {
         const row = data.find((r) => r.agent === agent);
         return [agent, row ? (Date.now() - Date.parse(row.ts)) / 1000 : Infinity] as const;
       });
       const text = ages.map(([a, s]) => `${a} ${s.toFixed(0)} s`).join(', ');
-      if (ages.some(([, s]) => s > MAX_HEARTBEAT_S)) throw new Error(text);
+      if (ages.some(([a, s]) => s > MAX_HEARTBEAT_S[a])) throw new Error(text);
       return text;
     },
   ],

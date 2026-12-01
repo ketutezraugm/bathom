@@ -1,0 +1,46 @@
+name: Production smoke
+
+# T48: the public e2e against the live site, plus agent and report freshness. A failed run emails the owner.
+on:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Site to test
+        default: https://bathom-web.onrender.com
+  schedule:
+    - cron: '17 * * * *' # hourly; the 12-03..12-06 judging window needs it
+
+env:
+  BASE_URL: ${{ inputs.base_url || 'https://bathom-web.onrender.com' }}
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -w apps/web
+
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health, heartbeats and the latest hour report
+        run: |
+          node --input-type=module -e "
+          const get = async (p) => { const r = await fetch(process.env.BASE_URL + p); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); };
+          const h = await get('/health');
+          // The pay-agent goes quiet while it meters an hour (replay plus HSP polling), so it gets 15 min.
+          const limits = { 'mm-agent': 120, 'pay-agent': 900 };
+          const bad = Object.entries(limits).filter(([a, s]) => h.heartbeats[a] == null || h.heartbeats[a] > s);
+          const [latest] = await get('/api/reports');
+          const ageH = latest ? (Date.now() - Date.parse(latest.hour_start)) / 3.6e6 : Infinity;
+          console.log(JSON.stringify({ commit: h.commit, db: h.db, heartbeats: h.heartbeats, latestHour: latest?.hour_start ?? null }));
+          if (!h.db) throw new Error('database down');
+          if (bad.length) throw new Error('stale heartbeats: ' + bad.map(([a]) => a).join(', '));
+          if (ageH > 2) throw new Error('latest hour report is ' + ageH.toFixed(1) + ' h old');
+          "
