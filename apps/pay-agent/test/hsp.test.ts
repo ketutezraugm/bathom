@@ -92,6 +92,25 @@ describe('runHspFlow', () => {
     expect(clock).toBe(30_000);
   });
 
+  it('polls on a fresh session each time when it owns the connection', async () => {
+    let n = 0;
+    mock.handlers.query_payment = () => ({
+      status: ++n < 3 ? 'payment-included' : 'payment-safe',
+    });
+    const opened: HspClient[] = [];
+    const connect = async () => {
+      const c = await connectHsp(mock.url);
+      const close = vi.fn(() => c.close());
+      opened.push({ ...c, callTool: c.callTool.bind(c), close });
+      return opened.at(-1) as HspClient;
+    };
+    const { now, sleep } = deps();
+    const out = await runHspFlow(ctx, memoryJournal(), { now, sleep, connect });
+    expect(out.outcome).toBe('payment-safe');
+    expect(opened).toHaveLength(4); // the flow's own session plus one per query_payment
+    for (const c of opened) expect(c.close).toHaveBeenCalledOnce();
+  });
+
   it('times out after 10 minutes of pending', async () => {
     mock.handlers.query_payment = () => ({ status: 'payment-processing' });
     const out = await runHspFlow(ctx, memoryJournal(), deps());

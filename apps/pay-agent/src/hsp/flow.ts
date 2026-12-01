@@ -18,6 +18,8 @@ import {
 
 export interface HspDeps {
   client?: HspClient;
+  /** Opens a session; the default is the live server. Unused when `client` is given. */
+  connect?: () => Promise<HspClient>;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
   /** Payer balance in raw token units; the flow aborts before signing when it is short. Skipped when absent. */
@@ -87,9 +89,10 @@ export async function runHspFlow(
   deps: HspDeps = {},
 ): Promise<HspOutcome> {
   let client = deps.client;
+  const connect = deps.connect ?? (() => connectHsp());
   try {
-    client ??= await connectHsp();
-    return await run(client, ctx, journal, deps);
+    client ??= await connect();
+    return await run(client, ctx, journal, deps, deps.client ? undefined : connect);
   } catch (e) {
     if (e instanceof HspBlocked) return { outcome: 'blocked', statusReason: 'not allowlisted' };
     throw e;
@@ -103,6 +106,7 @@ async function run(
   ctx: HspCtx,
   journal: Journal,
   deps: HspDeps,
+  fresh?: () => Promise<HspClient>,
 ): Promise<HspOutcome> {
   const now = deps.now ?? Date.now;
   const sleep = deps.sleep ?? ((ms) => new Promise<void>((r) => setTimeout(r, ms)));
@@ -176,7 +180,7 @@ async function run(
       }
     }
   }
-  return poll(client, ids, now, sleep, save);
+  return poll(fresh ? (q) => once(fresh, q) : (q) => q(client), ids, now, sleep, save);
 }
 
 type ChainConfig = z.infer<typeof chainConfigSchema>;
@@ -239,8 +243,22 @@ function createOrder(client: HspClient, ctx: HspCtx, nowMs: number, net: Net, to
   );
 }
 
+type QueryReply = z.infer<typeof queryPaymentSchema>;
+type Query = (q: (c: HspClient) => Promise<QueryReply>) => Promise<QueryReply>;
+
+async function once<T>(connect: () => Promise<HspClient>, f: (c: HspClient) => Promise<T>) {
+  const c = await connect();
+  try {
+    return await f(c);
+  } finally {
+    await c.close();
+  }
+}
+
+// The live server kept answering payment-included on one session after the payment was safe (12-02),
+// so each poll gets its own session when the flow owns the connection.
 async function poll(
-  client: HspClient,
+  query: Query,
   ids: Ids,
   now: () => number,
   sleep: (ms: number) => Promise<void>,
@@ -248,14 +266,16 @@ async function poll(
 ): Promise<HspOutcome> {
   const start = now();
   for (;;) {
-    const q = await client.callTool(
-      'query_payment',
-      {
-        flow_id: ids.flowId,
-        payment_request_id: ids.paymentRequestId,
-        expected_merchant_name: MERCHANT_NAME,
-      },
-      queryPaymentSchema,
+    const q = await query((c) =>
+      c.callTool(
+        'query_payment',
+        {
+          flow_id: ids.flowId,
+          payment_request_id: ids.paymentRequestId,
+          expected_merchant_name: MERCHANT_NAME,
+        },
+        queryPaymentSchema,
+      ),
     );
     await save('submitted', ids, q.status);
     if (SUCCESS.has(q.status))
