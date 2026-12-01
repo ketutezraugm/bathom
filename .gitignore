@@ -7,3 +7,7 @@ journal.json
 .next/
 *.tsbuildinfo
 supabase/.temp/
+
+# Playwright
+test-results/
+playwright-report/
