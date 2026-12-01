@@ -1,121 +1,212 @@
 'use client';
 
 import { hashkey } from '@bathom/shared';
-import { useState } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import type { Address, Hex, WalletClient } from 'viem';
 import vaultAbi from '../../../../../packages/shared/src/abi/BathomVault.json';
+import CopyHash from '../../CopyHash';
+import ui from '../../ui.module.css';
 import { connect, txUrl } from '../chat/wallet';
 import s from './vault.module.css';
 
-type Wallet = { client: WalletClient; account: Address };
-type Props = { vault: Address; owner: Address; paused: boolean; tripData: Hex; tripLink: string };
+type Fn = 'pause' | 'unpause' | 'trip';
+type Step = Fn | 'connect' | 'switch';
+type Wallet = { client: WalletClient; account: Address; chainId: number };
+type Vault = { vault: Address; owner: Address; paused: boolean; tripData: Hex; tripLink: string };
+type Ctx = Vault & {
+  wallet: Wallet | null;
+  busy: Step | null;
+  sent: { fn: Fn; hash: string } | null;
+  error: { step: Step; message: string } | null;
+  wrongNet: boolean;
+  connectWallet: () => void;
+  switchNet: () => void;
+  run: (fn: Fn) => void;
+};
 
-export default function Controls({ vault, owner, paused, tripData, tripLink }: Props) {
+const VaultContext = createContext<Ctx | null>(null);
+function useVault() {
+  const c = useContext(VaultContext);
+  if (!c) throw new Error('Vault controls need <VaultWallet>');
+  return c;
+}
+
+const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+// The page is read on the server, so it shows the new state only after a reload.
+const sentText: Record<Fn, string> = {
+  pause:
+    'Pause sent. Once it confirms, the liquidity is back in the vault and the agent makes no changes. Reload to see the new state.',
+  unpause:
+    'Unpause sent. Once it confirms, the agent resumes at the next block. Reload to see the new state.',
+  trip: 'trip() sent. If value is below the stop-loss line, it pulls the liquidity out. Reload to see the new state.',
+};
+
+/** One wallet connection shared by the Owner controls and Stop-loss panels. */
+export function VaultWallet({ children, ...v }: Vault & { children: ReactNode }) {
   const [wallet, setWallet] = useState<Wallet | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [hash, setHash] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<Step | null>(null);
+  const [sent, setSent] = useState<Ctx['sent']>(null);
+  const [error, setError] = useState<Ctx['error']>(null);
 
-  async function run(fn: 'pause' | 'unpause' | 'trip') {
-    if (!wallet) return;
-    setBusy(fn);
+  async function guard(step: Step, work: () => Promise<void>) {
+    setBusy(step);
     setError(null);
     try {
-      setHash(
-        await wallet.client.writeContract({
-          address: vault,
-          abi: vaultAbi,
-          functionName: fn,
-          account: wallet.account,
-          chain: hashkey,
-        }),
-      );
+      await work();
     } catch (e) {
-      setError((e as Error).message);
+      setError({ step, message: (e as Error).message });
     } finally {
       setBusy(null);
     }
   }
 
-  async function connectWallet() {
-    setBusy('connect');
-    setError(null);
-    try {
-      setWallet(await connect());
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(null);
-    }
-  }
+  const connectWallet = () =>
+    guard('connect', async () => {
+      const w = await connect();
+      setWallet({ ...w, chainId: await w.client.getChainId() });
+    });
 
-  const ownerBlock = !wallet
-    ? 'Connect the owner wallet first.'
-    : wallet.account.toLowerCase() !== owner.toLowerCase()
-      ? 'The connected account is not the vault owner.'
-      : null;
-  const pauseReason = ownerBlock ?? (paused ? 'The vault is already paused.' : null);
-  const unpauseReason = ownerBlock ?? (paused ? null : 'The vault is not paused.');
+  const switchNet = () =>
+    guard('switch', async () => {
+      if (!wallet) return;
+      try {
+        await wallet.client.switchChain({ id: hashkey.id });
+      } catch {
+        await wallet.client.addChain({ chain: hashkey }); // the wallet did not know chain 177
+      }
+      setWallet({ ...wallet, chainId: await wallet.client.getChainId() });
+    });
 
-  const ownerButton = (fn: 'pause' | 'unpause', label: string, reason: string | null) => (
-    <div>
-      <button
-        className={s.button}
-        disabled={!!reason || busy !== null}
-        onClick={() => run(fn)}
-        aria-describedby={`${fn}-why`}
-      >
-        {busy === fn ? 'Waiting for wallet...' : label}
-      </button>
-      <div id={`${fn}-why`} className={s.muted}>
-        {reason}
-      </div>
-    </div>
-  );
+  const run = (fn: Fn) =>
+    guard(fn, async () => {
+      if (!wallet) return;
+      const hash = await wallet.client.writeContract({
+        address: v.vault,
+        abi: vaultAbi,
+        functionName: fn,
+        account: wallet.account,
+        chain: hashkey,
+      });
+      setSent({ fn, hash });
+    });
 
+  const wrongNet = !!wallet && wallet.chainId !== hashkey.id;
   return (
-    <section className={s.card}>
-      <h2>Owner controls</h2>
-      <div className={s.row}>
-        <button className={s.button} disabled={!!wallet || busy !== null} onClick={connectWallet}>
+    <VaultContext.Provider
+      value={{ ...v, wallet, busy, sent, error, wrongNet, connectWallet, switchNet, run }}
+    >
+      {children}
+    </VaultContext.Provider>
+  );
+}
+
+/** Result of the last transaction and any wallet error, for the panel that owns it. */
+function Outcome({ trip = false }: { trip?: boolean }) {
+  const { sent, error } = useVault();
+  return (
+    <>
+      {sent && (sent.fn === 'trip') === trip && (
+        <p role="status">
+          {sentText[sent.fn]}{' '}
+          <a className={ui.mono} href={txUrl(sent.hash)} target="_blank" rel="noreferrer">
+            tx {short(sent.hash)}
+          </a>
+          <CopyHash value={sent.hash} label="transaction hash" />
+        </p>
+      )}
+      {error && (error.step === 'trip') === trip && <p role="alert">{error.message}</p>}
+    </>
+  );
+}
+
+export function OwnerControls() {
+  const { wallet, owner, paused, busy, wrongNet, connectWallet, switchNet, run } = useVault();
+  const isOwner = !!wallet && wallet.account.toLowerCase() === owner.toLowerCase();
+  const block = !wallet
+    ? 'Connect the owner wallet first.'
+    : wrongNet
+      ? 'Switch the wallet to HashKey Chain (177) first.'
+      : !isOwner
+        ? 'The connected account is not the vault owner.'
+        : null;
+  const fn = paused ? 'unpause' : 'pause';
+  const off = !!block || busy !== null;
+  return (
+    <section className={`${ui.panel} ${s.panel}`} aria-labelledby="own-h">
+      <h2 id="own-h">Owner controls</h2>
+      <p>
+        Pause pulls the liquidity out of the pool into the vault and stops the agent. Unpause lets
+        the agent deploy it again and resets the stop-loss high to today’s value. Both need the
+        owner wallet.
+      </p>
+      <div className={s.actions}>
+        <button
+          type="button"
+          className={wallet ? ui.outline : ui.primary}
+          disabled={!!wallet || busy !== null}
+          onClick={connectWallet}
+        >
           {wallet
-            ? `Connected ${wallet.account.slice(0, 8)}...`
+            ? `Connected ${short(wallet.account)}`
             : busy === 'connect'
               ? 'Connecting...'
               : 'Connect wallet'}
         </button>
-        {ownerButton('pause', 'Pause', pauseReason)}
-        {ownerButton('unpause', 'Unpause', unpauseReason)}
+        <button
+          type="button"
+          className={off ? ui.outline : ui.primary}
+          disabled={off}
+          aria-describedby="ctl-why"
+          onClick={() => run(fn)}
+        >
+          {busy === fn ? 'Waiting for wallet...' : paused ? 'Unpause' : 'Pause'}
+        </button>
       </div>
-      <h3>Stop-loss</h3>
-      <p className={s.muted}>
-        Anyone can call <code>trip()</code>. It only works once value is below the stop-loss
-        threshold.
+      <p id="ctl-why" className={`${ui.muted} ${ui.stamp}`}>
+        {block}
       </p>
-      {wallet ? (
-        <div>
-          <button className={s.button} disabled={busy !== null} onClick={() => run('trip')}>
-            {busy === 'trip' ? 'Waiting for wallet...' : 'Call trip()'}
+      {wallet && !wrongNet && !isOwner && (
+        <p role="alert" className={s.strong}>
+          The connected account ({short(wallet.account)}) is not the vault owner. Switch to{' '}
+          {short(owner)} in your wallet, then connect again.
+        </p>
+      )}
+      {wrongNet && (
+        <div role="alert" className={s.alertRow}>
+          <p>Your wallet is on chain {wallet?.chainId}. The vault is on HashKey Chain (177).</p>
+          <button type="button" className={ui.outline} disabled={busy !== null} onClick={switchNet}>
+            {busy === 'switch' ? 'Waiting for wallet...' : 'Switch to HashKey Chain (177)'}
           </button>
         </div>
+      )}
+      <Outcome />
+    </section>
+  );
+}
+
+export function TripControl() {
+  const { wallet, busy, wrongNet, tripData, tripLink, run } = useVault();
+  return (
+    <>
+      {wallet ? (
+        <button
+          type="button"
+          className={`${ui.outline} ${s.fit}`}
+          disabled={busy !== null || wrongNet}
+          onClick={() => run('trip')}
+        >
+          {busy === 'trip' ? 'Waiting for wallet...' : 'Call trip()'}
+        </button>
       ) : (
-        <div className={s.muted}>
-          No wallet connected. Calldata for <code>trip()</code>:{' '}
-          <span className={s.mono}>{tripData}</span>.{' '}
+        <p>
+          No wallet connected. Calldata for <span className={s.code}>trip()</span>:{' '}
+          <CopyHash value={tripData} label="trip() calldata" />.{' '}
           <a href={tripLink} target="_blank" rel="noreferrer">
             Open the write tab on Blockscout
           </a>
-        </div>
-      )}
-      {hash && (
-        <p>
-          Submitted:{' '}
-          <a href={txUrl(hash)} target="_blank" rel="noreferrer" className={s.mono}>
-            {hash}
-          </a>
         </p>
       )}
-      {error && <p role="alert">{error}</p>}
-    </section>
+      <Outcome trip />
+    </>
   );
 }

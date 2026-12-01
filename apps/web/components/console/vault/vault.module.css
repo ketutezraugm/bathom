@@ -1,53 +1,164 @@
-.grid {
-  display: grid;
-  gap: var(--space-3);
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
 }
-.card {
-  background: var(--color-surface);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-  display: grid;
+.titleBlock,
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.titleBlock {
   gap: var(--space-2);
 }
-.muted {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+.meta {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  color: var(--color-muted);
 }
-.mono {
-  font-family: var(--font-family-mono);
-  word-break: break-all;
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-ink);
+  font-weight: 700;
+}
+.dot {
+  width: var(--size-dot);
+  height: var(--size-dot);
+  background: var(--color-primary);
+}
+.paused .dot {
+  background: var(--color-muted);
+}
+.sectionTitle {
+  font: 700 var(--text-sm) var(--font-text);
+  font-stretch: normal;
+  letter-spacing: normal;
+}
+.noPos {
+  margin: 0;
+  font: 700 var(--text-h3) var(--font-display);
+  font-stretch: var(--stretch-display);
+  letter-spacing: var(--tracking-display);
+  line-height: 1.2;
+}
+.strong {
+  margin: 0;
+  font-weight: 700;
+}
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5);
+}
+.panel h2 {
+  margin: 0;
+}
+.panel p {
+  margin: 0;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+}
+.alertRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+.alertRow p {
+  font-weight: 700;
+}
+.table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.table th,
+.table td {
+  padding: var(--space-3) 0;
+}
+.table thead th {
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-muted);
+  text-align: right;
+}
+.table thead th:first-child,
+.table tbody th {
+  text-align: left;
+}
+.table tbody th {
+  font-weight: 400;
+}
+.table tbody tr {
+  border-top: var(--border-rule) solid var(--color-line);
+}
+.table td {
+  text-align: right;
+  font: var(--text-sm) var(--font-mono);
+}
+.bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.barHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+.barHead > span:first-child {
+  font-weight: 700;
 }
 .track {
-  height: var(--space-2);
-  background: var(--color-placeholder);
-  border-radius: var(--radius-sm);
+  height: var(--size-dot);
+  background: var(--color-line);
+  position: relative;
   overflow: hidden;
 }
 .fill {
-  height: 100%;
-  background: var(--color-accent);
+  position: absolute;
+  inset: 0;
+  background: var(--color-ink);
+  transform-origin: left;
+  transition: transform var(--duration-quick) var(--ease-out);
 }
-.row {
+.figureBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.code {
+  font: var(--text-sm) var(--font-mono);
+  color: var(--color-ink);
+}
+.fit {
+  align-self: flex-start;
+}
+.band {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
 }
-.button {
-  font: inherit;
-  padding: var(--space-2) var(--space-3);
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-text);
-  cursor: pointer;
-  transition: background var(--duration-fast);
+
+@media (max-width: 56.25em) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
-.button:hover:not(:disabled) {
-  background: var(--color-placeholder);
-}
-.button:disabled {
-  color: var(--color-text-muted);
-  cursor: not-allowed;
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
 }
