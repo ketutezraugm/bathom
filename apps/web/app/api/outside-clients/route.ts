@@ -21,14 +21,15 @@ async function load() {
       String(r.meter_uid).toLowerCase(),
     ),
   );
-  const hash = must(
-    await db()
-      .from('terms_history')
-      .select('terms_hash')
-      .order('first_seen', { ascending: false })
-      .limit(1)
-      .single(),
-  ).terms_hash.toLowerCase();
+  const latest = await db()
+    .from('terms_history')
+    .select('terms_hash')
+    .order('first_seen', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (latest.error) throw new Error(latest.error.message);
+  if (!latest.data) return []; // no terms published yet, so no client can have metered us
+  const hash = String(latest.data.terms_hash).toLowerCase();
 
   const client = getClient();
   const head = await client.getBlockNumber();
