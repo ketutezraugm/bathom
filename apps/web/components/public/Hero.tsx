@@ -1,6 +1,7 @@
 import { sqrtRatioAtTick, sqrtX96ToPrice } from '@bathom/meter';
 import { z } from 'zod';
 import type { Report, Snapshot } from '../../lib/data';
+import SampleTag from './SampleTag';
 import { Term } from '../Glossary';
 import ui from '../ui.module.css';
 import { hourRange, num, paymentWords, usd, usdc } from './format';
@@ -26,9 +27,10 @@ type Props = {
   reports: Report[] | null;
   reportsFailed: boolean;
   health: Health | null;
+  sample?: boolean;
 };
 
-export default function Hero({ pool, poolFailed, reports, reportsFailed, health }: Props) {
+export default function Hero({ pool, poolFailed, reports, reportsFailed, health, sample }: Props) {
   const last = reports?.[0];
   const fig = last
     ? `${num(last.blocks_in_band)} / ${num(last.blocks_total)}`
@@ -89,6 +91,7 @@ export default function Hero({ pool, poolFailed, reports, reportsFailed, health 
         <p className={s.proof}>
           <span className={s.proofFig}>{fig}</span>
           <span className={s.proofNote}>{note}</span>
+          {sample && <SampleTag />}
         </p>
         <div className={s.actions}>
           <a className={`${ui.primary} ${ui.large}`} href="#reports">

@@ -3,7 +3,7 @@ import type { Report } from '../../lib/data';
 import CopyHash from '../CopyHash';
 import Icon from '../Icon';
 import ui from '../ui.module.css';
-import { hourRange, num, paymentWords, usdc } from './format';
+import { hourRange, num, paymentWords, shortHash, usdc } from './format';
 import s from './public.module.css';
 
 const share = (r: Report) =>
@@ -23,7 +23,16 @@ function HeldBar({ r, tall }: { r: Report; tall?: boolean }) {
   );
 }
 
-function Latest({ r }: { r: Report }) {
+/** Sample hashes are made up, so they show as text and nothing links or copies them. */
+function Hash({ value, label, sample }: { value: string; label: string; sample?: boolean }) {
+  return sample ? (
+    <span className={ui.mono}>{shortHash(value)}</span>
+  ) : (
+    <CopyHash value={value} label={label} />
+  );
+}
+
+function Latest({ r, sample }: { r: Report; sample?: boolean }) {
   const held = r.blocks_in_band;
   return (
     <article className={`${ui.panel} ${s.card}`}>
@@ -45,7 +54,7 @@ function Latest({ r }: { r: Report }) {
       <p className={s.attest}>
         {r.meter_uid ? (
           <>
-            Recorded on EAS as <CopyHash value={r.meter_uid} label="EAS record" />
+            Recorded on EAS as <Hash value={r.meter_uid} label="EAS record" sample={sample} />
           </>
         ) : (
           'EAS record pending.'
@@ -60,7 +69,7 @@ function Latest({ r }: { r: Report }) {
           <dl className={ui.gloss}>
             <dt>HSP payment, QA testnet</dt>
             <dd>
-              <CopyHash value={r.payment.hsp_tx_hash} label="HSP payment" />
+              <Hash value={r.payment.hsp_tx_hash} label="HSP payment" sample={sample} />
             </dd>
           </dl>
         </details>
@@ -86,7 +95,9 @@ function Latest({ r }: { r: Report }) {
   );
 }
 
-export default function Hourly({ items, failed }: { items: Report[] | null; failed: boolean }) {
+type Props = { items: Report[] | null; failed: boolean; sample?: boolean };
+
+export default function Hourly({ items, failed, sample }: Props) {
   if (!items)
     return failed ? (
       <p>Reports are unavailable right now.</p>
@@ -100,7 +111,7 @@ export default function Hourly({ items, failed }: { items: Report[] | null; fail
   if (!latest) return <p>No hours metered yet. The first report lands at the top of the hour.</p>;
   return (
     <div className={s.stack}>
-      <Latest r={latest} />
+      <Latest r={latest} sample={sample} />
       <div>
         {rest.slice(0, 4).map((r) => (
           <div key={r.hour_start} className={s.hrow}>
