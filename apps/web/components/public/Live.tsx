@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { fetchFeed, fetchReports, fetchSnapshot, fetchTicks } from '../../lib/data';
+import { fetchFeed, fetchHistory, fetchReports, fetchSnapshot, fetchTicks } from '../../lib/data';
 import type { FeedItem, Report, Snapshot, TickInfo } from '../../lib/data';
 import Icon from '../Icon';
 import Actions from './Actions';
@@ -40,6 +40,7 @@ const hhmm = (d: Date) => d.toISOString().slice(11, 16);
 export default function Live() {
   const snap = usePoll<Snapshot>(fetchSnapshot, 10_000);
   const ticks = usePoll<TickInfo[]>(fetchTicks, 30_000);
+  const history = usePoll(fetchHistory, 300_000);
   const feed = usePoll<FeedItem[]>(fetchFeed, 30_000);
   const reports = usePoll<Report[]>(fetchReports, 60_000);
   const outside = usePoll<OutsideClient[]>(fetchOutsideClients, 60_000);
@@ -72,7 +73,13 @@ export default function Live() {
           reportsFailed={reports.failed}
           health={health.value}
         />
-        <Trace pool={pool} ticks={ticks.value} reports={reports.value} failed={snap.failed} />
+        <Trace
+          pool={pool}
+          ticks={ticks.value}
+          reports={reports.value}
+          history={history.value}
+          failed={snap.failed}
+        />
       </div>
 
       <How />
