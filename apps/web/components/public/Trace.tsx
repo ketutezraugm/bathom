@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { liquidityByPrice, sqrtX96ToPrice } from '@bathom/meter';
-import type { Report, Snapshot, TickInfo } from '../../lib/data';
+import type { History, Report, Snapshot, TickInfo } from '../../lib/data';
 import { poolState } from '../../lib/impact-client';
 import Echogram, { type Level } from '../Echogram';
 import { Term } from '../Glossary';
@@ -78,10 +78,11 @@ type Props = {
   pool: Snapshot | null;
   ticks: TickInfo[] | null;
   reports: Report[] | null;
+  history: History | null;
   failed: boolean;
 };
 
-export default function Trace({ pool, ticks, reports, failed }: Props) {
+export default function Trace({ pool, ticks, reports, history, failed }: Props) {
   const [withUs, setWithUs] = useState(true);
   const ready = pool && ticks;
   const premint = ready && !pool.position;
@@ -89,10 +90,17 @@ export default function Trace({ pool, ticks, reports, failed }: Props) {
     () => (ready ? column(pool, ticks, withUs) : null),
     [pool, ticks, ready, withUs],
   );
+  // The 24 h history when it has loaded; until then the current snapshot repeated.
   const columns = useMemo(
-    () => Array.from({ length: COLS }, () => col?.levels ?? Array<Level>(ROWS).fill(0)),
-    [col],
+    () =>
+      history
+        ? withUs
+          ? history.columns
+          : history.without
+        : Array.from({ length: COLS }, () => col?.levels ?? Array<Level>(ROWS).fill(0)),
+    [history, col, withUs],
   );
+  const last = columns[columns.length - 1];
   const price = col?.price ?? 0;
   const y = col
     ? ([usd(price * (1 + HALF_PCT / 100)), usd(price), usd(price * (1 - HALF_PCT / 100))] as [
@@ -102,14 +110,14 @@ export default function Trace({ pool, ticks, reports, failed }: Props) {
       ])
     : undefined;
   const overlay = premint
-    ? 'No band yet. After the first mint, a coral band holds near the price and the trace fills one column every 20 minutes.'
+    ? 'No band yet. After the first mint, a coral band holds near the price.'
     : failed && !pool
       ? 'Chain data is unavailable right now.'
       : '';
   const label = premint
     ? 'Liquidity by price. Only full-range liquidity so far; our band appears after the first mint.'
     : col
-      ? `Liquidity by price right now. Our band is about 1% either side of ${usd(price)}.${withUs ? '' : ' Our band is hidden.'}`
+      ? `Liquidity by price${history ? ' over the last 24 hours, one column per 20 minutes, newest at the right' : ' right now'}. Our band is about 1% either side of ${usd(price)}.${withUs ? '' : ' Our band is hidden.'}`
       : 'Liquidity by price is loading or unavailable.';
 
   return (
@@ -140,8 +148,14 @@ export default function Trace({ pool, ticks, reports, failed }: Props) {
         </div>
       </div>
       <div className={s.plotWrap} aria-busy={!ready && !failed}>
-        <Echogram columns={columns} label={label} y={y} phoneColumns={24} />
-        {col?.levels.some((l) => l >= 3) && <span className={s.marker} aria-hidden="true" />}
+        <Echogram
+          columns={columns}
+          label={label}
+          y={y}
+          x={history ? ['24 h ago', '8 h ago', 'now'] : undefined}
+          phoneColumns={24}
+        />
+        {last?.some((l) => l >= 3) && <span className={s.marker} aria-hidden="true" />}
         {overlay && (
           <div className={s.overlay}>
             <p role="status">{overlay}</p>
@@ -172,7 +186,11 @@ export default function Trace({ pool, ticks, reports, failed }: Props) {
           Blocks count while our liquidity is within 2% of the price (the bar at the right edge)
         </span>
         <span className={s.caption} aria-live="polite">
-          {col ? 'The pool right now; the 24-hour trace starts when history is recorded.' : ''}
+          {history
+            ? 'Last 24 hours, one column per 20 minutes, rebuilt from pool mint, burn and swap events. Rows are prices around the current price.'
+            : col
+              ? 'The pool right now; the 24-hour history is loading.'
+              : ''}
         </span>
       </div>
     </section>

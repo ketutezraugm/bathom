@@ -58,3 +58,18 @@ export const fetchSnapshot = () => get('/api/snapshot', SnapshotSchema);
 export const fetchTicks = () => get('/api/ticks', TicksSchema);
 export const fetchFeed = () => get('/api/feed', FeedSchema);
 export const fetchReports = () => get('/api/reports', ReportsSchema);
+
+const levels = z.array(
+  z.array(z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4)])),
+);
+const HistorySchema = z.object({
+  columns: levels,
+  without: levels,
+  from: z.iso.datetime(),
+  to: z.iso.datetime(),
+  priceNow: z.number(),
+  hasBand: z.boolean(),
+});
+
+export type History = z.output<typeof HistorySchema>;
+export const fetchHistory = () => get('/api/history', HistorySchema);
