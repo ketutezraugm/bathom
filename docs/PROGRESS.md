@@ -28,7 +28,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T20 Web scaffold + public API routes (269d978)
 - [x] T21 Public page: hero, slider, feed, reports (02a5793)
 - [x] T50 Public liquidity-by-price chart (with/without toggle) (657059f)
-- [ ] T22 M1 smoke gate (agents live, page, attestation)
+- [ ] T22 M1 smoke gate (agents live, page, attestation) — script 8cbeac0 (pay-agent heartbeat limit 90 s: it writes once a minute); 12-02 01:40 run: 4 FAIL pre-mint, `/api/snapshot` OK
 
 ## M2a core flows + ops (by 11-30 20:00 WIB freeze; ops by 12-01 12:00)
 
@@ -57,15 +57,18 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T38 HUMAN-CONFIRM pause one full hour, then unpause
 - [ ] T39 HUMAN-CONFIRM enable `ARB_ENABLED` live
 - [ ] T40 Record demo hour + zero-pay fixture + regression
-- [ ] T41 Demo mode in web
+- [x] T41 Demo mode in web (68644b7; `?demo=1`, `/api/demo/hour` fixture, D31 per-section Sample fallback + banner; `demo:reset` skipped)
 - [x] T42 Client console + over-cap approve (F9) (68f9a4b)
-- [ ] T43 Playwright e2e, public happy path
+- [x] T43 Playwright e2e, public happy path (68644b7; 1 passed locally; CI job 85d858c)
 
 - [ ] T48 Post-deploy e2e + scheduled production smoke
 - [ ] T49 README
 - [ ] T51 Outside-client quickstart (L2) (merged 0e49c64; live check needs vault, schemas and an outside key)
 - [ ] T52 Run history page (L3)
-- [ ] T53 HUMAN-CONFIRM HSP live gate (L1), target 12-01 12:00 WIB
+- [ ] T53 HUMAN-CONFIRM HSP live gate (L1), target 12-01 12:00 WIB — 12-02: live `get_chain_config` shape fixed + Circle Sepolia USDC pinned (03b63a5); waiting on faucet USDC to the payer
+
+- [x] D30 24 h echogram history (`/api/history`, f0219a2; cold build 25 RPC calls, 0.6 s)
+- [x] Fix `/api/outside-clients` 503 before terms exist (781006c)
 
 ## Should (only after M2b)
 
