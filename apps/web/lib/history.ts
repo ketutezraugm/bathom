@@ -28,12 +28,14 @@ export function buildHistory(i: {
   liquidity: LiquidityEvent[];
   swaps: SwapEvent[];
   band: BandEvent[];
+  /** Pool price at the first column's block; columns before the first swap use it. */
+  startSqrtPriceX96?: bigint;
 }) {
   const net = new Map(i.ticks.map((t) => [t.tick, t.liquidityNet]));
   const add = (tick: number, d: bigint) => net.set(tick, (net.get(tick) ?? 0n) + d);
 
   // Prices go oldest first, so a column with no swap carries the previous one.
-  let price = i.now.sqrtPriceX96;
+  let price = i.startSqrtPriceX96 ?? i.now.sqrtPriceX96;
   const sqrtAt = i.ends.map((end) => {
     for (const w of i.swaps) if (w.block <= end) price = w.sqrtPriceX96;
     return price;

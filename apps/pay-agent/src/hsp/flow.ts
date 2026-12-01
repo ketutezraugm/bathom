@@ -251,7 +251,8 @@ async function once<T>(connect: () => Promise<HspClient>, f: (c: HspClient) => P
   try {
     return await f(c);
   } finally {
-    await c.close();
+    // The reply is already in hand; a failed close must not throw away a payment-safe status.
+    await c.close().catch((e: unknown) => console.error('hsp close', e));
   }
 }
 

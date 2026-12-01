@@ -66,7 +66,7 @@ async function load() {
           ),
         )
       : [],
-    vault ? readSnapshot({ vault, block: first, withObserve: false }) : null,
+    readSnapshot({ vault, block: first, withObserve: false }),
   ]);
 
   const liquidity: LiquidityEvent[] = [];
@@ -86,7 +86,7 @@ async function load() {
   }
 
   // Our liquidity is the held position's; once it is out, the amounts the vault minted stand in.
-  const startPos = atStart?.position;
+  const startPos = atStart.position;
   const band: BandEvent[] = [
     {
       block: 0n,
@@ -111,7 +111,15 @@ async function load() {
     band.push({ block: l.blockNumber, range });
   }
 
-  const h = buildHistory({ now, ticks, ends, liquidity, swaps, band });
+  const h = buildHistory({
+    now,
+    ticks,
+    ends,
+    liquidity,
+    swaps,
+    band,
+    startSqrtPriceX96: atStart.sqrtPriceX96,
+  });
   const to = Date.now();
   return {
     columns: h.columns,

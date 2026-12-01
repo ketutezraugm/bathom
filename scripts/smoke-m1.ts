@@ -12,8 +12,8 @@ const base = process.argv[2] ?? 'https://bathom-web.onrender.com';
 const vault = env.VAULT_ADDRESS as Address;
 const db = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY);
 const client = getClient();
-// The pay-agent writes once a minute between hours, so 30 s only holds for the mm-agent.
-const MAX_HEARTBEAT_S = { 'mm-agent': 30, 'pay-agent': 90 };
+// The pay-agent goes quiet while it meters an hour (replay plus HSP polling); same limits as smoke.yml's 15 min.
+const MAX_HEARTBEAT_S = { 'mm-agent': 30, 'pay-agent': 900 };
 
 const checks: [string, () => Promise<string>][] = [
   [
@@ -60,7 +60,7 @@ const checks: [string, () => Promise<string>][] = [
     },
   ],
   [
-    'heartbeats fresh (mm 30 s, pay 90 s)',
+    'heartbeats fresh (mm 30 s, pay 15 min)',
     async () => {
       const { data, error } = await db.from('heartbeats').select('agent, ts');
       if (error) throw new Error(error.message);

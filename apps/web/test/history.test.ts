@@ -52,6 +52,20 @@ describe('buildHistory', () => {
     expect(rows[0]).toBeGreaterThan(atNow);
   });
 
+  it('starts from the price at the window start, not the current one, before the first swap', () => {
+    const b = [{ block: 0n, range: band }];
+    const h = run({
+      band: b,
+      startSqrtPriceX96: sqrt(99_500),
+      swaps: [{ block: 250n, sqrtPriceX96: now.sqrtPriceX96 }],
+    });
+    const atStart = rowOf4(
+      run({ band: b, swaps: [{ block: 50n, sqrtPriceX96: sqrt(99_500) }] }).columns[0] as number[],
+    );
+    const atNow = rowOf4(run({ band: b }).columns[0] as number[]);
+    expect(h.columns.map(rowOf4)).toEqual([atStart, atStart, atNow]);
+  });
+
   it('shows our band between Rebalanced and Tripped, with level 4 on the price row', () => {
     const h = run({
       band: [
