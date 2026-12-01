@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import { HSP_TOKEN } from '../../src/hsp/types';
 
 export const TOOLS = [
   'get_chain_config',
@@ -29,9 +30,9 @@ export const prepareReply = (payTo: string, payer: string) => ({
     domain: {
       name: 'Mock USD',
       version: '1',
-      chainId: 133,
-      verifyingContract: '0x0000000000000000000000000000000000000001',
-    },
+      chainId: HSP_TOKEN.chainId,
+      verifyingContract: HSP_TOKEN.address,
+    } as Record<string, unknown>,
     types: {
       TransferWithAuthorization: [
         { name: 'from', type: 'address' },
@@ -60,18 +61,33 @@ export async function startMockHsp(payTo: string): Promise<MockHsp> {
   const calls: MockHsp['calls'] = [];
   const handlers: MockHsp['handlers'] = {};
   const defaults: Record<string, Handler> = {
+    // The live QA reply shape (12-02): tokens sit beside networks, each naming its chain.
     get_chain_config: () => ({
       networks: [
+        { chain_id: 133, name: 'hashkey-testnet' },
+        { chain_id: HSP_TOKEN.chainId, name: 'sepolia' },
+      ],
+      tokens: [
         {
+          address: '0x8FE3cB719Ee4410E236Cd6b72ab1fCDC06eF53c6',
           chain_id: 133,
-          network: 'hashkey-testnet',
-          tokens: [
-            {
-              address: '0x0000000000000000000000000000000000000001',
-              symbol: 'USDC',
-              payment_protocol: 'eip3009',
-            },
-          ],
+          decimals: 6,
+          symbol: 'USDC',
+          payment_protocol: 'eip3009',
+        },
+        {
+          address: '0x56dc763551F106c9EA80CCA0521f7a7Bca79eC9E',
+          chain_id: HSP_TOKEN.chainId,
+          decimals: 6,
+          symbol: 'USDC1',
+          payment_protocol: 'eip3009',
+        },
+        {
+          address: HSP_TOKEN.address,
+          chain_id: HSP_TOKEN.chainId,
+          decimals: 6,
+          symbol: 'USDC',
+          payment_protocol: 'eip3009',
         },
       ],
     }),

@@ -4,13 +4,19 @@ import { privateKeyToAccount } from 'viem/accounts';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HspBlocked, connectHsp, type HspClient } from '../src/hsp/client';
 import { runHspFlow } from '../src/hsp/flow';
-import { memoryJournal, type HspCtx } from '../src/hsp/types';
+import { HSP_TOKEN, memoryJournal, type HspCtx } from '../src/hsp/types';
 import { mockError, prepareReply, startMockHsp, type MockHsp } from './hsp-mock/server';
 
 const payer = privateKeyToAccount(
   '0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d',
 );
 const payTo = '0x00000000000000000000000000000000000000aa';
+const pinned = {
+  address: HSP_TOKEN.address,
+  chain_id: HSP_TOKEN.chainId,
+  decimals: 6,
+  payment_protocol: 'eip3009',
+};
 const ctx: HspCtx = {
   amountMicros: 1_500_000n,
   payTo,
@@ -54,6 +60,25 @@ describe('runHspFlow', () => {
       stage: 'submitted',
       lastStatus: 'payment-safe',
     });
+  });
+
+  it('orders in the pinned token, not the first eip3009 one listed', async () => {
+    await runHspFlow(ctx, memoryJournal(), deps());
+    const order = JSON.stringify(mock.calls[1]?.args);
+    expect(order).toContain(`"contract_address":"${HSP_TOKEN.address}"`);
+    expect(order).toContain('"network":"sepolia"');
+  });
+
+  it.each([
+    ['missing', { tokens: [] }],
+    ['not 6 decimals', { tokens: [{ ...pinned, decimals: 18 }] }],
+  ])('refuses to order when the pinned token is %s', async (_, cfg) => {
+    mock.handlers.get_chain_config = () => ({
+      networks: [{ chain_id: HSP_TOKEN.chainId, name: 'sepolia' }],
+      ...cfg,
+    });
+    await expect(runHspFlow(ctx, memoryJournal(), deps())).rejects.toThrow(/pinned HSP token/);
+    expect(mock.count('create_order')).toBe(0);
   });
 
   it('polls every 15 s while pending', async () => {

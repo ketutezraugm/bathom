@@ -2,6 +2,7 @@ import type { LocalAccount } from 'viem';
 import type { z } from 'zod';
 import { HspBlocked, HspToolError, connectHsp, type HspClient } from './client';
 import {
+  HSP_TOKEN,
   MERCHANT_NAME,
   chainConfigSchema,
   finalizeSchema,
@@ -44,7 +45,6 @@ class TypedDataMismatch extends Error {
 }
 
 type Eip712 = z.infer<typeof prepareSchema>['eip712'];
-type Token = { chainId: number; address: string };
 
 const same = (a: unknown, b: string) =>
   typeof a === 'string' && a.toLowerCase() === b.toLowerCase();
@@ -54,7 +54,7 @@ const same = (a: unknown, b: string) =>
 function checkTypedData(
   { domain, types, primaryType, message: m }: Eip712,
   ctx: HspCtx,
-  tok: Token,
+  tok: typeof HSP_TOKEN,
 ) {
   const bad = (field: string) => new TypedDataMismatch(field);
   if (primaryType !== 'TransferWithAuthorization') throw bad('primaryType');
@@ -62,7 +62,7 @@ function checkTypedData(
   if (!['from', 'to', 'value'].every((f) => declared.includes(f))) throw bad('types');
   if (!same(m.from, ctx.payer.address)) throw bad('from');
   if (!same(m.to, ctx.payTo)) throw bad('to');
-  // unverified: QA USDC has 6 decimals, so owed USD micros are raw token units
+  // chainToken only accepts a 6-decimal token, so owed USD micros are raw token units
   if (typeof m.value !== 'string' || !/^\d+$/.test(m.value) || BigInt(m.value) > ctx.amountMicros)
     throw bad('value');
   if (Number(domain.chainId) !== tok.chainId) throw bad('chainId');
@@ -111,7 +111,7 @@ async function run(
 
   // A journaled "submitted" means submit_payment may already have gone out: never repeat it, only poll.
   if (stage !== 'submitted') {
-    const { net, tok } = await chainToken(client, ctx);
+    const { net, tok } = await chainToken(client);
     if (!ids.flowId) {
       const order = await createOrder(client, ctx, now(), net, tok);
       ids = { flowId: order.flow_id, paymentRequestId: order.payment_request_id };
@@ -126,7 +126,7 @@ async function run(
         );
         if (prep.pay_to.toLowerCase() !== ctx.payTo.toLowerCase())
           throw new Error(`prepare_payment pay_to ${prep.pay_to} is not ${ctx.payTo}`);
-        checkTypedData(prep.eip712, ctx, { chainId: Number(net.chain_id), address: tok.address });
+        checkTypedData(prep.eip712, ctx, HSP_TOKEN);
         await save('prepared', ids);
         if (deps.balanceOf) {
           const bal = await deps.balanceOf(
@@ -171,24 +171,25 @@ async function run(
 
 type ChainConfig = z.infer<typeof chainConfigSchema>;
 type Net = ChainConfig['networks'][number];
+type Tok = ChainConfig['tokens'][number];
 
-async function chainToken(client: HspClient, ctx: HspCtx) {
+// Pay only in the pinned token: owed USD micros are raw units only at 6 decimals.
+async function chainToken(client: HspClient) {
   const cfg = await client.callTool('get_chain_config', {}, chainConfigSchema);
-  const net =
-    cfg.networks.find((n) => ctx.chainId === undefined || Number(n.chain_id) === ctx.chainId) ??
-    cfg.networks[0];
-  const tok = net?.tokens.find((t) => t.payment_protocol === 'eip3009');
-  if (!net || !tok) throw new Error('no eip3009 token in HSP chain config');
+  const net = cfg.networks.find((n) => n.chain_id === HSP_TOKEN.chainId);
+  const tok = cfg.tokens.find(
+    (t) =>
+      t.chain_id === HSP_TOKEN.chainId &&
+      same(t.address, HSP_TOKEN.address) &&
+      t.payment_protocol === 'eip3009' &&
+      t.decimals === 6,
+  );
+  if (!net || !tok)
+    throw new Error(`pinned HSP token ${HSP_TOKEN.address} is not in the chain config`);
   return { net, tok };
 }
 
-function createOrder(
-  client: HspClient,
-  ctx: HspCtx,
-  nowMs: number,
-  net: Net,
-  tok: Net['tokens'][number],
-) {
+function createOrder(client: HspClient, ctx: HspCtx, nowMs: number, net: Net, tok: Tok) {
   const id = `bathom-${ctx.hourStart}-${ctx.termsHash.slice(2, 10)}`;
   // Every argument shape here is unverified: the spike never reached the server.
   return client.callTool(
@@ -209,7 +210,7 @@ function createOrder(
                   network: net.network ?? net.name,
                   chain_id: net.chain_id,
                   contract_address: tok.address,
-                  coin: tok.symbol ?? tok.coin,
+                  coin: tok.symbol,
                 },
               },
             ],

@@ -3,23 +3,31 @@ import { z } from 'zod';
 
 export const MERCHANT_NAME = 'Bathom';
 
-// Shapes come from spikes/hsp-mcp; none has been confirmed by a live reply (403 IP block), so all are unverified.
-const token = z.looseObject({
-  address: z.string(),
-  symbol: z.string().optional(),
-  coin: z.string().optional(),
-  payment_protocol: z.string().optional(),
-});
+// HashKey's guidance (12-02): pay in Circle's Sepolia USDC, which the QA config lists as eip3009.
+export const HSP_TOKEN = {
+  chainId: 11155111,
+  address: '0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238',
+} as const;
+
+// get_chain_config is verified against the live QA reply (12-02); the other shapes come from spikes/hsp-mcp.
 export const chainConfigSchema = z.looseObject({
   networks: z.array(
     z.looseObject({
-      chain_id: z.union([z.number(), z.string()]),
+      chain_id: z.coerce.number(),
+      name: z.string(),
       network: z.string().optional(),
-      name: z.string().optional(),
-      tokens: z.array(token).default([]),
     }),
   ),
-}); // unverified
+  tokens: z.array(
+    z.looseObject({
+      address: z.string(),
+      chain_id: z.coerce.number(),
+      decimals: z.number(),
+      symbol: z.string().optional(),
+      payment_protocol: z.string(),
+    }),
+  ),
+});
 export const orderSchema = z.looseObject({ flow_id: z.string(), payment_request_id: z.string() }); // unverified
 export const prepareSchema = z.looseObject({
   payment_request_id: z.string().optional(),
@@ -52,7 +60,6 @@ export interface HspCtx {
   termsHash: Hex;
   hourStart: string;
   payer: LocalAccount;
-  chainId?: number; // picks the network in get_chain_config; first one otherwise
 }
 
 export type HspOutcome = { flowId?: string; paymentRequestId?: string } & (
