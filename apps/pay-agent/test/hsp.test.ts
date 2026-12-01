@@ -185,7 +185,7 @@ describe('typed data check before signing', () => {
   };
   const cases: [string, (r: ReturnType<typeof prepareReply>) => void][] = [
     ['to', (r) => (r.eip712.message.to = other)],
-    ['value', (r) => (r.eip712.message.value = '1500001')],
+    ['value', (r) => (r.eip712.message.value = '1507501')], // owed 1.5 USD + 0.5% fee cap, plus 1
     ['from', (r) => (r.eip712.message.from = other)],
     ['chainId', (r) => (r.eip712.domain.chainId = 1)],
     ['verifyingContract', (r) => (r.eip712.domain.verifyingContract = other)],
@@ -207,6 +207,20 @@ describe('typed data check before signing', () => {
     });
     expect(signTypedData).not.toHaveBeenCalled();
     expect(mock.count('finalize_payment')).toBe(0);
+  });
+
+  it.each([
+    ['HSP fee seen live (0.04%)', '1500600'],
+    ['the 0.5% fee cap exactly', '1507500'],
+  ])('a value with %s on top is signed', async (_, value) => {
+    tamper((r) => (r.eip712.message.value = value));
+    expect((await runHspFlow(ctx, memoryJournal(), deps())).outcome).toBe('payment-safe');
+  });
+
+  it('a tiny amount gets at least 10 raw units of fee room', async () => {
+    tamper((r) => (r.eip712.message.value = '10004')); // live quote for 0.01 USD
+    const out = await runHspFlow({ ...ctx, amountMicros: 10_000n }, memoryJournal(), deps());
+    expect(out.outcome).toBe('payment-safe');
   });
 
   it('a value below what is owed is still signed', async () => {

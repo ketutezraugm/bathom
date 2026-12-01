@@ -49,6 +49,12 @@ type Eip712 = z.infer<typeof prepareSchema>['eip712'];
 const same = (a: unknown, b: string) =>
   typeof a === 'string' && a.toLowerCase() === b.toLowerCase();
 
+// HSP quotes a small fee over the cart (live 12-02: 10,004 raw for 0.01 USD); allow 0.5%, at least 10 units.
+function maxSigned(owed: bigint) {
+  const fee = (owed * 50n) / 10_000n;
+  return owed + (fee > 10n ? fee : 10n);
+}
+
 // pay_to is not part of the signed message, so the message itself must say: from us, to the payee,
 // for no more than owed, on the chain and token the config named. Throws before anything is signed.
 function checkTypedData(
@@ -63,7 +69,11 @@ function checkTypedData(
   if (!same(m.from, ctx.payer.address)) throw bad('from');
   if (!same(m.to, ctx.payTo)) throw bad('to');
   // chainToken only accepts a 6-decimal token, so owed USD micros are raw token units
-  if (typeof m.value !== 'string' || !/^\d+$/.test(m.value) || BigInt(m.value) > ctx.amountMicros)
+  if (
+    typeof m.value !== 'string' ||
+    !/^\d+$/.test(m.value) ||
+    BigInt(m.value) > maxSigned(ctx.amountMicros)
+  )
     throw bad('value');
   if (Number(domain.chainId) !== tok.chainId) throw bad('chainId');
   if (!same(domain.verifyingContract, tok.address)) throw bad('verifyingContract');
