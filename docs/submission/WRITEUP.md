@@ -2,7 +2,7 @@
 
 Bathom is a market-making agent that keeps liquidity in HSKSwap pools inside on-chain limits, and a client payment agent that measures that liquidity from the pool and pays for it through HSP, block by block, only for what was there. Entered in Track 1 (AI Agent Trading) and Track 2 (Agent Payments and A2A). Name, HSP `merchant_name` and team name: `Bathom`.
 
-We run both agents in this demo; in production they belong to different companies. The vault is on HSK mainnet (chain 177) with $100-200 of real capital. HSP payments run on the QA testnet, as the organisers' Q&A allows. We make no profit or yield claims. All numbers below were measured on 2026-11-28 and are re-measured before launch `[NEED: re-measure date]`.
+We run both agents in this demo; in production they belong to different companies. The vault is on HSK mainnet (chain 177) with $100-200 of real capital. HSP payments run on the QA network (Ethereum Sepolia, Circle's test USDC), as the organisers' Q&A allows. We make no profit or yield claims. All numbers below were measured on 2026-11-28 and are re-measured before launch `[NEED: re-measure date]`.
 
 ## Story
 
@@ -38,7 +38,7 @@ TypeScript npm-workspaces monorepo, viem, Hardhat 2.30 for contracts and fork te
 
 Spike measurements that shaped the build: the vault minted, rebalanced and pulled an HSKSwap V3 position on a mainnet fork in 8 of 8 checks (gas: mint 611k, rebalance 573k, swap 126k). The chain's RPC is archive, `getLogs` is capped at 5,000 blocks, and one multicall per block takes about 130 ms, which fits a 2-second block.
 
-On-chain proof: vault `[NEED: address and Blockscout link]`, first position `[NEED: tx link]`, first recentre `[NEED: tx link]`, reverted out-of-mandate tx `[NEED: tx link]`, first MeterHour `[NEED: EAS UID]`, first HSP payment `[NEED: tx link]`, test count `[NEED: N tests, N fork tests]`, chat eval `[NEED: N of 25]`.
+On-chain proof: [vault 0xe7b4…c86B](https://hsk.blockscout.com/address/0xe7b4203A48C0bE932eC6ec33523E1745a809c86B#code), first position `[NEED: tx link]`, first recentre `[NEED: tx link]`, reverted out-of-mandate tx `[NEED: tx link]`, first MeterHour `[NEED: EAS UID]`, first HSP payment [Sepolia tx 0x36ab…2215](https://sepolia.etherscan.io/tx/0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215) (12-02, $0.01 live-gate test), test count `[NEED: N tests, N fork tests]`, chat eval `[NEED: N of 25]`.
 
 ## Challenges
 
@@ -46,7 +46,7 @@ The premise was wrong, and the spikes caught it. We started from "HSKSwap is nea
 
 APRO blocks contract readers. APRO's `latestRoundData` reverts `No access` for contracts, while EOAs and plain `eth_call` work. An on-chain mandate cannot read it unless APRO whitelists the vault. APRO is also slow: a 0.5% deviation threshold and a 24-hour heartbeat, and it was 12 hours stale when we tested. So the vault's on-chain reference is the pool's own 30-minute TWAP, and APRO is read off chain as a fair-value signal. We asked APRO to whitelist the vault `[NEED: status]`. Until then, the swap rule "toward the APRO price" is the agent's rule, not the contract's, and the vault caps swap size, frequency and distance from TWAP instead.
 
-HSP needs an allowlist. The HSP QA server returned 403 from our IP (Cloudflare). We built the full 8-tool flow with a journal and resume logic, then requested allowlisting through the public QA sheet. Render's egress IPs were added per decision D11. Status: `[NEED: live and payment-safe, or code-complete against a mock; state which]`. If it is not live at submission, the Track 2 claim says so.
+HSP needs an allowlist. The HSP QA server returned 403 from our IP (Cloudflare). We built the full 8-tool flow with a journal and resume logic, then requested allowlisting through the public QA sheet. Render's egress IPs change, so the payment agent runs on a fixed-IP VPS (D17), allowlisted on 12-01. Status: live. The first payment reached `payment-safe` on 12-02 ([Sepolia tx 0x36ab…2215](https://sepolia.etherscan.io/tx/0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215)). The first live run showed two things the docs do not mention: HSP quotes a small fee over the cart total (10,004 raw units for $0.01, so the agent allows at most 0.5% over what is owed), and `query_payment` on one long-lived session kept answering `payment-included` after the payment was safe, so each poll opens a new session.
 
 Low volume. The WBTC pool saw 11 swaps in 7 days, so fee income is small. Metering does not depend on trades: it measures whether depth was present. So the product charges for depth held, not volume.
 
@@ -90,8 +90,8 @@ Profitability is not a criterion (organiser Q&A, Q28); functionality and risk de
 |---|---|---|
 | Payment Agent reads the receiving agent's terms | Signed terms JSON at `/.well-known/bathom-terms.json`; EIP-191 signature checked and hash pinned; tampered terms are rejected and a changed hash pauses payment | `[NEED: test link]` |
 | Creates a Payment Mandate | HSP Payment Mandate from `prepare_payment` and `finalize_payment`, plus the client's own mandate with hourly and daily caps and a payee allowlist | `[NEED: mandate JSON sample]` |
-| Wallet signature | Pay-agent EOA signs the EIP-712 payment data with viem; the owner wallet signs mandate changes. Whether HSP accepts a plain EOA is reported by a third-party repo (14 payments) and not confirmed officially | `[NEED: signature sample]` |
-| HSP Gateway executes on chain | HSP MCP tools through the official MCP SDK; status reaches `payment-safe` | `[NEED: order id and tx link]` |
+| Wallet signature | Pay-agent EOA signs the EIP-712 payment data with viem; the owner wallet signs mandate changes. A plain EOA works: on the first live payment the EOA signed EIP-3009 and HSP's relayer paid the gas | [Sepolia tx 0x36ab…2215](https://sepolia.etherscan.io/tx/0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215) |
+| HSP Gateway executes on chain | HSP MCP tools through the official MCP SDK; status reaches `payment-safe` | flow `ff21bcbe-fbc9-48a8-b9f6-ddaa36d904ed`, [Sepolia tx 0x36ab…2215](https://sepolia.etherscan.io/tx/0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215) |
 | HSP used | Every nonzero hour goes through HSP; no other payment path exists in the code | Repo search |
 | Agent-to-agent | Two workers, two keys; terms endpoint plus EAS attestations form the contract between them | Architecture doc |
 | Network split | Vault on 177, HSP on QA testnet, labelled on every payment line | Page |
@@ -103,8 +103,8 @@ Also built: a zero-pay hour that creates no order, an over-cap payment that paus
 | Item | Status |
 |---|---|
 | Vault, position, recentres, swaps | Real, mainnet 177 `[NEED: confirm]` |
-| Metering and attestations | Real, EAS on mainnet `[NEED: confirm network]` |
-| HSP payments | QA testnet; `[NEED: live or mock]` |
+| Metering and attestations | Real, EAS on mainnet 177 (schemas registered 11-30) |
+| HSP payments | Live on the QA network (Ethereum Sepolia) |
 | Client and market maker | Both run by us for the demo |
 | Replay (`?demo=1`) | Recorded, labelled |
 

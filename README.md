@@ -43,8 +43,8 @@ npm run verify -- <attestation UID>   # 0x + 64 hex
 | Vault                      | [0xe7b4…c86B](https://hsk.blockscout.com/address/0xe7b4203A48C0bE932eC6ec33523E1745a809c86B#code) (verified source) |
 | EAS schema UIDs            | MeterHour `0x9379edc3…6d43`, PaymentLink `0x3a5fa37d…d406` (SchemaRegistry `0x4200…0020`) |
 | A MeterHour UID            | `[after T22: first MeterHour attestation UID]`   |
-| HSP flow ids and txs       | `[after T22: HSP order id and tx hash]`          |
-| Reverted out-of-mandate tx | `[after T06: Blockscout link]`                   |
+| HSP flow ids and txs       | Live-gate payment 12-02: flow `ff21bcbe…`, [Sepolia tx 0x36ab…2215](https://sepolia.etherscan.io/tx/0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215), 0.010003 USDC, `payment-safe`; hourly payments `[after T22]` |
+| Reverted out-of-mandate tx | `[after T37: Blockscout link]`                   |
 
 Explorer: https://hsk.blockscout.com. EAS is the predeployed contract at `0x4200...0021`.
 
@@ -124,9 +124,9 @@ Test counts: `[after T48: N unit tests, N fork tests]`. Chat eval: `[after T48: 
 
 | Item                              | Status                                                                                                                |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Vault, position, recentres, swaps | Real, mainnet 177, $100-200 of capital `[after T06: confirm]`                                                         |
-| Metering and attestations         | Real; EAS on mainnet 177 `[after T22: confirm network]`                                                               |
-| HSP payments                      | HSP QA testnet `[after T22: live or mock]`                                                                            |
+| Vault, position, recentres, swaps | Real, mainnet 177; vault deployed and source-verified 11-30, capital `[after T07: amount]`                             |
+| Metering and attestations         | Real; EAS on mainnet 177 (both schemas registered 11-30)                                                              |
+| HSP payments                      | Live on the HSP QA network: Ethereum Sepolia, Circle's test USDC; first `payment-safe` 12-02                           |
 | Client and market maker           | Both run by us for the demo                                                                                           |
 | APRO oracle                       | Read off chain only; it reverts for contract callers, so the vault uses the pool TWAP `[after T06: whitelist status]` |
 | Replay (`?demo=1`)                | Recorded, labelled on screen                                                                                          |
