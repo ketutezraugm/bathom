@@ -65,7 +65,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T49 README
 - [ ] T51 Outside-client quickstart (L2) (merged 0e49c64; live check needs vault, schemas and an outside key)
 - [ ] T52 Run history page (L3)
-- [ ] T53 HUMAN-CONFIRM HSP live gate (L1), target 12-01 12:00 WIB — 12-02: live `get_chain_config` shape fixed + Circle Sepolia USDC pinned (03b63a5); waiting on faucet USDC to the payer
+- [x] T53 HUMAN-CONFIRM HSP live gate (L1) — 12-02 18:50 UTC: $0.01 through the real flow, payment-safe, attribution_verified, merchant Bathom; Sepolia tx 0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215 (paid 0.010003 USDC, payer gas 0). Fixes on the way: live chain-config shape + pinned Circle USDC (03b63a5), quoted-fee cap 0.5% (096f07d), fresh session per poll
 
 - [x] D30 24 h echogram history (`/api/history`, f0219a2; cold build 25 RPC calls, 0.6 s)
 - [x] Fix `/api/outside-clients` 503 before terms exist (781006c)
