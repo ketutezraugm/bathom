@@ -43,10 +43,25 @@ const ReportsSchema = z.array(
   }),
 );
 
+const DEMO_URL = '/api/demo/hour';
+const DEMO_KEY: Record<string, string> = {
+  '/api/snapshot': 'snapshot',
+  '/api/ticks': 'ticks',
+  '/api/feed': 'feed',
+  '/api/reports': 'reports',
+};
+
+/** `?demo=1` or the env default forces every section to the recorded hour (T41). */
+export const isDemo = () =>
+  process.env.NEXT_PUBLIC_DEMO_MODE_DEFAULT === '1' ||
+  (typeof location !== 'undefined' && new URLSearchParams(location.search).get('demo') === '1');
+
 async function get<S extends z.ZodType>(path: string, schema: S): Promise<z.output<S>> {
-  const res = await fetch(path);
+  const key = isDemo() ? DEMO_KEY[path] : undefined;
+  const res = await fetch(key ? DEMO_URL : path);
   if (!res.ok) throw new Error(`${path}: ${res.status}`);
-  return schema.parse(await res.json());
+  const json: unknown = await res.json();
+  return schema.parse(key ? (json as Record<string, unknown>)[key] : json);
 }
 
 export type Snapshot = z.output<typeof SnapshotSchema>;

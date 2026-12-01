@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "e2e": "playwright test -c playwright.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",

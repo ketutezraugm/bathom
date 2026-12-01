@@ -3,12 +3,15 @@ import type { FeedItem } from '../../lib/data';
 import CopyHash from '../CopyHash';
 import Icon from '../Icon';
 import ui from '../ui.module.css';
+import { shortHash } from './format';
 import s from './public.module.css';
 
 const tx = (h: string) => `https://hsk.blockscout.com/tx/${h}`;
 const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-GB');
 
-export default function Actions({ items, failed }: { items: FeedItem[] | null; failed: boolean }) {
+type Props = { items: FeedItem[] | null; failed: boolean; sample?: boolean };
+
+export default function Actions({ items, failed, sample }: Props) {
   if (!items)
     return failed ? (
       <p>Actions are unavailable right now.</p>
@@ -24,7 +27,10 @@ export default function Actions({ items, failed }: { items: FeedItem[] | null; f
             <span className={`${ui.mono} ${ui.muted}`}>{clock(a.ts)}</span>
             <span>
               <strong>{a.kind}</strong> {a.reason}{' '}
-              {a.tx_hash && (
+              {a.tx_hash && sample && (
+                <span className={`${ui.mono} ${ui.muted}`}>tx {shortHash(a.tx_hash)}</span>
+              )}
+              {a.tx_hash && !sample && (
                 <span className={s.nowrap}>
                   <a href={tx(a.tx_hash)} className={ui.mono} aria-label="View transaction">
                     tx <Icon name="link-out" size="sm" />

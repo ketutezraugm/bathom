@@ -5,6 +5,7 @@ import { impactFor, poolState } from '../../lib/impact-client';
 import Icon from '../Icon';
 import ui from '../ui.module.css';
 import { pct, usd } from './format';
+import SampleTag from './SampleTag';
 import s from './public.module.css';
 
 /** Pool value in USD across every segment, to say what share sits within 2% of the price. */
@@ -19,9 +20,15 @@ function tvlUsd(pool: Snapshot, ticks: TickInfo[]) {
   return tvl;
 }
 
-type Props = { pool: Snapshot | null; ticks: TickInfo[] | null; failed: boolean; ageMin: number };
+type Props = {
+  pool: Snapshot | null;
+  ticks: TickInfo[] | null;
+  failed: boolean;
+  ageMin: number;
+  sample?: boolean;
+};
 
-export default function Depth({ pool, ticks, failed, ageMin }: Props) {
+export default function Depth({ pool, ticks, failed, ageMin, sample }: Props) {
   const [size, setSize] = useState(200);
   const [sell, setSell] = useState(true);
   const calc = (usdSize: number, zeroForOne: boolean) =>
@@ -45,10 +52,14 @@ export default function Depth({ pool, ticks, failed, ageMin }: Props) {
         <h2 id="depth-h" className={s.h2}>
           Pool depth and price impact
         </h2>
-        {pool && (
-          <span className={ui.stamp}>
-            Updated {ageMin} min ago · block {pool.block.toLocaleString('en-US')}
-          </span>
+        {sample ? (
+          <SampleTag />
+        ) : (
+          pool && (
+            <span className={ui.stamp}>
+              Updated {ageMin} min ago · block {pool.block.toLocaleString('en-US')}
+            </span>
+          )
         )}
       </div>
       {down ? (

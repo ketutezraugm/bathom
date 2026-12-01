@@ -4,6 +4,7 @@ export const usd = (n: number) =>
   n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
 export const pct = (bps: number) => `${(bps / 100).toFixed(3)}%`;
 export const num = (n: number) => n.toLocaleString('en-US');
+export const shortHash = (v: string) => `${v.slice(0, 6)}�${v.slice(-4)}`;
 export const usdc = (micros: number) => (micros / 1e6).toFixed(2);
 
 const hh = (h: number) => String(h % 24).padStart(2, '0');

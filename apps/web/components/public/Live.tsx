@@ -1,15 +1,18 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { fetchFeed, fetchReports, fetchSnapshot, fetchTicks } from '../../lib/data';
+import { useEffect, useMemo, useState } from 'react';
+import { fetchFeed, fetchReports, fetchSnapshot, fetchTicks, isDemo } from '../../lib/data';
+import { recordedHour, sampleSections } from '../../lib/sample';
 import type { FeedItem, Report, Snapshot, TickInfo } from '../../lib/data';
 import Icon from '../Icon';
+import SampleBanner from '../SampleBanner';
 import Actions from './Actions';
 import Depth from './Depth';
 import Hero, { fetchHealth, type Health } from './Hero';
 import Hourly from './Hourly';
 import How from './How';
 import OutsideClients, { fetchOutsideClients, type OutsideClient } from './OutsideClients';
+import SampleTag from './SampleTag';
 import Trace from './Trace';
 import ui from '../ui.module.css';
 import s from './public.module.css';
@@ -45,14 +48,31 @@ export default function Live() {
   const outside = usePoll<OutsideClient[]>(fetchOutsideClients, 60_000);
   const health = usePoll<Health>(fetchHealth, 30_000);
 
+  // Set after mount: the server cannot see ?demo=1.
+  const [demo, setDemo] = useState(false);
+  useEffect(() => setDemo(isDemo()), []);
+  const fx = useMemo(() => recordedHour(), []);
+
   const pool = snap.value;
-  const asOf = pool ? new Date(pool.asOf) : null;
+  const sample = sampleSections(
+    { position: pool ? pool.position : undefined, reports: reports.value, feed: feed.value },
+    demo,
+  );
+  const depthPool = sample.depth ? fx.snapshot : pool;
+  const asOf = depthPool ? new Date(depthPool.asOf) : null;
   const ageMin = asOf ? Math.max(1, Math.floor((Date.now() - asOf.getTime()) / 60_000)) : 0;
-  const stale = pool && (pool.stale || snap.failed);
+  const stale = !sample.depth && pool && (pool.stale || snap.failed);
   const paused = pool?.vault?.paused === true;
 
   return (
     <div className={s.page}>
+      {demo ? (
+        <p role="note" className={ui.banner}>
+          <strong>Replay of recorded hour, not live</strong>
+        </p>
+      ) : (
+        (sample.depth || sample.reports || sample.feed) && <SampleBanner />
+      )}
       {stale && asOf && (
         <p className={s.note} role="status">
           Data is {ageMin} min old. Showing the last good snapshot. ({asOf.toISOString()})
@@ -68,7 +88,8 @@ export default function Live() {
         <Hero
           pool={pool}
           poolFailed={snap.failed}
-          reports={reports.value}
+          reports={sample.reports ? fx.reports : reports.value}
+          sample={sample.reports}
           reportsFailed={reports.failed}
           health={health.value}
         />
@@ -79,13 +100,17 @@ export default function Live() {
 
       <section id="reports" aria-labelledby="rep-h" className={s.stack}>
         <h2 id="rep-h" className={s.h2}>
-          Hourly reports
+          Hourly reports {sample.reports && <SampleTag />}
         </h2>
         <p className={s.lede}>
           One report per hour. The bar shows the share of the hour’s blocks where our depth was
           there; the client paid only for those.
         </p>
-        <Hourly items={reports.value} failed={reports.failed} />
+        <Hourly
+          items={sample.reports ? fx.reports : reports.value}
+          failed={reports.failed}
+          sample={sample.reports}
+        />
         <details className={ui.details}>
           <summary>
             <Icon name="chevron" size="sm" />
@@ -97,13 +122,23 @@ export default function Live() {
         </details>
       </section>
 
-      <Depth pool={pool} ticks={ticks.value} failed={snap.failed} ageMin={ageMin} />
+      <Depth
+        pool={depthPool}
+        ticks={sample.depth ? fx.ticks : ticks.value}
+        failed={snap.failed}
+        ageMin={ageMin}
+        sample={sample.depth}
+      />
 
       <section aria-labelledby="act-h" className={s.stack}>
         <h2 id="act-h" className={s.h2}>
-          Agent actions
+          Agent actions {sample.feed && <SampleTag />}
         </h2>
-        <Actions items={feed.value} failed={feed.failed} />
+        <Actions
+          items={sample.feed ? fx.feed : feed.value}
+          failed={feed.failed}
+          sample={sample.feed}
+        />
       </section>
     </div>
   );
