@@ -106,6 +106,7 @@ export default function Live() {
           ticks={sample.depth ? fx.ticks : ticks.value}
           reports={sample.reports ? fx.reports : reports.value}
           history={sample.depth ? null : history.value}
+          sample={sample.depth}
           failed={snap.failed}
         />
       </div>

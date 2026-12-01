@@ -6,6 +6,7 @@ import Echogram, { type Level } from '../Echogram';
 import { Term } from '../Glossary';
 import ui from '../ui.module.css';
 import { usd } from './format';
+import SampleTag from './SampleTag';
 import s from './public.module.css';
 
 const ROWS = 28;
@@ -80,9 +81,10 @@ type Props = {
   reports: Report[] | null;
   history: History | null;
   failed: boolean;
+  sample?: boolean;
 };
 
-export default function Trace({ pool, ticks, reports, history, failed }: Props) {
+export default function Trace({ pool, ticks, reports, history, failed, sample }: Props) {
   const [withUs, setWithUs] = useState(true);
   const ready = pool && ticks;
   const premint = ready && !pool.position;
@@ -124,7 +126,7 @@ export default function Trace({ pool, ticks, reports, history, failed }: Props) 
     <section aria-labelledby="trace-h" className={s.stackTight}>
       <div className={ui.headRow}>
         <h2 id="trace-h" className={s.traceH}>
-          WBTC/USDT liquidity by price
+          WBTC/USDT liquidity by price {sample && <SampleTag />}
         </h2>
         <div role="group" aria-label="Show our position" className={ui.segs}>
           <button
@@ -186,11 +188,13 @@ export default function Trace({ pool, ticks, reports, history, failed }: Props) 
           Blocks count while our liquidity is within 2% of the price (the bar at the right edge)
         </span>
         <span className={s.caption} aria-live="polite">
-          {history
-            ? 'Last 24 hours, one column per 20 minutes, rebuilt from pool mint, burn and swap events. Rows are prices around the current price.'
-            : col
-              ? 'The pool right now; the 24-hour history is loading.'
-              : ''}
+          {sample
+            ? 'A sample band on the current pool. The 24-hour history replaces it once our first live position opens.'
+            : history
+              ? 'Last 24 hours, one column per 20 minutes, rebuilt from pool mint, burn and swap events. Rows are prices around the current price.'
+              : col
+                ? 'The pool right now; the 24-hour history is loading.'
+                : ''}
         </span>
       </div>
     </section>
