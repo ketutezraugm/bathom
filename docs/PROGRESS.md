@@ -56,7 +56,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T37 HUMAN-CONFIRM deliberate reverted mainnet tx
 - [ ] T38 HUMAN-CONFIRM pause one full hour, then unpause
 - [ ] T39 HUMAN-CONFIRM enable `ARB_ENABLED` live
-- [ ] T40 Record demo hour + zero-pay fixture + regression
+- [ ] T40 Record demo hour + zero-pay fixture + regression — script + test committed (round trip checked on 80 real blocks); run `npx tsx --env-file=.env scripts/record-demo.ts <from> <to>` on the first live hour, then tick
 - [x] T41 Demo mode in web (68644b7; `?demo=1`, `/api/demo/hour` fixture, D31 per-section Sample fallback + banner; `demo:reset` skipped)
 - [x] T42 Client console + over-cap approve (F9) (68f9a4b)
 - [x] T43 Playwright e2e, public happy path (68644b7; 1 passed locally; CI job 85d858c)
