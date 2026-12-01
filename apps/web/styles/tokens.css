@@ -71,28 +71,6 @@
   --duration-signature: 800ms;
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
-
-  /* ponytail: aliases for the pre-design names; deleted once every screen moves to the names above */
-  --color-bg: var(--color-ground);
-  --color-border: var(--color-line);
-  --color-text: var(--color-ink);
-  --color-text-muted: var(--color-muted);
-  --color-accent: var(--color-primary);
-  --color-placeholder: var(--echo-1);
-  --font-family: var(--font-text);
-  --font-family-mono: var(--font-mono);
-  --font-size-sm: var(--text-sm);
-  --font-size-md: var(--text-md);
-  --font-size-lg: var(--text-lead);
-  --font-size-xl: var(--text-h2);
-  --line-height: var(--leading-text);
-  --radius-sm: var(--radius);
-  --radius-md: var(--radius);
-  --border-width: var(--border-rule);
-  --shadow-sm: none;
-  --shadow-md: none;
-  --duration-fast: var(--duration-instant);
-  --duration-base: var(--duration-quick);
 }
 
 html {
