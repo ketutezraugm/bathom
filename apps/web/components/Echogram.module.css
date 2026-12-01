@@ -1,0 +1,60 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.plot {
+  display: flex;
+  gap: var(--space-3);
+}
+.y {
+  flex: 0 0 var(--size-axis);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  font: var(--text-sm) var(--font-mono);
+  color: var(--color-muted);
+}
+.grid {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--border-rule);
+}
+.cell {
+  min-width: 0;
+}
+/* The newest column brightens once on load; the hour-close signature reuses it (IDENTITY Motion). */
+.now {
+  animation: now var(--duration-signature) var(--ease-out) var(--duration-deliberate) both;
+}
+@keyframes now {
+  from {
+    opacity: 0.6;
+  }
+}
+.x {
+  display: flex;
+  justify-content: space-between;
+  font: var(--text-sm) var(--font-mono);
+  color: var(--color-muted);
+}
+.pad {
+  padding-left: calc(var(--size-axis) + var(--space-3));
+}
+.phone {
+  display: none;
+}
+
+@media (max-width: 40em) {
+  .old,
+  .wide {
+    display: none;
+  }
+  .phone {
+    display: inline;
+  }
+}
