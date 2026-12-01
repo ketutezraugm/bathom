@@ -1,21 +1,24 @@
+import ui from '../../ui.module.css';
 import s from './vault.module.css';
 
-export default function Bar({ label, pct, note }: { label: string; pct: number; note: string }) {
+type Props = { label: string; note: string; pct: number; aria: string };
+
+export default function Bar({ label, note, pct, aria }: Props) {
   return (
-    <div>
-      <div className={s.row}>
-        <strong>{label}</strong>
-        <span className={s.muted}>{note}</span>
+    <div className={s.bar}>
+      <div className={s.barHead}>
+        <span>{label}</span>
+        <span className={`${ui.mono} ${ui.muted}`}>{note}</span>
       </div>
       <div
         className={s.track}
         role="meter"
-        aria-label={label}
+        aria-label={aria}
         aria-valuenow={Math.round(pct)}
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div className={s.fill} style={{ width: `${pct}%` }} />
+        <div className={s.fill} style={{ transform: `scaleX(${pct / 100})` }} />
       </div>
     </div>
   );
