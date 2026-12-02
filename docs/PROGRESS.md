@@ -73,5 +73,5 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 ## Should (only after M2b)
 
 - [ ] S2 WETH/USDT second pool (F12): pool param in config, `pool` proposal enum live; a second vault deploy is HUMAN-CONFIRM
-- [ ] S3 APRO on-chain check (F13): `maxTwapAproDevBps` in a v2 vault; only if APRO whitelists the vault
+- [x] S3 APRO on-chain check (F13): `BathomVaultV2.sol` with `maxTwapAproDevBps` + `aproMaxAgeS` (f9e18c1); fork tests whitelist the vault through APRO's real access controller (owner 0x9876…a7a7, `addAccess`): 5 passing (disabled = v1; unwhitelisted fails closed `AproUnavailable`; within limit passes; `TwapAproDeviation`; `AproStale`). Not deployed: mainnet needs APRO to whitelist a v2 vault; live `aproMaxAgeS` must be ≥ 86400 (24 h heartbeat)
 - [ ] S4 Open market (F11): several MM terms, client picks, reputation from MeterHour history
