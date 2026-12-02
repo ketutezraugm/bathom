@@ -36,7 +36,7 @@ afterEach(() => {
 describe('nonce route', () => {
   it('returns a nonce and the message to sign', async () => {
     const { nonce, message } = await nonceRoute().json();
-    expect(nonce).toMatch(/^[0-9a-f]{32,}$/);
+    expect(nonce).toMatch(/^\d+\.[0-9a-f]{32}\.[\w-]{43}$/); // expiry.random.hmac
     expect(message).toContain(`Nonce: ${nonce}`);
   });
 });
@@ -74,6 +74,35 @@ describe('verify route', () => {
     await verify({ nonce: second.nonce, signature: '0x1234' });
     const good = await operator.signMessage({ message: second.message });
     expect((await verify({ nonce: second.nonce, signature: good })).status).toBe(401);
+  });
+
+  it('accepts a nonce issued by another server instance (a deploy in between)', async () => {
+    const { nonce, message } = issueNonce();
+    const signature = await operator.signMessage({ message });
+    vi.resetModules(); // a fresh process: nothing in memory from the one that issued the nonce
+    const fresh = await import('../app/api/auth/verify/route');
+    const res = await fresh.POST(
+      new Request('http://x/api/auth/verify', {
+        method: 'POST',
+        body: JSON.stringify({ nonce, signature }),
+      }),
+    );
+    expect(res.status).toBe(204);
+  });
+
+  it('rejects a nonce the server did not issue, even when signed by the operator', async () => {
+    const { nonce } = issueNonce();
+    const [exp, rand] = nonce.split('.');
+    const later = `${Number(exp) + 3_600_000}.${rand}.${nonce.split('.')[2]}`; // stretched expiry, old mac
+    const forged = `${Date.now() + 60_000}.${'ab'.repeat(16)}.${'0'.repeat(43)}`;
+    vi.stubEnv('SESSION_SECRET', 't'.repeat(40));
+    const foreign = issueNonce().nonce; // issued under another secret
+    vi.stubEnv('SESSION_SECRET', secret);
+    for (const n of [later, forged, foreign]) {
+      const message = `Bathom operator sign-in\nDomain: bathom-operator-console\nNonce: ${n}\nExpires: ${new Date(Number(n.split('.')[0])).toISOString()}`;
+      const signature = await operator.signMessage({ message });
+      expect((await verify({ nonce: n, signature })).status).toBe(401);
+    }
   });
 
   it('answers malformed input without throwing', async () => {

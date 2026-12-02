@@ -5,6 +5,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import type { Address, Hex, WalletClient } from 'viem';
 import vaultAbi from '../../../../../packages/shared/src/abi/BathomVault.json';
 import CopyHash from '../../CopyHash';
+import Icon from '../../Icon';
 import ui from '../../ui.module.css';
 import { connect, txUrl } from '../chat/wallet';
 import s from './vault.module.css';
@@ -108,9 +109,15 @@ function Outcome({ trip = false }: { trip?: boolean }) {
       {sent && (sent.fn === 'trip') === trip && (
         <p role="status">
           {sentText[sent.fn]}{' '}
-          <a className={ui.mono} href={txUrl(sent.hash)} target="_blank" rel="noreferrer">
-            tx {short(sent.hash)}
-          </a>
+          <a
+            className={ui.mono}
+            href={txUrl(sent.hash)}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="View transaction"
+          >
+            tx <Icon name="link-out" size="sm" />
+          </a>{' '}
           <CopyHash value={sent.hash} label="transaction hash" />
         </p>
       )}
