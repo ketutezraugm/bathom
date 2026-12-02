@@ -11,7 +11,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T05 Deploy, verify, inspect, first-mint scripts (fork dry run)
 - [x] T06 HUMAN-CONFIRM deploy vault + Blockscout verify (11-30, vault 0xe7b4203A48C0bE932eC6ec33523E1745a809c86B, block 30854011, verified on Blockscout; inspect shows owner 0xF055…69b2, operator 0x35B1…f8f2; gas 1.385 HSK)
 - [x] T07 HUMAN-CONFIRM fund vault ($100-200) (12-02 16:09 WIB: 168.43 USDT via Binance → Ethereum → official HashKey bridge → vault; two $42 in-vault ratio swaps by the operator, txs 0xf178f59c…ecff and 0xdee941d5…a101, recorded as actions)
-- [ ] T07b HUMAN-CONFIRM first mint
+- [x] T07b HUMAN-CONFIRM first mint (12-02 16:40 WIB: tokenId 38, band 64020-64200 (180 ticks), tx 0xb6409aac1a289416e9fc51b712e81e26dfedfe030339b3eef5feabf5a5f0e444; vault $168.31, ~$133 in band per the meter, ~$35 USDT idle)
 - [x] T08 Meter package + V3 math port (51f73ff)
 - [x] T09 Meter in-band check + hour aggregate (a02ba86)
 - [x] T10 Meter counterfactual impact (eae260c)
