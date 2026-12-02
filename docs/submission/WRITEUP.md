@@ -2,7 +2,9 @@
 
 Bathom is a market-making agent that keeps liquidity in HSKSwap pools inside on-chain limits, and a client payment agent that measures that liquidity from the pool and pays for it through HSP, block by block, only for what was there. Entered in Track 1 (AI Agent Trading) and Track 2 (Agent Payments and A2A). Name, HSP `merchant_name` and team name: `Bathom`.
 
-We run both agents in this demo; in production they belong to different companies. The vault is on HSK mainnet (chain 177) with $168.43 of real capital. HSP payments run on the QA network (Ethereum Sepolia, Circle's test USDC), as the organisers' Q&A allows. We make no profit or yield claims. Market numbers below were measured on 2026-11-28 and not re-measured since; live figures are on the page.
+We run both agents in this demo; in production they belong to different companies. The vault is on HSK mainnet (chain 177) with $168.43 of real capital. HSP payments run on the QA network (Ethereum Sepolia, Circle's test USDC), as the organisers' Q&A allows. We make no profit or yield claims. Market numbers in the Story were measured on 2026-11-28; the with-and-without impact was re-measured live on 2026-12-02 (below); live figures are on the page.
+
+Demo video (2:10): https://youtu.be/aI73J5zUJRM
 
 ## Story
 
@@ -38,11 +40,11 @@ TypeScript npm-workspaces monorepo, viem, Hardhat 2.30 for contracts and fork te
 
 Spike measurements that shaped the build: the vault minted, rebalanced and pulled an HSKSwap V3 position on a mainnet fork in 8 of 8 checks (gas: mint 611k, rebalance 573k, swap 126k). The chain's RPC is archive, `getLogs` is capped at 5,000 blocks, and one multicall per block takes about 130 ms, which fits a 2-second block.
 
-On-chain proof: [vault 0xe7b4…c86B](https://hsk.blockscout.com/address/0xe7b4203A48C0bE932eC6ec33523E1745a809c86B#code), first position [0xb640…e444](https://hsk.blockscout.com/tx/0xb6409aac1a289416e9fc51b712e81e26dfedfe030339b3eef5feabf5a5f0e444) (tokenId 38), ratio swaps [0xf178…ecff](https://hsk.blockscout.com/tx/0xf178f59c9aa21f33ebaaed95a567511e3ffaadab012122f1a0b58f3b7aebecff) and [0xdee9…a101](https://hsk.blockscout.com/tx/0xdee941d59c26ee6c8546ce7baad6f7cacddbad26d76540d45a60300d51dda101), reverted out-of-mandate tx [0x2834…95ab](https://hsk.blockscout.com/tx/0x2834f34bcbd6d54c4e66777d9e7b5da16fdc1879e2fb704dd1e984577ec495ab), owner pause [0xec15…7015](https://hsk.blockscout.com/tx/0xec1563e7453e659b0fb53b274763eb4a5b0c297c835075b25d819465396e7015), a full metered hour: MeterHour `0xfa9f1be2…494f` in [0x5bc9…07c9](https://hsk.blockscout.com/tx/0x5bc937d4a00813d6e9b8d4dbd1d00d28765a2ddb1cad315cf622f114df2a07c9) (1,800 of 1,800 blocks, $1.00, re-checked by `npm run verify`), first HSP payment [Sepolia tx 0x36ab…2215](https://sepolia.etherscan.io/tx/0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215) (12-02, $0.01 live-gate test), 219 unit tests and 34 fork tests, chat eval 24 of 25 on `claude-haiku-5-5`.
+On-chain proof: [vault 0xe7b4…c86B](https://hsk.blockscout.com/address/0xe7b4203A48C0bE932eC6ec33523E1745a809c86B#code), first position [0xb640…e444](https://hsk.blockscout.com/tx/0xb6409aac1a289416e9fc51b712e81e26dfedfe030339b3eef5feabf5a5f0e444) (tokenId 38), re-mint after the paused hour [0xb4a1…f362](https://hsk.blockscout.com/tx/0xb4a1707802afa36cfd049e77b40714a4d2ca04d5b8783c74a62dadfeda10f362) (tokenId 39), ratio swaps [0xf178…ecff](https://hsk.blockscout.com/tx/0xf178f59c9aa21f33ebaaed95a567511e3ffaadab012122f1a0b58f3b7aebecff) and [0xdee9…a101](https://hsk.blockscout.com/tx/0xdee941d59c26ee6c8546ce7baad6f7cacddbad26d76540d45a60300d51dda101), reverted out-of-mandate tx [0x2834…95ab](https://hsk.blockscout.com/tx/0x2834f34bcbd6d54c4e66777d9e7b5da16fdc1879e2fb704dd1e984577ec495ab), owner pause [0xec15…7015](https://hsk.blockscout.com/tx/0xec1563e7453e659b0fb53b274763eb4a5b0c297c835075b25d819465396e7015), a full metered hour: MeterHour `0xfa9f1be2…494f` in [0x5bc9…07c9](https://hsk.blockscout.com/tx/0x5bc937d4a00813d6e9b8d4dbd1d00d28765a2ddb1cad315cf622f114df2a07c9) (1,800 of 1,800 blocks, $1.00, re-checked by `npm run verify`), first HSP payment [Sepolia tx 0x36ab…2215](https://sepolia.etherscan.io/tx/0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215) (12-02, $0.01 live-gate test), 219 unit tests and 34 fork tests, chat eval 24 of 25 on `claude-haiku-5-5`.
 
 ## Challenges
 
-The premise was wrong, and the spikes caught it. We started from "HSKSwap is nearly empty": DefiLlama and GeckoTerminal showed about $1.5k in the largest WHSK pool. Neither tracks it. Reading the chain directly, WHSK/USDT holds $835k. With $200 on a $835k pool, our capital changes price impact by about 0.001 points, so the planned before-and-after story was false on that pool. We changed the story to idle liquidity and moved the demo to WBTC/USDT, where $200 matters: 0.445% impact today, and a measured target of about 0.31% with $200 at plus or minus 1% (`[NEED: measured in M1]`; we tighten the band before adding capital if the cut is under 20%).
+The premise was wrong, and the spikes caught it. We started from "HSKSwap is nearly empty": DefiLlama and GeckoTerminal showed about $1.5k in the largest WHSK pool. Neither tracks it. Reading the chain directly, WHSK/USDT holds $835k. With $200 on a $835k pool, our capital changes price impact by about 0.001 points, so the planned before-and-after story was false on that pool. We changed the story to idle liquidity and moved the demo to WBTC/USDT, where $200 matters. Measured live on 2026-12-02 16:20 UTC with our band in the pool: a $200 sell moves the price 0.333% with our position and 0.442% without it, a 25% cut (a quote computed from the pool's ticks, not a trade).
 
 APRO blocks contract readers. APRO's `latestRoundData` reverts `No access` for contracts, while EOAs and plain `eth_call` work. An on-chain mandate cannot read it unless APRO whitelists the vault. APRO is also slow: a 0.5% deviation threshold and a 24-hour heartbeat, and it was 12 hours stale when we tested. So the vault's on-chain reference is the pool's own 30-minute TWAP, and APRO is read off chain as a fair-value signal. We have not asked APRO to whitelist the vault yet. Until then, the swap rule "toward the APRO price" is the agent's rule, not the contract's, and the vault caps swap size, frequency and distance from TWAP instead.
 
@@ -78,7 +80,7 @@ Profitability is not a criterion (organiser Q&A, Q28); functionality and risk de
 | Monitor | Per-block multicall of pool, position, TWAP and APRO | Heartbeat written every loop; 0-2 s old on `/health` while live (loop time itself `unverified`) |
 | Analyse on-chain data | Oracle divergence, inventory skew, recent volatility, each logged with value and threshold | Each action and its reason on the live page (Agent actions) |
 | Signals and execute | Deterministic policy with a reason string; `rebalance` and `swap` through the vault | First mint [0xb640…e444](https://hsk.blockscout.com/tx/0xb6409aac1a289416e9fc51b712e81e26dfedfe030339b3eef5feabf5a5f0e444); swaps [0xf178…ecff](https://hsk.blockscout.com/tx/0xf178f59c9aa21f33ebaaed95a567511e3ffaadab012122f1a0b58f3b7aebecff), [0xdee9…a101](https://hsk.blockscout.com/tx/0xdee941d59c26ee6c8546ce7baad6f7cacddbad26d76540d45a60300d51dda101) |
-| Arbitrage or spread detection | Pool vs APRO divergence above 80 bps triggers a swap of up to $50 | `[NEED: one divergence trade tx, or a logged detection with no trade]` |
+| Arbitrage or spread detection | Pool vs APRO divergence above 80 bps triggers a swap of up to $50 | Live 12-02 14:13 UTC, pool 2.4% above reference: sold WBTC [0x7b97…45f9](https://hsk.blockscout.com/tx/0x7b97222e74e02ea3995fcbd5334b04e3d402cd534d9043f74e74267d606345f9) ($50) and [0xbd4d…89fe](https://hsk.blockscout.com/tx/0xbd4ddbbccf4ef34a682654d7ce43e01ab313f098153cd92d22c1549804be89fe) ($34) |
 | Strict risk control | Mandate in contract with named reverts for every rule | [0x2834…95ab](https://hsk.blockscout.com/tx/0x2834f34bcbd6d54c4e66777d9e7b5da16fdc1879e2fb704dd1e984577ec495ab), `BandTooWide(401, 400)`; 34 fork tests |
 | Stop-loss | `trip()` at 90% of high-water mark, callable by anyone | Fork test (`packages/contracts/test/safety.test.js`); not triggered live |
 | Kill switch | Owner-only `pause()` | [0xec15…7015](https://hsk.blockscout.com/tx/0xec1563e7453e659b0fb53b274763eb4a5b0c297c835075b25d819465396e7015), sent from the console |
@@ -108,10 +110,6 @@ Also built: a zero-pay hour that creates no order, an over-cap payment that paus
 | Client and market maker | Both run by us for the demo |
 | Replay (`?demo=1`) | Recorded, labelled |
 
-## Users
-
-`[NEED: N people tried the public page, N ran bathom-verify, N quotes with consent. Real numbers only.]`
-
 ## Links
 
-Repo https://github.com/ketutezraugm/bathom, live app https://bathom-web.onrender.com, video `[NEED]`, slides `[NEED]`.
+Repo https://github.com/ketutezraugm/bathom, live app https://bathom-web.onrender.com, demo video https://youtu.be/aI73J5zUJRM.
