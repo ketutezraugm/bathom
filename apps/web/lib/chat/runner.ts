@@ -317,11 +317,9 @@ export async function handleConfirm(req: Request, rawId: string, deps: PropDeps)
   // Never trust the stored value: clamp again against the mandate as it is now.
   const [mandate, current] = await Promise.all([readers.mandate(), readers.strategy()]);
   const r = proposeChange(
-    {
-      param: p.param,
-      value: p.param === 'pool' ? p.proposed : Number(p.proposed),
-      rationale: 'confirm',
-    },
+    p.param === 'pool'
+      ? { param: p.param, pool: p.proposed, rationale: 'confirm' }
+      : { param: p.param, value: Number(p.proposed), rationale: 'confirm' },
     mandate,
     current,
   );

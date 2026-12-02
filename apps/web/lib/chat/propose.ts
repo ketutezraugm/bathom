@@ -56,11 +56,10 @@ export function proposeChange(
 ): ProposeResult {
   const parsed = ProposalInput.safeParse(input);
   if (!parsed.success) return refuse(`Invalid proposal: ${parsed.error.issues[0]?.message}`);
-  const { param, value } = parsed.data;
+  const { param, value, pool } = parsed.data;
   if (param === 'pool') {
-    if (!POOL_NAMES.some((n) => n === value))
-      return refuse(`Pool must be one of ${POOL_NAMES.join(', ')}.`);
-    const proposed = value as PoolName;
+    if (!pool) return refuse(`Pool must be one of ${POOL_NAMES.join(', ')}.`);
+    const proposed = pool;
     if (proposed === RUNNING_POOL) return refuse(`${RUNNING_POOL} is already the running pool.`);
     return {
       kind: 'pool',
@@ -70,7 +69,7 @@ export function proposeChange(
       diff: `Moving to ${proposed} needs a second vault deployed by the owner; confirming only records the proposal`,
     };
   }
-  if (typeof value !== 'number') return refuse('Value must be a number.');
+  if (value === undefined) return refuse('Value must be a number.');
   if (value <= 0) return refuse('Value must be above zero.');
   const now = current[param];
 

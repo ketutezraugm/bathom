@@ -13,8 +13,9 @@ export const PROPOSAL_PARAMS = [
 // Input of the chat `propose_change` tool; parsed server-side, never trusted from the model.
 export const ProposalInput = z.strictObject({
   param: z.enum(PROPOSAL_PARAMS),
-  // A number for the strategy params; a registry pool name for `pool`.
-  value: z.union([z.number().finite(), z.enum(POOL_NAMES)]),
+  // Numbers stay plain numbers (a number-or-name union made the model send "250" as a string, 12-02).
+  value: z.number().finite().optional(),
+  pool: z.enum(POOL_NAMES).optional(),
   rationale: z.string().min(1).max(500),
 });
 export type ProposalInput = z.infer<typeof ProposalInput>;

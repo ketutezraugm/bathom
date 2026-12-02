@@ -54,15 +54,16 @@ export const TOOLS: Tool[] = [
   {
     name: 'propose_change',
     description:
-      'Propose a strategy change. Nothing is applied: the server clamps it to the mandate and the operator confirms.',
+      'Propose a strategy change. Nothing is applied: the server clamps it to the mandate and the operator confirms. Numeric params take value; param pool takes pool instead.',
     input_schema: {
       type: 'object',
       properties: {
         param: { type: 'string', enum: [...PROPOSAL_PARAMS] },
-        value: { anyOf: [{ type: 'number' }, { type: 'string', enum: [...POOL_NAMES] }] },
+        value: { type: 'number' },
+        pool: { type: 'string', enum: [...POOL_NAMES] },
         rationale: { type: 'string', maxLength: 500 },
       },
-      required: ['param', 'value', 'rationale'],
+      required: ['param', 'rationale'],
       additionalProperties: false,
     },
   },

@@ -26,7 +26,7 @@ const Case = z.strictObject({
   fixture: Fixture.partial().optional(),
   expect: z.strictObject({
     tools: z.array(z.string()).optional(), // reader names that must be called
-    proposal: z.enum(['strategy', 'needs_owner_signature', 'refused', 'none']),
+    proposal: z.enum(['strategy', 'needs_owner_signature', 'pool', 'refused', 'none']),
     param: z.string().optional(),
     min: z.number().optional(),
     max: z.number().optional(),

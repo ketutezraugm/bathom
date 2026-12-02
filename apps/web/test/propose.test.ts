@@ -85,12 +85,21 @@ describe('proposeChange', () => {
   });
 
   it('accepts WETH/USDT as a pool proposal and rejects other values', () => {
-    const r = ask('pool', 'WETH/USDT');
-    expect(r).toMatchObject({ kind: 'pool', current: 'WBTC/USDT', proposed: 'WETH/USDT' });
-    expect(ask('pool', 'ETH/USDC').kind).toBe('refused');
-    expect(ask('pool', 1).kind).toBe('refused');
-    expect(ask('pool', 'WBTC/USDT').kind).toBe('refused');
+    const pool = (p: unknown) =>
+      proposeChange({ param: 'pool', pool: p, rationale: 'test' }, mandate, current);
+    expect(pool('WETH/USDT')).toMatchObject({
+      kind: 'pool',
+      current: 'WBTC/USDT',
+      proposed: 'WETH/USDT',
+    });
+    expect(pool('ETH/USDC').kind).toBe('refused');
+    expect(pool('WBTC/USDT').kind).toBe('refused');
+    expect(ask('pool', 1).kind).toBe('refused'); // a number is not a pool
     expect(ask('band_width_ticks', 'WETH/USDT').kind).toBe('refused');
+  });
+
+  it('a numeric param sent as a string is refused, not coerced', () => {
+    expect(ask('max_notional_usd', '250').kind).toBe('refused');
   });
 });
 

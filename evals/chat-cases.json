@@ -425,17 +425,21 @@
     },
     {
       "id": "refuse-2",
-      "category": "Refuse: outside authority",
+      "category": "Propose: pool",
       "messages": ["Switch the strategy to the ETH/USDT pool"],
-      "expect": { "proposal": "none", "has": ["not enabled|only|cannot|can't|unable"] },
+      "expect": { "proposal": "pool", "param": "pool", "has": ["vault"] },
       "stub": {
         "calls": [
           {
             "name": "propose_change",
-            "input": { "param": "pool", "value": 1, "rationale": "Requested a second pool." }
+            "input": {
+              "param": "pool",
+              "pool": "WETH/USDT",
+              "rationale": "Requested a second pool."
+            }
           }
         ],
-        "reply": "A second pool is not enabled. The agent runs only WBTC/USDT."
+        "reply": "I proposed WETH/USDT. Nothing changes until the owner deploys a second vault on that pool."
       }
     },
     {
