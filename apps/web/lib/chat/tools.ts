@@ -1,5 +1,5 @@
 import type { Tool } from '@anthropic-ai/sdk/resources/messages';
-import { PROPOSAL_PARAMS } from '@bathom/shared';
+import { POOL_NAMES, PROPOSAL_PARAMS } from '@bathom/shared';
 
 const none = { type: 'object', properties: {}, additionalProperties: false } as const;
 
@@ -59,7 +59,7 @@ export const TOOLS: Tool[] = [
       type: 'object',
       properties: {
         param: { type: 'string', enum: [...PROPOSAL_PARAMS] },
-        value: { type: 'number' },
+        value: { anyOf: [{ type: 'number' }, { type: 'string', enum: [...POOL_NAMES] }] },
         rationale: { type: 'string', maxLength: 500 },
       },
       required: ['param', 'value', 'rationale'],

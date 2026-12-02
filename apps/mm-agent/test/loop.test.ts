@@ -83,7 +83,14 @@ function setup(w: World, rows: ActionRow[] = [], enabled = true) {
     position: w.position,
     apro: null,
   });
-  const ctx: Ctx = { vault: fakeVault(w), db: d.db, snapshot, enabled, run: newRun() };
+  const ctx: Ctx = {
+    pool: 'WBTC/USDT',
+    vault: fakeVault(w),
+    db: d.db,
+    snapshot,
+    enabled,
+    run: newRun(),
+  };
   const blocks = async (n: number) => {
     for (let i = 0; i < n; i++) {
       w.block++;

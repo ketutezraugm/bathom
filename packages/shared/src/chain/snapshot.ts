@@ -3,7 +3,7 @@ import { APRO_BTC_USD, aproAbi } from '../abi/apro';
 import { multicallAbi } from '../abi/multicall';
 import { npmAbi } from '../abi/npm';
 import { poolAbi } from '../abi/pool';
-import { NPM, POOL, hashkey } from '../chains';
+import { NPM, POOLS, hashkey, type PoolName } from '../chains';
 import { getClient } from './client';
 
 const MC3 = hashkey.contracts.multicall3.address;
@@ -47,11 +47,12 @@ const meanTick = (delta: bigint): number => {
 };
 
 export async function readSnapshot(
-  opts: { block?: bigint; vault?: Address; withObserve?: boolean } = {},
+  opts: { block?: bigint; vault?: Address; withObserve?: boolean; pool?: PoolName } = {},
 ): Promise<Snapshot> {
   const client = getClient();
   const { block, vault, withObserve = true } = opts;
-  const pool = { address: POOL, abi: poolAbi } as const;
+  const { address, apro: hasApro } = POOLS[opts.pool ?? 'WBTC/USDT'];
+  const pool = { address, abi: poolAbi } as const;
   // Positional: Res indices below follow this order. Cast because the list is built dynamically.
   const contracts = [
     { address: MC3, abi: multicallAbi, functionName: 'getBlockNumber' },
@@ -73,14 +74,16 @@ export async function readSnapshot(
       contracts: contracts as never,
     }),
     // APRO rejects contract callers, so it is a plain eth_call beside the multicall.
-    client
-      .readContract({
-        address: APRO_BTC_USD,
-        abi: aproAbi,
-        functionName: 'latestRoundData',
-        blockNumber: block,
-      })
-      .catch(() => null),
+    hasApro
+      ? client
+          .readContract({
+            address: APRO_BTC_USD,
+            abi: aproAbi,
+            functionName: 'latestRoundData',
+            blockNumber: block,
+          })
+          .catch(() => null)
+      : null,
   ]);
 
   const r = raw as unknown as Res[];

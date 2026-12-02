@@ -181,7 +181,7 @@ async function runCase(c: Case, base: Fx, llm: RunDeps['anthropic']) {
   const proposals = r.proposals.map((p) => ({
     kind: p.kind,
     param: 'param' in p ? p.param : '',
-    proposed: 'proposed' in p ? p.proposed : NaN,
+    proposed: 'proposed' in p ? Number(p.proposed) : NaN,
     clamped: p.kind === 'strategy' ? p.clamped : undefined,
   }));
   return score(c, fx, { reply: r.reply, proposals, tools });

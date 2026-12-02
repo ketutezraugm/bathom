@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { POOL_NAMES } from '../chains';
 import { address, hex } from './common';
 
 const flag = z.stringbool().default(false);
@@ -33,5 +34,6 @@ export const EnvSchema = z.object({
   HSP_LIVE: flag,
   ARB_ENABLED: flag,
   MM_ENABLED: flag,
+  POOL_NAME: z.enum(POOL_NAMES).default('WBTC/USDT'),
 });
 export type Env = z.infer<typeof EnvSchema>;

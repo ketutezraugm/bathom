@@ -25,6 +25,7 @@ function setup(o: O = {}) {
   run.pending = o.pending ? ({ id: 9 } as never) : null;
   const apro = o.apro === null ? null : (o.apro ?? 100_000);
   const ctx = {
+    pool: 'WBTC/USDT',
     vault: { swap },
     db,
     run,
@@ -63,6 +64,15 @@ afterEach(() => {
 });
 
 describe('arb step', () => {
+  it('stays off for WETH/USDT, which has no APRO feed wired', async () => {
+    const { ctx, swap } = setup({ pool: bps(-85) });
+    ctx.pool = 'WETH/USDT';
+    const log = logs();
+    await step(ctx);
+    expect(swap).not.toHaveBeenCalled();
+    expect(log.mock.calls[0]?.[0]).toMatch(/no APRO WETH\/USD feed wired for WETH\/USDT/);
+  });
+
   it('swaps at most $50 toward APRO when the pool is 80 bps or more below it', async () => {
     const { ctx, swap } = setup({ pool: bps(-85) });
     await step(ctx);

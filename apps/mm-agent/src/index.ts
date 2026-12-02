@@ -9,7 +9,8 @@ const BLOCK_MS = 2000;
 const ctx: Ctx = {
   vault: createVaultClient(config),
   db: createDb(config, process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev'),
-  snapshot: () => readSnapshot({ vault: config.VAULT_ADDRESS }),
+  pool: config.POOL_NAME,
+  snapshot: () => readSnapshot({ vault: config.VAULT_ADDRESS, pool: config.POOL_NAME }),
   enabled: config.MM_ENABLED,
   run: newRun(),
 };
