@@ -48,13 +48,16 @@ const defaults: VerifyDeps = {
 };
 
 async function fetchTermsFromWebOrDb(hash: Hex): Promise<unknown[]> {
-  const { BATHOM_URL, SUPABASE_URL, SUPABASE_ANON_KEY } = process.env;
+  // The live site by default, so `npm run verify -- <uid>` works on a fresh clone with no .env.
+  const {
+    BATHOM_URL = 'https://bathom-web.onrender.com',
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY,
+  } = process.env;
   const out: unknown[] = [];
   // Either source may be down or unset; the caller checks each candidate's hash.
-  if (BATHOM_URL) {
-    const res = await fetch(`${BATHOM_URL}/api/terms`).catch(() => null);
-    if (res?.ok) out.push(await res.json());
-  }
+  const res = await fetch(`${BATHOM_URL}/api/terms`).catch(() => null);
+  if (res?.ok) out.push(await res.json());
   if (SUPABASE_URL && SUPABASE_ANON_KEY) {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/terms_history?terms_hash=eq.${hash}&select=json`,
