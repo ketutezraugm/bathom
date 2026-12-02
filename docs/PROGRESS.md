@@ -61,7 +61,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T42 Client console + over-cap approve (F9) (68f9a4b)
 - [x] T43 Playwright e2e, public happy path (68644b7; 1 passed locally; CI job 85d858c)
 
-- [ ] T48 Post-deploy e2e + scheduled production smoke
+- [x] T48 Post-deploy e2e + scheduled production smoke (smoke.yml 85d858c; manual dispatch 12-02 19:15 WIB run 46879215296: e2e + freshness green against the live URL; hourly cron)
 - [ ] T49 README
 - [ ] T51 Outside-client quickstart (L2) (merged 0e49c64; live check needs vault, schemas and an outside key)
 - [ ] T52 Run history page (L3)
