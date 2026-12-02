@@ -9,3 +9,4 @@ package-lock.json
 *.md
 .claude
 next-env.d.ts
+video/

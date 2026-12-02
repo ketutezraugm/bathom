@@ -30,3 +30,10 @@ Tag each item `verified (source)` or `unverified (how to verify)`.
 - HSKSwap NPM ABI identical to Uniswap v3 (mint/decreaseLiquidity/collect/burn/positions). verified (spike a fork tests)
 - HSP payer can be a plain EOA (no OKX wallet). unverified (only a prior-edition repo, swiftbotlabs/hsk-meter, reports it; confirm on first live run)
 - HSP minimum payment amount. unverified (ask HSP team)
+
+## Video
+- Toolchain: Node 24.15, FFmpeg/FFprobe N-124278 (2026-04-30 build), hyperframes CLI 0.10.9 (plugin 0.9.28), Kokoro TTS + MusicGen + whisper-cpp installed; `hyperframes doctor` clean except Docker not running (only needed for `--docker` renders). verified (doctor, 12-02 20:50 WIB)
+- HyperFrames telemetry off (`hyperframes telemetry disable`, stored in ~/.hyperframes/config.json). verified (`telemetry status`)
+- Claude Design instruction file = heygen-com/hyperframes `docs/guides/claude-design-hyperframes.md` at commit 0ba8941 (2026-11-10), copied to `docs/video/HYPERFRAMES-CLAUDE-DESIGN.md`. verified
+- Claude Design → HyperFrames pipeline works. verified (12-02 21:25 WIB: canvas https://claude.ai/artifact/7cGa6TSxYXMfFusrthNAhD wrote `project/hf/`; pulled with Artifact read instead of a ZIP into `video/_smoke/`; lint 0 errors + the known skeleton warning; render 1920x1080/30 fps/120 frames/4.0 s; real Martian Mono wide; `<video>` slot in sync; pins gsap@3.15.0, @hyperframes/*@0.8.206). `check` flags contrast only because the test-pattern clip sits behind the text
+- Hosted media services: owner allows them, local first (Kokoro, MusicGen). verified (owner, 12-02)

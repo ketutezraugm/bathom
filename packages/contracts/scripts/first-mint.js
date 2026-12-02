@@ -4,7 +4,7 @@ const { ethers, network } = require('hardhat');
 const { vaultAddress } = require('./addresses');
 
 const DRY = process.env.DRY === '1' || process.argv.includes('--dry');
-const REASON = 'First mint: ±1% band around the 30-min TWAP';
+const REASON = process.env.REASON ?? 'First mint: ±1% band around the 30-min TWAP';
 const sqrtAt = (t) => 1.0001 ** (t / 2); // floats are fine: the min amounts carry a 1% margin
 
 async function main() {

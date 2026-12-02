@@ -11,3 +11,8 @@ supabase/.temp/
 # Playwright
 test-results/
 playwright-report/
+
+# video: smoke test and large media stay out of git
+video/_smoke/
+video/**/*.mp4
+video/**/*.wav

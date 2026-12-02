@@ -159,6 +159,29 @@ describe('runBlock', () => {
     expect(w.rebalances).toHaveLength(0);
   });
 
+  it('keeps a just-sent tx pending while the RPC hides the mempool, then marks it ok', async () => {
+    // Public RPC reports pending nonce == latest even with our tx in flight (seen 12-02).
+    const w = world({ receipt: null });
+    const s = setup(w);
+    await s.blocks(3);
+    expect(w.rebalances).toHaveLength(1);
+    expect(s.rows).toHaveLength(1);
+    expect(s.rows[0]?.status).toBe('pending');
+    w.receipt = 'success';
+    await s.blocks(1);
+    expect(s.rows[0]?.status).toBe('ok');
+    expect(w.rebalances).toHaveLength(1);
+  });
+
+  it('marks a tx dropped once it has had no receipt for a minute', async () => {
+    const w = world({ receipt: null });
+    const s = setup(w);
+    await s.blocks(30);
+    expect(s.rows[0]?.status).toBe('pending');
+    await s.blocks(2);
+    expect(s.rows[0]?.status).toBe('dropped');
+  });
+
   it('is heartbeat-only when MM_ENABLED is false or the vault is paused', async () => {
     const off = world();
     await setup(off, [], false).blocks(5);

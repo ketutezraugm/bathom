@@ -1,12 +1,12 @@
 // Operator swap of idle USDT to WBTC inside the vault, so a USDT-only funding can mint a two-sided band.
-// `USDT=45 npx hardhat run scripts/ratio-swap.js --network <net>`; DRY=1 only simulates.
+// `USDT=45 npx hardhat run scripts/ratio-swap.js --network <net>`; DRY=1 only simulates; REASON overrides the logged reason.
 // The vault caps each swap at maxSwapUsd ($50), spaces swaps by swapCooldownBlocks, and rejects a
 // minOut under 99% of its TWAP reference, so minOut is exactly that floor.
 const { ethers, network } = require('hardhat');
 const { vaultAddress } = require('./addresses');
 
 const DRY = process.env.DRY === '1';
-const REASON = 'Ratio swap before the first mint: USDT to WBTC';
+const REASON = process.env.REASON ?? 'Ratio swap before the first mint: USDT to WBTC';
 
 async function main() {
   if (!DRY && !['hashkey', 'localhost', 'hardhat'].includes(network.name))

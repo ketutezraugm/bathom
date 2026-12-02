@@ -46,7 +46,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T44 `render.yaml` + CI workflow (2c4a8f2; pay-agent image builds as of 34391df)
 - [x] T45 Sentry, health, footer heartbeats, flags, gas alert (3d6f6d6)
 - [x] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid) (12-02: Supabase `bathom` migrations 0001-0003 applied (`supabase migration list`); Render bathom-web + bathom-mm-agent on Starter (pay-agent moved to the VPS per D17, so 2 Render services, not 3); VPS <VPS IP> on the HSP sheet ✅, `pay-agent` active + enabled, env file 600 root; three live HSP payments payment-safe)
-- [ ] T47 Deploy, health, rollback drill, uptime ping (11-30: rollback drill done via Render API, 514cd7f -> 34677a3 in 59 s -> 514cd7f in 123 s, `/health` ok + db true throughout; open: heartbeat ages need both agents live, owner creates the 5-min uptime ping)
+- [x] T47 Deploy, health, rollback drill, uptime ping (11-30: rollback drill done via Render API, 514cd7f -> 34677a3 in 59 s -> 514cd7f in 123 s, `/health` ok + db true throughout; 12-02 20:50 WIB: owner confirmed the UptimeRobot 5-min monitor on https://bathom-web.onrender.com/health; `/health` ok, db true, heartbeats mm-agent 0 s / pay-agent 36 s, commit 6a9feb1)
 
 ## M2b remaining Must (by 12-02 12:00 WIB feature freeze)
 
@@ -54,8 +54,8 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T35 Console vault page + owner buttons (merged 9c2d3df; live 12-02 19:34 WIB: owner wallet signed in and paused from /console/vault, tx 0xec1563e7453e659b0fb53b274763eb4a5b0c297c835075b25d819465396e7015; sign-in now survives deploys, 39d60c3)
 - [x] T36 Revert-demo + record-action scripts (18b7bb3; fork run)
 - [x] T37 HUMAN-CONFIRM deliberate reverted mainnet tx (12-02 19:23 WIB: tx 0x2834f34bcbd6d54c4e66777d9e7b5da16fdc1879e2fb704dd1e984577ec495ab, block 30933533, status 0, BandTooWide(401, 400); recorded as a revert action)
-- [ ] T38 HUMAN-CONFIRM pause one full hour, then unpause
-- [ ] T39 HUMAN-CONFIRM enable `ARB_ENABLED` live
+- [x] T38 HUMAN-CONFIRM pause one full hour, then unpause (12-02: owner paused 12:34 UTC tx 0xec15…7015; the 13:00 UTC hour metered 0/1800, owed 0, `skipped_zero`, no HSP call, MeterHour 0x2be5…7e66; owner unpaused 14:13 UTC tx 0x2b078d5e…4ab7. The agent could not re-mint by itself (arb sold its WBTC; then "Price slippage check", its mint mins are taken from the desired amounts), so the operator re-minted with `first-mint.js`: tokenId 39, tx 0xb4a17078…f362, 15:49 UTC)
+- [x] T39 HUMAN-CONFIRM enable `ARB_ENABLED` live (12-02 14:13-14:14 UTC: the arb rule sold WBTC twice on-chain, $50 tx 0x7b97222e…45f9 and $34 tx 0xbd4ddbbc…, pool 2.4% above its TWAP after the paused hour; then it ping-ponged $0 swaps against the recentre, so the owner set ARB_ENABLED=false on bathom-mm-agent. Open bugs: $0 arb sizing, single-slot retry guard, mint mins)
 - [x] T40 Record demo hour + zero-pay fixture + regression — data/demo-hour.json = 10:00 UTC (blocks 30929233-30931032, 1800/1800, $1.00), paused copy 60/1800 $0.033; demo-hour.test 3/3
 - [x] T41 Demo mode in web (68644b7; `?demo=1`, `/api/demo/hour` fixture, D31 per-section Sample fallback + banner; `demo:reset` skipped)
 - [x] T42 Client console + over-cap approve (F9) (68f9a4b)

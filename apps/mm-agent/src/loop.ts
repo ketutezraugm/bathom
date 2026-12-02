@@ -9,6 +9,7 @@ import { VaultRevert, type VaultClient, type VaultState } from './vault';
 
 const MAX_SKIPS = 2;
 const RETRY_AFTER_BLOCKS = 150n; // a reverted decision is not resent for 5 minutes unless its args change
+const DROP_AFTER_BLOCKS = 30n; // a tx with no receipt after a minute is dropped
 
 export type Run = {
   skips: number;
@@ -79,7 +80,8 @@ async function work(ctx: Ctx): Promise<void> {
 /** Closes the in-flight action row if its tx landed or vanished; true while it is still in flight. */
 async function settle(ctx: Ctx, snap: Snapshot, row: ActionRow): Promise<boolean> {
   const n = await ctx.vault.nonces();
-  const inFlight = n.pending > n.latest;
+  // The public RPC hides the mempool (pending nonce == latest), so a fresh tx counts as in flight.
+  const inFlight = n.pending > n.latest || snap.block - BigInt(row.block) <= DROP_AFTER_BLOCKS;
   let status: string | null;
   if (row.tx_hash) {
     const r = await ctx.vault.receipt(row.tx_hash as `0x${string}`);
