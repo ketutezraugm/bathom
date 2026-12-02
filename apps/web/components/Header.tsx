@@ -26,6 +26,7 @@ export default function Header({ operator }: { operator?: string | true }) {
         {tab('/', 'Live pool')}
         {tab('/history', 'Run history')}
         {tab('/client', 'Client')}
+        {tab('/market', 'Market')}
         {operator && (
           <>
             <span className={s.sep} aria-hidden="true" />
