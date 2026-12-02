@@ -181,23 +181,23 @@ No whoosh on cuts. No keyboard-typing loop: the terminal shot uses its real, qui
 - Inset at 86% on ground with a 1 px `#2C4A43` border, radius 0 and no shadow when annotations need room.
 - Annotations are Atkinson 700 ink text with a 2 px ink leader line, or coral only when they point at our band or our liquidity.
 
-## 12. Footage slots (filled in V4; durations in `docs/video/FOOTAGE.md`)
+## 12. Footage slots (V4; capture notes in `docs/video/FOOTAGE.md`)
 
-| Slot | Scene | What it shows |
-|---|---|---|
-| `s01-trace.mp4` | 1 | `/` hero echogram, 24 h, slow scroll or still trace |
-| `s03-hero.mp4` | 3 | `/` hero with the size slider at $200, without |
-| `s04-band.mp4` | 4 | `/` with the band in, with/without toggle |
-| `s05-recentre.mp4` | 5 | the feed's re-mint row, then its Blockscout tx |
-| `s06-refusal.mp4` | 6 | the vault mandate panel, then Blockscout `BandTooWide(401, 400)` |
-| `s07-client.mp4` | 7 | `/client` terms and the signed client mandate |
-| `s08-hour.mp4` | 8 | the 12:00 UTC hour row and strip |
-| `s09-hsp.mp4` | 9 | the HSP status reaching payment-safe; the Sepolia tx |
-| `s10-zero.mp4` | 10 | the 13:00 UTC hour row: 0 of 1,800, no order |
-| `s11-verify.mp4` | 11 | a terminal running `npm run verify` |
-| `s12-chat.mp4` | 12 | `/console` chat and the proposal card |
+| Slot | Scene | What it shows | Duration (s) | Actions (s from first frame) |
+|---|---|---|---|---|
+| `s01-trace.mp4` | 1 | `/` hero echogram, 24 h, slow scroll or still trace | 7.000 | none (hold) |
+| `s03-hero.mp4` | 3 | `/` hero with the size slider at $200, without | 9.700 | click 2.2, drag 3.6 |
+| `s04-band.mp4` | 4 | `/` with the band in, with/without toggle | 11.267 | click 1.9, click 5.2 |
+| `s05-recentre.mp4` | 5 | the feed's re-mint row, then its Blockscout tx | 26.033 | click 5.2, cut 5.3, loaded 21.0 |
+| `s06-refusal.mp4` | 6 | the vault mandate panel, then Blockscout `BandTooWide(401, 400)` | 29.567 | cut 6.5, loaded 22.5, click 24.4 |
+| `s07-client.mp4` | 7 | `/client` terms and the signed client mandate | 12.533 | none (hold) |
+| `s08-hour.mp4` | 8 | the 12:00 UTC hour row and strip | 10.500 | none (hold) |
+| `s09-hsp.mp4` | 9 | the HSP status reaching payment-safe; the Sepolia tx | 31.567 | cut 5.0, loaded 26.0 |
+| `s10-zero.mp4` | 10 | the 13:00 UTC hour row: 0 of 1,800, no order | 10.467 | none (hold) |
+| `s11-verify.mp4` | 11 | a terminal running `npm run verify` | 12.400 | trim (96.8 s removed) 4.5, exit 0 6.4 |
+| `s12-chat.mp4` | 12 | `/console` chat and the proposal card | 18.867 | click 2.2, send 4.9, loaded 11.9 (wait trimmed, "trimmed" shown) |
 
-Until the footage exists, storyboard frames use the attached screenshots from the live site as stand-ins.
+Every clip is H.264, 30 fps CFR, 1920×1080, no audio, no system cursor. Action logs `video/capture/<shot>.actions.json` give each event as `{t, x, y, event}` (x/y in 1920×1080 px); the designed cursor and click marks follow them. On `cut`/`loaded` shots, the app part ends at `cut` and the explorer part starts at `loaded` (the page load between them is never shown). The canvas carries 960×540 proxies at the same paths; the full files replace them in V6.
 
 ## 13. Bans
 

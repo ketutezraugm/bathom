@@ -1,0 +1,80 @@
+[
+ {
+  "id": "s01",
+  "start": "0:00.0",
+  "text": "Ninety thousand dollars sits in this pool.",
+  "at": 0.35
+ },
+ {
+  "id": "s03",
+  "start": "0:06.5",
+  "text": "A two-hundred-dollar sell still moves it nearly half a percent. Almost none of that money sits near the price.",
+  "at": 6.25
+ },
+ {
+  "id": "s04",
+  "start": "0:13.0",
+  "text": "Our agent keeps a band of liquidity within one percent of the pool price. The same sell, with the band in, moves it zero point three three percent.",
+  "at": 13.415
+ },
+ {
+  "id": "s05",
+  "start": "0:24.0",
+  "text": "When the thirty-minute price moves, it recentres and writes down why.",
+  "at": 24.3
+ },
+ {
+  "id": "s06",
+  "start": "0:34.0",
+  "text": "The vault holds a mandate the agent can't change: bands up to four hundred ticks wide. We sent one at four hundred and one, and the vault refused it.",
+  "at": 34.648
+ },
+ {
+  "id": "s07",
+  "start": "0:46.0",
+  "text": "A client pays for that depth. Its own agent reads our signed terms, and spends only inside a mandate its owner signed.",
+  "at": 46.3
+ },
+ {
+  "id": "s08",
+  "start": "0:58.0",
+  "text": "Every hour it replays all eighteen hundred blocks from a public RPC. Our band was in the pool for one thousand and twenty-seven of them, so it owes fifty-seven cents.",
+  "at": 59.95
+ },
+ {
+  "id": "s09",
+  "start": "1:12.0",
+  "text": "It pays through HSP, which settles on HashKey's test network. The vault itself holds real funds on mainnet.",
+  "at": 72.3
+ },
+ {
+  "id": "s10",
+  "start": "1:22.0",
+  "text": "We paused the vault for an hour. The meter counted zero blocks, so the agent paid nothing and created no order.",
+  "at": 82.3
+ },
+ {
+  "id": "s11",
+  "start": "1:34.0",
+  "text": "Each hour is attested on EAS. Anyone can re-run the meter and check our work.",
+  "at": 94.3
+ },
+ {
+  "id": "s12",
+  "start": "1:46.0",
+  "text": "The operator asks in plain words. Past the mandate, Claude's proposal waits for the owner's signature. None of its tools can move funds.",
+  "at": 106.3
+ },
+ {
+  "id": "s13",
+  "start": "1:58.0",
+  "text": "We run both agents in this demo. In production they belong to two companies.",
+  "at": 118.3
+ },
+ {
+  "id": "s14",
+  "start": "2:05.0",
+  "text": "Pay for the depth that was there.",
+  "at": 125.4
+ }
+]

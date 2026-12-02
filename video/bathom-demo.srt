@@ -1,0 +1,119 @@
+1
+00:00:00,350 --> 00:00:03,211
+Ninety thousand dollars sits in this pool.
+
+2
+00:00:06,250 --> 00:00:10,052
+A two-hundred-dollar sell still moves it
+nearly half a percent.
+
+3
+00:00:10,093 --> 00:00:13,415
+Almost none of that money sits near the
+price.
+
+4
+00:00:13,415 --> 00:00:17,855
+Our agent keeps a band of liquidity within
+one percent of the pool price.
+
+5
+00:00:18,059 --> 00:00:23,382
+The same sell, with the band in, moves it
+zero point three three percent.
+
+6
+00:00:24,300 --> 00:00:28,740
+When the thirty-minute price moves, it
+recentres and writes down why.
+
+7
+00:00:34,648 --> 00:00:39,478
+The vault holds a mandate the agent can't
+change: bands up to four hundred ticks
+
+8
+00:00:39,478 --> 00:00:40,435
+wide.
+
+9
+00:00:40,476 --> 00:00:44,197
+We sent one at four hundred and one, and
+the vault refused it.
+
+10
+00:00:46,300 --> 00:00:48,250
+A client pays for that depth.
+
+11
+00:00:48,250 --> 00:00:53,034
+Its own agent reads our signed terms, and
+spends only inside a mandate its owner
+
+12
+00:00:53,034 --> 00:00:54,595
+signed.
+
+13
+00:00:59,950 --> 00:01:04,141
+Every hour it replays all eighteen hundred
+blocks from a public RPC.
+
+14
+00:01:04,141 --> 00:01:08,274
+Our band was in the pool for one thousand
+and twenty-seven of them, so it owes
+
+15
+00:01:08,274 --> 00:01:10,195
+fifty-seven cents.
+
+16
+00:01:12,300 --> 00:01:16,473
+It pays through HSP, which settles on
+HashKey's test network.
+
+17
+00:01:16,677 --> 00:01:20,130
+The vault itself holds real funds on
+mainnet.
+
+18
+00:01:22,300 --> 00:01:24,285
+We paused the vault for an hour.
+
+19
+00:01:24,285 --> 00:01:30,084
+The meter counted zero blocks, so the
+agent paid nothing and created no order.
+
+20
+00:01:34,300 --> 00:01:36,680
+Each hour is attested on EAS.
+
+21
+00:01:36,680 --> 00:01:39,669
+Anyone can re-run the meter and check our
+work.
+
+22
+00:01:46,300 --> 00:01:48,425
+The operator asks in plain words.
+
+23
+00:01:48,425 --> 00:01:52,140
+Past the mandate, Claude's proposal waits
+for the owner's signature.
+
+24
+00:01:52,140 --> 00:01:54,595
+None of its tools can move funds.
+
+25
+00:01:58,300 --> 00:02:00,204
+We run both agents in this demo.
+
+26
+00:02:00,204 --> 00:02:03,019
+In production they belong to two
+companies.

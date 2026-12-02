@@ -3,7 +3,7 @@
 Liquidity for HSKSwap, paid for by the block it was there.
 
 <!-- design pass: hero image (wordmark, tagline, two numbers) -->
-<!-- design pass: GIF (slider drag, then a feed line landing; under 10 MB) -->
+![The same $200 sell on HSKSwap WBTC/USDT: 0.442% price impact without our band, 0.333% with it](docs/submission/magic-moment.gif)
 
 Bathom is a market-making agent that keeps concentrated liquidity on HSKSwap WBTC/USDT inside an on-chain mandate vault, and a client payment agent that meters that liquidity block by block from the pool and pays through HSP only for the blocks it was there. Each hour is attested on EAS. Entered in Track 1 (AI Agent Trading) and Track 2 (Agent Payments and A2A) of HSK Chain Horizon.
 

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Bathom reveal B: Collapse</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@hyperframes/core@0.8.206/dist/hyperframe.runtime.iife.js"></script>
+    <style>
+      :root {
+        /* Bathom identity (IDENTITY tokens; VIDEO-BRIEF section 1) */
+        --bg: #0E2A24;
+        --surface: #173A32;
+        --line: #2C4A43;
+        --ink: #E8F1EC;
+        --muted: #93AFA5;
+        --accent: #FF8370;
+        --echo-0: #143530;
+        --echo-1: #2C4A43;
+        --echo-2: #8E5A50;
+        --echo-3: #FF8370;
+        --echo-4: #FFD9CF;
+        --font-display: "Martian Mono", ui-monospace, monospace;
+        --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+        /* Video motion tokens (VIDEO-BRIEF section 2), in frames at 30 fps */
+        --v-instant: 100ms;
+        --v-quick: 200ms;
+        --v-deliberate: 320ms;
+        --v-camera: 700ms;
+        --v-signature: 800ms;
+        --ease-out: cubic-bezier(0.2, 0, 0, 1);
+        --ease-in: cubic-bezier(0.4, 0, 1, 1);
+        --ease-camera: cubic-bezier(0.65, 0, 0.35, 1);
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      .scene { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+      .scene-content { width: 100%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; }
+      .clip { }
+      .stage { display: block; width: 1920px; height: 1080px; shape-rendering: crispEdges; }
+    </style>
+  </head>
+  <body>
+    <div id="main" data-composition-id="main" data-width="1920" data-height="1080" data-start="0" data-duration="3">
+      <!-- SCENE 1: the whole 3 s loop, visible from t=0. Hard cuts only; no shader. -->
+      <div class="scene clip" id="s1" data-start="0" data-duration="3" data-track-index="0">
+        <div class="scene-content">
+          <svg class="stage" viewBox="0 0 1920 1080" width="1920" height="1080" aria-hidden="true">
+            <defs><pattern id="field-cells" patternUnits="userSpaceOnUse" x="169" y="2" width="22" height="22"><rect width="20" height="20" fill="#2C4A43"/></pattern></defs>
+            <g id="col-0"><rect x="169" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-1"><rect x="191" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-2"><rect x="213" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-3"><rect x="235" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-4"><rect x="257" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-5"><rect x="279" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-6"><rect x="301" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-7"><rect x="323" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-8"><rect x="345" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-9"><rect x="367" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-10"><rect x="389" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-11"><rect x="411" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-12"><rect x="433" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-13"><rect x="455" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-14"><rect x="477" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-15"><rect x="499" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-16"><rect id="sv-top" x="521" y="2" width="20" height="460" fill="url(#field-cells)"/><rect id="sv-bot" x="521" y="618" width="20" height="460" fill="url(#field-cells)"/><rect id="sv-1" x="521" y="464" width="20" height="20" fill="#2C4A43"/><rect id="sv-2" x="521" y="486" width="20" height="20" fill="#2C4A43"/><rect id="sv-3" x="521" y="508" width="20" height="20" fill="#2C4A43"/><rect id="sv-4" x="521" y="530" width="20" height="20" fill="#2C4A43"/><rect id="sv-5" x="521" y="552" width="20" height="20" fill="#2C4A43"/><rect id="sv-6" x="521" y="574" width="20" height="20" fill="#2C4A43"/><rect id="sv-7" x="521" y="596" width="20" height="20" fill="#2C4A43"/></g>
+            <g id="col-17"><rect x="543" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-18"><rect x="565" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-19"><rect x="587" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-20"><rect x="609" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-21"><rect x="631" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-22"><rect x="653" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-23"><rect x="675" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-24"><rect x="697" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-25"><rect x="719" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-26"><rect x="741" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-27"><rect x="763" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-28"><rect x="785" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-29"><rect x="807" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-30"><rect x="829" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-31"><rect x="851" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-32"><rect x="873" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-33"><rect x="895" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-34"><rect x="917" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-35"><rect x="939" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-36"><rect x="961" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-37"><rect x="983" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-38"><rect x="1005" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-39"><rect x="1027" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-40"><rect x="1049" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-41"><rect x="1071" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-42"><rect x="1093" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-43"><rect x="1115" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-44"><rect x="1137" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-45"><rect x="1159" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-46"><rect x="1181" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-47"><rect x="1203" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-48"><rect x="1225" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-49"><rect x="1247" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-50"><rect x="1269" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-51"><rect x="1291" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-52"><rect x="1313" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-53"><rect x="1335" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-54"><rect x="1357" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-55"><rect x="1379" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-56"><rect x="1401" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-57"><rect x="1423" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-58"><rect x="1445" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-59"><rect x="1467" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-60"><rect x="1489" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-61"><rect x="1511" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-62"><rect x="1533" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-63"><rect x="1555" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-64"><rect x="1577" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-65"><rect x="1599" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-66"><rect x="1621" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-67"><rect x="1643" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-68"><rect x="1665" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-69"><rect x="1687" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-70"><rect x="1709" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <g id="col-71"><rect x="1731" y="2" width="20" height="1076" fill="url(#field-cells)"/></g>
+            <path id="price" d="M169 562H191V562H213V562H235V562H257V562H279V540H301V562H323V562H345V584H367V584H389V584H411V584H433V584H455V562H477V584H499V584H521V606H543V628H565V628H587V650H609V650H631V650H653V650H675V650H697V650H719V628H741V650H763V650H785V650H807V650H829V650H851V650H873V650H895V650H917V628H939V628H961V628H983V650H1005V650H1027V650H1049V650H1071V650H1093V650H1115V650H1137V650H1159V650H1181V650H1203V650H1225V628H1247V650H1269V650H1291V650H1313V650H1335V628H1357V650H1379V650H1401V628H1423V606H1445V628H1467V628H1489V628H1511V606H1533V606H1555V584H1577V584H1599V606H1621V584H1643V562H1665V584H1687V584H1709V584H1731V606H1751" fill="none" stroke="#E8F1EC" stroke-width="2"/>
+            <g id="lockup" transform="translate(521 464) scale(2)"><g id="mark"><rect id="mark-1" x="0" y="0" width="10" height="10" fill="#2C4A43"/><rect id="mark-2" x="0" y="11" width="10" height="10" fill="#8E5A50"/><rect id="mark-3" x="0" y="22" width="10" height="10" fill="#FF8370"/><rect id="mark-4" x="0" y="33" width="10" height="10" fill="#FFD9CF"/><rect id="mark-5" x="0" y="44" width="10" height="10" fill="#FF8370"/><rect id="mark-6" x="0" y="55" width="10" height="10" fill="#8E5A50"/><rect id="mark-7" x="0" y="66" width="10" height="10" fill="#2C4A43"/></g><g id="wordmark"><g id="letter-b"><rect id="b-0-0" x="43" y="0" width="10" height="10" fill="#E8F1EC"/><rect id="b-1-0" x="43" y="11" width="10" height="10" fill="#E8F1EC"/><rect id="b-2-0" x="43" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="b-2-1" x="54" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="b-2-2" x="65" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="b-2-3" x="76" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="b-3-0" x="43" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="b-3-4" x="87" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="b-4-0" x="43" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="b-4-4" x="87" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="b-5-0" x="43" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="b-5-4" x="87" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="b-6-0" x="43" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="b-6-1" x="54" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="b-6-2" x="65" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="b-6-3" x="76" y="66" width="10" height="10" fill="#E8F1EC"/></g><g id="letter-a"><rect id="a-2-1" x="120" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="a-2-2" x="131" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="a-2-3" x="142" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="a-3-4" x="153" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="a-4-1" x="120" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="a-4-2" x="131" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="a-4-3" x="142" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="a-4-4" x="153" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="a-5-0" x="109" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="a-5-4" x="153" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="a-6-1" x="120" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="a-6-2" x="131" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="a-6-3" x="142" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="a-6-4" x="153" y="66" width="10" height="10" fill="#E8F1EC"/></g><g id="letter-t"><rect id="t-0-1" x="186" y="0" width="10" height="10" fill="#E8F1EC"/><rect id="t-1-1" x="186" y="11" width="10" height="10" fill="#E8F1EC"/><rect id="t-2-0" x="175" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="t-2-1" x="186" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="t-2-2" x="197" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="t-2-3" x="208" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="t-3-1" x="186" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="t-4-1" x="186" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="t-5-1" x="186" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="t-6-2" x="197" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="t-6-3" x="208" y="66" width="10" height="10" fill="#E8F1EC"/></g><g id="letter-h"><rect id="h-0-0" x="230" y="0" width="10" height="10" fill="#E8F1EC"/><rect id="h-1-0" x="230" y="11" width="10" height="10" fill="#E8F1EC"/><rect id="h-2-0" x="230" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="h-2-1" x="241" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="h-2-2" x="252" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="h-2-3" x="263" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="h-3-0" x="230" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="h-3-4" x="274" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="h-4-0" x="230" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="h-4-4" x="274" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="h-5-0" x="230" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="h-5-4" x="274" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="h-6-0" x="230" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="h-6-4" x="274" y="66" width="10" height="10" fill="#E8F1EC"/></g><g id="letter-o"><rect id="o-2-1" x="307" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="o-2-2" x="318" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="o-2-3" x="329" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="o-3-0" x="296" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="o-3-4" x="340" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="o-4-0" x="296" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="o-4-4" x="340" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="o-5-0" x="296" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="o-5-4" x="340" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="o-6-1" x="307" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="o-6-2" x="318" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="o-6-3" x="329" y="66" width="10" height="10" fill="#E8F1EC"/></g><g id="letter-m"><rect id="m-2-0" x="362" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="m-2-1" x="373" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="m-2-2" x="384" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="m-2-4" x="406" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="m-2-5" x="417" y="22" width="10" height="10" fill="#E8F1EC"/><rect id="m-3-0" x="362" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="m-3-3" x="395" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="m-3-6" x="428" y="33" width="10" height="10" fill="#E8F1EC"/><rect id="m-4-0" x="362" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="m-4-3" x="395" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="m-4-6" x="428" y="44" width="10" height="10" fill="#E8F1EC"/><rect id="m-5-0" x="362" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="m-5-3" x="395" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="m-5-6" x="428" y="55" width="10" height="10" fill="#E8F1EC"/><rect id="m-6-0" x="362" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="m-6-3" x="395" y="66" width="10" height="10" fill="#E8F1EC"/><rect id="m-6-6" x="428" y="66" width="10" height="10" fill="#E8F1EC"/></g></g></g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      var tl = gsap.timeline({ paused: true });
+      // Frames at 30 fps -> seconds. Eases: power3.out = --ease-out, power2.in = --ease-in.
+      function f(n) { return n / 30; }
+
+      // The field is scene 1's 24 h trace (match cut), 72 columns. Every lockup cell
+      // starts hidden through its own fromTo below.
+
+      // f0-6: the price line leaves first.
+      tl.fromTo("#price", { opacity: 1 }, { opacity: 0, duration: f(6), ease: "power2.in" }, 0);
+
+      // f0-18: every column slides onto the mark's column, closing its gaps (transform only).
+      // Columns overlap; outer ones fade sooner. Position: --ease-in. Opacity: linear.
+      var COLS = [
+        ["#col-0", 352, 14],
+        ["#col-1", 330, 15],
+        ["#col-2", 308, 15],
+        ["#col-3", 286, 15],
+        ["#col-4", 264, 15],
+        ["#col-5", 242, 15],
+        ["#col-6", 220, 15],
+        ["#col-7", 198, 16],
+        ["#col-8", 176, 16],
+        ["#col-9", 154, 16],
+        ["#col-10", 132, 16],
+        ["#col-11", 110, 16],
+        ["#col-12", 88, 16],
+        ["#col-13", 66, 17],
+        ["#col-14", 44, 17],
+        ["#col-15", 22, 17],
+        ["#col-17", -22, 17],
+        ["#col-18", -44, 17],
+        ["#col-19", -66, 17],
+        ["#col-20", -88, 16],
+        ["#col-21", -110, 16],
+        ["#col-22", -132, 16],
+        ["#col-23", -154, 16],
+        ["#col-24", -176, 16],
+        ["#col-25", -198, 16],
+        ["#col-26", -220, 15],
+        ["#col-27", -242, 15],
+        ["#col-28", -264, 15],
+        ["#col-29", -286, 15],
+        ["#col-30", -308, 15],
+        ["#col-31", -330, 15],
+        ["#col-32", -352, 14],
+        ["#col-33", -374, 14],
+        ["#col-34", -396, 14],
+        ["#col-35", -418, 14],
+        ["#col-36", -440, 14],
+        ["#col-37", -462, 14],
+        ["#col-38", -484, 13],
+        ["#col-39", -506, 13],
+        ["#col-40", -528, 13],
+        ["#col-41", -550, 13],
+        ["#col-42", -572, 13],
+        ["#col-43", -594, 13],
+        ["#col-44", -616, 12],
+        ["#col-45", -638, 12],
+        ["#col-46", -660, 12],
+        ["#col-47", -682, 12],
+        ["#col-48", -704, 12],
+        ["#col-49", -726, 12],
+        ["#col-50", -748, 11],
+        ["#col-51", -770, 11],
+        ["#col-52", -792, 11],
+        ["#col-53", -814, 11],
+        ["#col-54", -836, 11],
+        ["#col-55", -858, 11],
+        ["#col-56", -880, 10],
+        ["#col-57", -902, 10],
+        ["#col-58", -924, 10],
+        ["#col-59", -946, 10],
+        ["#col-60", -968, 10],
+        ["#col-61", -990, 10],
+        ["#col-62", -1012, 9],
+        ["#col-63", -1034, 9],
+        ["#col-64", -1056, 9],
+        ["#col-65", -1078, 9],
+        ["#col-66", -1100, 9],
+        ["#col-67", -1122, 9],
+        ["#col-68", -1144, 8],
+        ["#col-69", -1166, 8],
+        ["#col-70", -1188, 8],
+        ["#col-71", -1210, 8]
+      ];
+      COLS.forEach(function (c) {
+        tl.fromTo(c[0], { x: 0 }, { x: c[1], duration: f(18), ease: "power2.in" }, 0);
+        tl.fromTo(c[0], { opacity: 1 }, { opacity: 0, duration: f(c[2]), ease: "none" }, 0);
+      });
+      // The surviving column keeps only the mark's seven rows.
+      tl.fromTo("#sv-top, #sv-bot", { opacity: 1 }, { opacity: 0, duration: f(10), ease: "power2.in" }, f(8));
+
+      // f18-24: the last column settles into the mark's colours, top to bottom (cross-fade).
+      var MARK = [
+        ["#sv-1", "#mark-1", 18],
+        ["#sv-2", "#mark-2", 19],
+        ["#sv-3", "#mark-3", 20],
+        ["#sv-4", "#mark-4", 21],
+        ["#sv-5", "#mark-5", 22],
+        ["#sv-6", "#mark-6", 23],
+        ["#sv-7", "#mark-7", 24]
+      ];
+      MARK.forEach(function (m) {
+        tl.fromTo(m[0], { opacity: 1 }, { opacity: 0, duration: f(3), ease: "power2.in" }, f(m[2]));
+        tl.fromTo(m[1], { opacity: 0 }, { opacity: 1, duration: f(3), ease: "power3.out" }, f(m[2]));
+      });
+
+      // f24+: the wordmark's cells step out to the right of the mark, one cell pitch,
+      // bottom row first, 1 frame per row, letters 2 frames apart (sound: ping on f24).
+      var CELLS = [
+        ["#b-0-0", 30],
+        ["#b-1-0", 29],
+        ["#b-2-0", 28],
+        ["#b-2-1", 28],
+        ["#b-2-2", 28],
+        ["#b-2-3", 28],
+        ["#b-3-0", 27],
+        ["#b-3-4", 27],
+        ["#b-4-0", 26],
+        ["#b-4-4", 26],
+        ["#b-5-0", 25],
+        ["#b-5-4", 25],
+        ["#b-6-0", 24],
+        ["#b-6-1", 24],
+        ["#b-6-2", 24],
+        ["#b-6-3", 24],
+        ["#a-2-1", 30],
+        ["#a-2-2", 30],
+        ["#a-2-3", 30],
+        ["#a-3-4", 29],
+        ["#a-4-1", 28],
+        ["#a-4-2", 28],
+        ["#a-4-3", 28],
+        ["#a-4-4", 28],
+        ["#a-5-0", 27],
+        ["#a-5-4", 27],
+        ["#a-6-1", 26],
+        ["#a-6-2", 26],
+        ["#a-6-3", 26],
+        ["#a-6-4", 26],
+        ["#t-0-1", 34],
+        ["#t-1-1", 33],
+        ["#t-2-0", 32],
+        ["#t-2-1", 32],
+        ["#t-2-2", 32],
+        ["#t-2-3", 32],
+        ["#t-3-1", 31],
+        ["#t-4-1", 30],
+        ["#t-5-1", 29],
+        ["#t-6-2", 28],
+        ["#t-6-3", 28],
+        ["#h-0-0", 36],
+        ["#h-1-0", 35],
+        ["#h-2-0", 34],
+        ["#h-2-1", 34],
+        ["#h-2-2", 34],
+        ["#h-2-3", 34],
+        ["#h-3-0", 33],
+        ["#h-3-4", 33],
+        ["#h-4-0", 32],
+        ["#h-4-4", 32],
+        ["#h-5-0", 31],
+        ["#h-5-4", 31],
+        ["#h-6-0", 30],
+        ["#h-6-4", 30],
+        ["#o-2-1", 36],
+        ["#o-2-2", 36],
+        ["#o-2-3", 36],
+        ["#o-3-0", 35],
+        ["#o-3-4", 35],
+        ["#o-4-0", 34],
+        ["#o-4-4", 34],
+        ["#o-5-0", 33],
+        ["#o-5-4", 33],
+        ["#o-6-1", 32],
+        ["#o-6-2", 32],
+        ["#o-6-3", 32],
+        ["#m-2-0", 38],
+        ["#m-2-1", 38],
+        ["#m-2-2", 38],
+        ["#m-2-4", 38],
+        ["#m-2-5", 38],
+        ["#m-3-0", 37],
+        ["#m-3-3", 37],
+        ["#m-3-6", 37],
+        ["#m-4-0", 36],
+        ["#m-4-3", 36],
+        ["#m-4-6", 36],
+        ["#m-5-0", 35],
+        ["#m-5-3", 35],
+        ["#m-5-6", 35],
+        ["#m-6-0", 34],
+        ["#m-6-3", 34],
+        ["#m-6-6", 34]
+      ];
+      CELLS.forEach(function (c) {
+        tl.fromTo(c[0], { opacity: 0, x: -11 }, { opacity: 1, x: 0, duration: f(6), ease: "power3.out" }, f(c[1]));
+      });
+      // f46-90: hold on the lockup.
+
+      // Pin the timeline to exactly 90 frames so the loop is 3.0 s.
+      tl.set({}, {}, 3);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

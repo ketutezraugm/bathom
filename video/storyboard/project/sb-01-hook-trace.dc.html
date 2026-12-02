@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>01 Hook trace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@75..112.5,100..800&amp;family=Atkinson+Hyperlegible+Next:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#FFD9CF}a:hover{color:#FF8370}
+</style>
+</helmet>
+<div style="position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0E2A24; color: #E8F1EC; font-family: 'Atkinson Hyperlegible Next', sans-serif">
+<svg style="position: absolute; left: 0; top: 0; width: 1920px; height: 1080px" viewBox="0 0 1920 1080" shape-rendering="crispEdges" role="img" aria-label="24-hour echogram of the pool"><defs><pattern id="field-cells" patternUnits="userSpaceOnUse" x="169" y="2" width="22" height="22"><rect width="20" height="20" fill="#2C4A43"/></pattern></defs><rect x="169" y="2" width="1582" height="1076" fill="url(#field-cells)"/><path d="M169 562H191V562H213V562H235V562H257V562H279V540H301V562H323V562H345V584H367V584H389V584H411V584H433V584H455V562H477V584H499V584H521V606H543V628H565V628H587V650H609V650H631V650H653V650H675V650H697V650H719V628H741V650H763V650H785V650H807V650H829V650H851V650H873V650H895V650H917V628H939V628H961V628H983V650H1005V650H1027V650H1049V650H1071V650H1093V650H1115V650H1137V650H1159V650H1181V650H1203V650H1225V628H1247V650H1269V650H1291V650H1313V650H1335V628H1357V650H1379V650H1401V628H1423V606H1445V628H1467V628H1489V628H1511V606H1533V606H1555V584H1577V584H1599V606H1621V584H1643V562H1665V584H1687V584H1709V584H1731V606H1751" fill="none" stroke="#E8F1EC" stroke-width="2"/></svg><div style="position: absolute; left: 120px; top: 104px; padding: 22px 28px; background: rgba(14, 42, 36, 0.85); display: flex; flex-direction: column; gap: 14px"><p style="margin: 0; font-family: 'Martian Mono', monospace; font-weight: 700; font-stretch: 112.5%; letter-spacing: -0.02em; font-size: 120px; line-height: 1; color: #E8F1EC">$89k</p><p style="margin: 0; font-family: 'Atkinson Hyperlegible Next', sans-serif; font-weight: 700; font-size: 32px; line-height: 1.25; color: #E8F1EC">WBTC/USDT · HSKSwap</p></div><div style="position: absolute; left: 0; bottom: 72px; width: 1920px; display: flex; justify-content: center"><div style="background: rgba(14, 42, 36, 0.85); padding: 12px 28px; display: flex; flex-direction: column; align-items: center; font-family: 'Atkinson Hyperlegible Next', sans-serif; font-weight: 700; font-size: 40px; line-height: 1.3; color: #93AFA5; text-align: center"><p style="margin: 0">Eighty-nine thousand dollars</p><p style="margin: 0"><span style="color: #E8F1EC">sits</span> in this pool.</p></div></div><div style="position: absolute; right: 40px; top: 32px; width: 640px; box-sizing: border-box; padding: 14px 18px; background: rgba(14, 42, 36, 0.92); border: 1px dashed #93AFA5; display: flex; flex-direction: column; gap: 6px; font-family: 'Martian Mono', monospace; font-size: 16px; line-height: 1.45; color: #93AFA5"><p style="margin: 0; color: #E8F1EC; font-size: 18px">SB 01/14 · 0:00.0-0:03.5 · H · Hook trace</p><p style="margin: 0">Camera: locked. This trace is the field reveal B collapses (match cut) and the hero trace in 3-4.</p><p style="margin: 0">Live: ping on frame 1; &quot;$89k&quot; enters on beat 1 (0:00.625), 200 ms, 8 px up.</p><p style="margin: 0">Trace: full-range liquidity is faint everywhere, so little sits by the price line. Cells illustrative until the V4 data pass.</p><p style="margin: 0">Footage: s01-trace.mp4 or this designed trace. Sound: one dry ping, f1.</p></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

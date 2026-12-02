@@ -16,3 +16,10 @@ playwright-report/
 video/_smoke/
 video/**/*.mp4
 video/**/*.wav
+video/.hyperframes/
+video/seed-v5/
+video/capture/raw/
+video/renders/
+video/assets/audio/audition/
+video/storyboard/artifact-type/
+video/**/.hyperframes/

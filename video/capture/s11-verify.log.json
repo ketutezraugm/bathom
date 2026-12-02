@@ -1,0 +1,15 @@
+{
+ "cmd": "npm run verify -- 0x6514fa5f30383267b9ff3dc6d81149f9df1c27cfb6cb983ce613ba1524e28fa6",
+ "code": 0,
+ "total": 96.757,
+ "lines": [
+  {
+   "t": 96.719,
+   "l": "blocksInBand 1027 (attested 1027)  owed 570555 micros (attested 570555)  samplesHash match"
+  },
+  {
+   "t": 96.719,
+   "l": "attestation  0x6514fa5f30383267b9ff3dc6d81149f9df1c27cfb6cb983ce613ba1524e28fa6: getAttestation at https://hsk.blockscout.com/address/0x4200000000000000000000000000000000000021?tab=read_proxy"
+  }
+ ]
+}
