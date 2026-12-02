@@ -56,8 +56,15 @@ async function fetchTermsFromWebOrDb(hash: Hex): Promise<unknown[]> {
   } = process.env;
   const out: unknown[] = [];
   // Either source may be down or unset; the caller checks each candidate's hash.
-  const res = await fetch(`${BATHOM_URL}/api/terms`).catch(() => null);
-  if (res?.ok) out.push(await res.json());
+  // Three tries: a redeploy can drop a request or two (seen 12-02).
+  for (let i = 0; i < 3; i++) {
+    const res = await fetch(`${BATHOM_URL}/api/terms`).catch(() => null);
+    if (res?.ok) {
+      out.push(await res.json());
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
   if (SUPABASE_URL && SUPABASE_ANON_KEY) {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/terms_history?terms_hash=eq.${hash}&select=json`,
@@ -91,7 +98,8 @@ export async function verifyAttestation(
     );
 
   const terms = await findTerms(d, a.termsHash);
-  if (!terms) return fail(`no terms found whose hash is ${a.termsHash}`);
+  if (!terms)
+    return fail(`no terms found whose hash is ${a.termsHash} (site or database unreachable?)`);
 
   let samples: BlockSample[] | undefined;
   let lastErr: unknown;
