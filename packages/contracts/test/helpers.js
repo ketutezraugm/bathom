@@ -75,4 +75,4 @@ async function pushPrice(tokenIn, tokenOut, amountIn, signer) {
 // Band of ±half ticks around mid; callers pass values on the tick spacing.
 const band = (mid, half) => [mid - half, mid + half];
 
-module.exports = { A, USD, SPACING, setup, band, pushPrice };
+module.exports = { A, USD, SPACING, setup, fund, band, pushPrice };
