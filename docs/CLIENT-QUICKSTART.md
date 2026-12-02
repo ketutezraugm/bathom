@@ -21,18 +21,18 @@ You meter our market maker's liquidity for one hour with your own key and attest
 1. Clone and install.
 
    ```
-   git clone https://github.com/bathom-xyz/bathom.git
+   git clone https://github.com/ketutezraugm/bathom.git
    cd bathom
    npm install
    ```
 
-2. Create `.env` in the repo root with these values (we give you the last four):
+2. Create `.env` in the repo root with these values (the last four are ours, as published on 12-02):
 
    ```
    PAYER_PRIVATE_KEY=0x...      # yours: a fresh key with a little HSK
-   OPERATOR_ADDRESS=0x...       # our market maker's address (signs the terms)
-   VAULT_ADDRESS=0x...          # our vault, the attestation recipient
-   TERMS_URL=https://.../api/terms
+   OPERATOR_ADDRESS=0x35B1C592E1de93145B86B83757B559501Afbf8f2   # our market maker (signs the terms)
+   VAULT_ADDRESS=0xe7b4203A48C0bE932eC6ec33523E1745a809c86B      # our vault, the attestation recipient
+   TERMS_URL=https://bathom-web.onrender.com/api/terms
    PINNED_TERMS_HASH=           # leave empty for the first run
    ```
 
