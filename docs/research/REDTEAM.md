@@ -8,7 +8,7 @@
 5. Pitch Q16 added: "11 swaps in 7 days, who benefits?"
 
 ## Open (need a decision)
-- **HSP egress IP from Render.** Dedicated static outbound IPs need Render Pro+ at $100/month (verified, raw/redteam-facts.md). Options: Render's shared regional outbound ranges added as sheet rows (free; HSP may not accept ranges, `unverified`); a ~$5/month VPS with a fixed IP running only pay-agent; or pay-agent on the home PC (<home IP>, already on the sheet; dynamic IP and uptime risk).
+- **HSP egress IP from Render.** Dedicated static outbound IPs need Render Pro+ at $100/month (verified, raw/redteam-facts.md). Options: Render's shared regional outbound ranges added as sheet rows (free; HSP may not accept ranges, `unverified`); a ~$5/month VPS with a fixed IP running only pay-agent; or pay-agent on the home PC (already on the sheet; dynamic IP and uptime risk).
 - **Supabase plan.** Free pauses after 1 week of inactivity; our agents write every block, and the window is 11-29 to 12-06. Free likely suffices (`unverified` whether writes count as activity); paid is $25.
 - Unverified and only answerable by organisers: BUIDL cover sizes, video length/host, two tracks on one BUIDL, pitch slot length.
 

@@ -45,7 +45,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T33 `bathom-verify` CLI (merged 208f7fc; live 12-02: 08:00 and 10:00 UTC hours verify, exit 0, samplesHash match; default terms source = live site, bf2f148)
 - [x] T44 `render.yaml` + CI workflow (2c4a8f2; pay-agent image builds as of 34391df)
 - [x] T45 Sentry, health, footer heartbeats, flags, gas alert (3d6f6d6)
-- [x] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid) (12-02: Supabase `bathom` migrations 0001-0003 applied (`supabase migration list`); Render bathom-web + bathom-mm-agent on Starter (pay-agent moved to the VPS per D17, so 2 Render services, not 3); VPS <VPS IP> on the HSP sheet ✅, `pay-agent` active + enabled, env file 600 root; three live HSP payments payment-safe)
+- [x] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid) (12-02: Supabase `bathom` migrations 0001-0003 applied (`supabase migration list`); Render bathom-web + bathom-mm-agent on Starter (pay-agent moved to the VPS per D17, so 2 Render services, not 3); VPS on the HSP sheet ✅, `pay-agent` active + enabled, env file 600 root; three live HSP payments payment-safe)
 - [x] T47 Deploy, health, rollback drill, uptime ping (11-30: rollback drill done via Render API, 514cd7f -> 34677a3 in 59 s -> 514cd7f in 123 s, `/health` ok + db true throughout; 12-02 20:50 WIB: owner confirmed the UptimeRobot 5-min monitor on https://bathom-web.onrender.com/health; `/health` ok, db true, heartbeats mm-agent 0 s / pay-agent 36 s, commit 6a9feb1)
 
 ## M2b remaining Must (by 12-02 12:00 WIB feature freeze)
