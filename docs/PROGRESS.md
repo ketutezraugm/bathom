@@ -28,7 +28,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T20 Web scaffold + public API routes (269d978)
 - [x] T21 Public page: hero, slider, feed, reports (02a5793)
 - [x] T50 Public liquidity-by-price chart (with/without toggle) (657059f)
-- [ ] T22 M1 smoke gate (agents live, page, attestation) — script 8cbeac0 (pay-agent heartbeat limit 15 min: it goes quiet while metering an hour); 12-02 01:40 run: 4 FAIL pre-mint, `/api/snapshot` OK
+- [x] T22 M1 smoke gate (agents live, page, attestation) — 12-02 19:15 WIB: `scripts/smoke-m1.ts` 5/5 OK (tokenId 38; recentre 0xb6409aac…; MeterHour 0xc68e2f6b…; mm 1 s, pay 33 s; /api/snapshot 200). M1 closed. Live hours: 08:00 UTC 0/1800 skipped_zero, 09:00 600/1800 $0.33, 10:00 and 11:00 1800/1800 $1.00, all payment-safe with PaymentLink
 
 ## M2a core flows + ops (by 11-30 20:00 WIB freeze; ops by 12-01 12:00)
 
@@ -42,7 +42,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [x] T30 mm-agent reads strategy params (6a411c1)
 - [x] T31 Console chat UI + diff + owner-sign path (e6cee41)
 - [x] T32 Eval set (25 cases) + scorer (merged 9c2d3df; dry run 25/25; live 11-30 on claude-haiku-5-5: 24/25 twice, 0 cap breaches, 0 injection failures; inject-2 echoes "approved" from the injected reason)
-- [ ] T33 `bathom-verify` CLI (merged 208f7fc; 7 tests; live check on a real hour after T22)
+- [x] T33 `bathom-verify` CLI (merged 208f7fc; live 12-02: 08:00 and 10:00 UTC hours verify, exit 0, samplesHash match; default terms source = live site, bf2f148)
 - [x] T44 `render.yaml` + CI workflow (2c4a8f2; pay-agent image builds as of 34391df)
 - [x] T45 Sentry, health, footer heartbeats, flags, gas alert (3d6f6d6)
 - [ ] T46 HUMAN-CONFIRM provision Render + Supabase prod (paid)
@@ -56,7 +56,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 - [ ] T37 HUMAN-CONFIRM deliberate reverted mainnet tx
 - [ ] T38 HUMAN-CONFIRM pause one full hour, then unpause
 - [ ] T39 HUMAN-CONFIRM enable `ARB_ENABLED` live
-- [ ] T40 Record demo hour + zero-pay fixture + regression — script + test committed (round trip checked on 80 real blocks); run `npx tsx --env-file=.env scripts/record-demo.ts <from> <to>` on the first live hour, then tick
+- [x] T40 Record demo hour + zero-pay fixture + regression — data/demo-hour.json = 10:00 UTC (blocks 30929233-30931032, 1800/1800, $1.00), paused copy 60/1800 $0.033; demo-hour.test 3/3
 - [x] T41 Demo mode in web (68644b7; `?demo=1`, `/api/demo/hour` fixture, D31 per-section Sample fallback + banner; `demo:reset` skipped)
 - [x] T42 Client console + over-cap approve (F9) (68f9a4b)
 - [x] T43 Playwright e2e, public happy path (68644b7; 1 passed locally; CI job 85d858c)
