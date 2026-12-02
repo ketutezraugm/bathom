@@ -42,9 +42,10 @@ npm run verify -- <attestation UID>   # 0x + 64 hex
 | -------------------------- | ------------------------------------------------ |
 | Vault                      | [0xe7b4…c86B](https://hsk.blockscout.com/address/0xe7b4203A48C0bE932eC6ec33523E1745a809c86B#code) (verified source) |
 | EAS schema UIDs            | MeterHour `0x9379edc3…6d43`, PaymentLink `0x3a5fa37d…d406` (SchemaRegistry `0x4200…0020`) |
-| A MeterHour UID            | `[after T22: first MeterHour attestation UID]`   |
-| HSP flow ids and txs       | Live-gate payment 12-02: flow `ff21bcbe…`, [Sepolia tx 0x36ab…2215](https://sepolia.etherscan.io/tx/0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215), 0.010003 USDC, `payment-safe`; hourly payments `[after T22]` |
-| Reverted out-of-mandate tx | `[after T37: Blockscout link]`                   |
+| A MeterHour UID            | [0xfa9f1be2…494f](https://hsk.blockscout.com/tx/0x5bc937d4a00813d6e9b8d4dbd1d00d28765a2ddb1cad315cf622f114df2a07c9): 10:00-11:00 UTC 12-02, 1,800 of 1,800 blocks, $1.00 owed. `npm run verify -- 0xfa9f1be26e5cfc904c213ad3cda6e6ff99cc42489e6d41ecdb9a3b5c1e3a494f` replays it from the chain |
+| HSP flow ids and txs       | Live-gate payment 12-02: flow `ff21bcbe…`, [Sepolia tx 0x36ab…2215](https://sepolia.etherscan.io/tx/0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215), 0.010003 USDC, `payment-safe`; hourly: 09:00 UTC [0x1983…1dc6](https://sepolia.etherscan.io/tx/0x19839418b805433b8437f3e0723822d2d57dab3c658ff6e936c9e23910411dc6) ($0.33, 600 of 1,800 blocks), 10:00 [0x9cc2…46b2](https://sepolia.etherscan.io/tx/0x9cc272ff995267e31c00fcbb039c1d07ecc08b890ad074ece3c5179a70ca46b2) ($1.00), 11:00 [0x51ad…7765](https://sepolia.etherscan.io/tx/0x51adc42e95896130f125ccf00f80c3f3f83e11dd607a654ec824802751b07765) ($1.00), each linked to its hour by a PaymentLink attestation |
+| Reverted out-of-mandate tx | [0x2834…95ab](https://hsk.blockscout.com/tx/0x2834f34bcbd6d54c4e66777d9e7b5da16fdc1879e2fb704dd1e984577ec495ab): a 401-tick band, rejected on chain with `BandTooWide(401, 400)` |
+| First position, owner pause | Mint [0xb640…e444](https://hsk.blockscout.com/tx/0xb6409aac1a289416e9fc51b712e81e26dfedfe030339b3eef5feabf5a5f0e444) (tokenId 38); owner `pause()` from the console [0xec15…7015](https://hsk.blockscout.com/tx/0xec1563e7453e659b0fb53b274763eb4a5b0c297c835075b25d819465396e7015) |
 
 Explorer: https://hsk.blockscout.com. EAS is the predeployed contract at `0x4200...0021`.
 
@@ -118,17 +119,17 @@ npm install && npm run setup
 
 Web app in development: `npm run dev -w apps/web`.
 
-Test counts: `[after T48: N unit tests, N fork tests]`. Chat eval: `[after T48: N of 25]`.
+Test counts (12-02): 219 unit tests, 34 fork tests against a mainnet fork, one Playwright e2e in CI and hourly against the live site. Chat eval: 24 of 25 on `claude-haiku-5-5`, no cap breaches.
 
 ## Honest scope
 
 | Item                              | Status                                                                                                                |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Vault, position, recentres, swaps | Real, mainnet 177; vault deployed and source-verified 11-30, capital `[after T07: amount]`                             |
+| Vault, position, recentres, swaps | Real, mainnet 177; vault deployed and source-verified 11-30, $168.43 of capital, bridged from Ethereum (exit back takes 3.5-7 days)                       |
 | Metering and attestations         | Real; EAS on mainnet 177 (both schemas registered 11-30)                                                              |
 | HSP payments                      | Live on the HSP QA network: Ethereum Sepolia, Circle's test USDC; first `payment-safe` 12-02                           |
 | Client and market maker           | Both run by us for the demo                                                                                           |
-| APRO oracle                       | Read off chain only; it reverts for contract callers, so the vault uses the pool TWAP `[after T06: whitelist status]` |
+| APRO oracle                       | Read off chain only; it reverts for contract callers, so the vault uses the pool TWAP; no whitelist requested |
 | Replay (`?demo=1`)                | Recorded, labelled on screen                                                                                          |
 | Pool volume                       | Low (11 swaps in 7 days on WBTC/USDT); metering charges for depth held, not volume                                    |
 | Thin-pool manipulation            | Bounded by the 50 bps centre limit, $50 swap cap, $250 notional cap and `trip()`, not by agent behaviour              |
@@ -142,11 +143,11 @@ Unverified claims are marked `unverified` where they appear in `docs/`.
 
 ## Roadmap
 
-Open liquidity market, maker reputation built from MeterHour history, more pools, APRO on chain if it whitelists the vault. Dated roadmap: `[after launch: roadmap link]`.
+Open liquidity market, maker reputation built from MeterHour history, more pools, APRO on chain if it whitelists the vault. Dated roadmap: `docs/submission/WRITEUP.md`.
 
 ## Links
 
-Video `[after video: link]`. Site `[after launch: bathom.xyz]`. X `[after launch: @bathomxyz]`.
+Live app: [bathom-web.onrender.com](https://bathom-web.onrender.com). Video `[after video: link]`.
 
 ## License
 

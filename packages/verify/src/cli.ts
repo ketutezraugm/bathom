@@ -1,4 +1,4 @@
-import { Bytes32, hashkey, rpcUrl } from '@bathom/shared';
+import { Bytes32, EAS, hashkey, rpcUrl } from '@bathom/shared';
 import { verifyAttestation } from './verify';
 
 const uid = Bytes32.safeParse(process.argv[2]);
@@ -14,7 +14,8 @@ const report = await verifyAttestation(uid.data, { rpcs }).catch((e: unknown) =>
   process.exit(1);
 });
 console.log(report.lines.join('\n'));
-// unverified: EAS explorer host for HashKey Chain
-console.log(`attestation  https://hashkey.easscan.org/attestation/view/${uid.data}`);
-console.log(`explorer     ${hashkey.blockExplorers.default.url}`);
+// HashKey Chain has no EASSCAN (12-02); Blockscout reads the EAS predeploy directly.
+console.log(
+  `attestation  ${uid.data}: getAttestation at ${hashkey.blockExplorers.default.url}/address/${EAS}?tab=read_proxy`,
+);
 process.exitCode = report.ok ? 0 : 1;
