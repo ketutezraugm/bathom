@@ -63,7 +63,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 
 - [x] T48 Post-deploy e2e + scheduled production smoke (smoke.yml 85d858c; manual dispatch 12-02 19:15 WIB run 46879215296: e2e + freshness green against the live URL; hourly cron)
 - [x] T49 README (12-02: live proof links, test counts, honest scope; fresh clone `npm install && npm run setup` exit 0, 219 unit tests, typecheck clean; every link resolves (Sepolia Etherscan answers 403 to scripts, txs confirmed on chain); only the video link is open)
-- [ ] T51 Outside-client quickstart (L2) (merged 0e49c64; live check needs vault, schemas and an outside key)
+- [x] T51 Outside-client quickstart (L2) (merged 0e49c64; live 12-02 20:15 WIB: fresh key 0x632CeeDf04a6B53b64D60a62fA320dCE4719cf42, run from a clean clone per docs/CLIENT-QUICKSTART.md, MeterHour 0x77b547c630e4ab764fdd95634083aa5c533c86a60a1f71d95f93c2c54e10d87d for 12:00 UTC (1027/1800, $0.57, paused_for_owner: no mandate, as documented); listed under Outside clients on the live page; `npm run verify` matches)
 - [ ] T52 Run history page (L3)
 - [x] T53 HUMAN-CONFIRM HSP live gate (L1) — 12-02 18:50 UTC: $0.01 through the real flow, payment-safe, attribution_verified, merchant Bathom; Sepolia tx 0x36ab254172930031b98ba4e319b4e324fdb26cf0382013d545d1489ad9942215 (paid 0.010003 USDC, payer gas 0). Fixes on the way: live chain-config shape + pinned Circle USDC (03b63a5), quoted-fee cap 0.5% (096f07d), fresh session per poll
 
