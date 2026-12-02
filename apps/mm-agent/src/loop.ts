@@ -1,5 +1,5 @@
 import { amountsForLiquidity, sqrtRatioAtTick, sqrtX96ToPrice } from '@bathom/meter';
-import type { Snapshot, StrategyParams } from '@bathom/shared';
+import { POOLS, type PoolName, type Snapshot, type StrategyParams } from '@bathom/shared';
 import { keccak256, toBytes } from 'viem';
 import type { ActionRow, Db } from './db';
 import { DEFAULT_PARAMS } from '@bathom/shared';
@@ -33,6 +33,7 @@ export const newRun = (): Run => ({
 });
 
 export type Ctx = {
+  pool: PoolName;
   vault: VaultClient;
   db: Db;
   snapshot: () => Promise<Snapshot>;
@@ -148,18 +149,20 @@ function policyCtx(c: StepCtx, refTick: number): PolicyCtx {
         snap.position.liquidity,
       )
     : [0n, 0n];
-  const refPrice = sqrtX96ToPrice(state.refSqrtPriceX96, 8, 6);
+  const { token0, token1 } = POOLS[c.pool];
+  const [d0, d1] = [token0.decimals, token1.decimals];
+  const refPrice = sqrtX96ToPrice(state.refSqrtPriceX96, d0, d1);
   return {
     block: snap.block,
     poolTick: snap.tick,
     refTick,
     position: snap.position,
     inventory: {
-      wbtcUsd: (Number(state.idle0 + p0) / 1e8) * refPrice,
-      usdtUsd: Number(state.idle1 + p1) / 1e6,
+      wbtcUsd: (Number(state.idle0 + p0) / 10 ** d0) * refPrice,
+      usdtUsd: Number(state.idle1 + p1) / 10 ** d1,
     },
     aproPrice: snap.apro ? Number(snap.apro.answer) / 1e8 : null,
-    poolPrice: sqrtX96ToPrice(snap.sqrtPriceX96, 8, 6),
+    poolPrice: sqrtX96ToPrice(snap.sqrtPriceX96, d0, d1),
     lastSwapBlock: state.lastSwapBlock || null,
     mandate: state.mandate,
     params: c.params,

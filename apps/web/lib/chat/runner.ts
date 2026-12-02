@@ -117,7 +117,7 @@ export async function runChat(messages: ChatMessage[], deps: RunDeps): Promise<C
           current: String(r.current),
           proposed: String(r.proposed),
           clamped: r.kind === 'strategy' && r.clamped,
-          kind: r.kind === 'strategy' ? 'strategy' : 'mandate',
+          kind: r.kind === 'needs_owner_signature' ? 'mandate' : 'strategy',
           status: 'pending',
         })
         .select('id')
@@ -317,12 +317,19 @@ export async function handleConfirm(req: Request, rawId: string, deps: PropDeps)
   // Never trust the stored value: clamp again against the mandate as it is now.
   const [mandate, current] = await Promise.all([readers.mandate(), readers.strategy()]);
   const r = proposeChange(
-    { param: p.param, value: Number(p.proposed), rationale: 'confirm' },
+    {
+      param: p.param,
+      value: p.param === 'pool' ? p.proposed : Number(p.proposed),
+      rationale: 'confirm',
+    },
     mandate,
     current,
   );
-  if (r.kind !== 'strategy') return fail(r.kind === 'refused' ? r.reason : r.diff, 409);
+  if (r.kind === 'refused') return fail(r.reason, 409);
+  if (r.kind === 'needs_owner_signature') return fail(r.diff, 409);
   if (!(await claim(db, p.id, 'confirmed'))) return fail('Proposal is no longer pending', 409);
+  // A pool proposal is recorded as confirmed; switching pools needs a new vault, so nothing is written.
+  if (r.kind === 'pool') return Response.json({ ok: true, param: r.param, proposed: r.proposed });
   const { error } = await db
     .from('strategy_params')
     .insert({ ...current, [r.param]: r.proposed, source_proposal: p.id });

@@ -1,11 +1,22 @@
-import { CEILINGS, ProposalInput, type Mandate, type StrategyParams } from '@bathom/shared';
+import {
+  CEILINGS,
+  POOL_NAMES,
+  ProposalInput,
+  type Mandate,
+  type PoolName,
+  type StrategyParams,
+} from '@bathom/shared';
 import { clampMax, clampWidth, TICK_SPACING, usdFromMicros } from './clamp';
 
 type Change = { param: keyof StrategyParams; current: number; proposed: number; diff: string };
 export type ProposeResult =
   | ({ kind: 'strategy'; clamped: boolean } & Change)
   | ({ kind: 'needs_owner_signature'; mandateField: keyof Mandate } & Change)
+  | { kind: 'pool'; param: 'pool'; current: PoolName; proposed: PoolName; diff: string }
   | { kind: 'refused'; reason: string };
+
+// The pool this deployment's vault runs on; a pool proposal is only ever recorded, never applied.
+const RUNNING_POOL: PoolName = 'WBTC/USDT';
 
 const refuse = (reason: string): ProposeResult => ({ kind: 'refused', reason });
 const pct = (v: number, cap: number) => Math.round((v / cap) * 100);
@@ -46,7 +57,20 @@ export function proposeChange(
   const parsed = ProposalInput.safeParse(input);
   if (!parsed.success) return refuse(`Invalid proposal: ${parsed.error.issues[0]?.message}`);
   const { param, value } = parsed.data;
-  if (param === 'pool') return refuse('A second pool is not enabled.');
+  if (param === 'pool') {
+    if (!POOL_NAMES.some((n) => n === value))
+      return refuse(`Pool must be one of ${POOL_NAMES.join(', ')}.`);
+    const proposed = value as PoolName;
+    if (proposed === RUNNING_POOL) return refuse(`${RUNNING_POOL} is already the running pool.`);
+    return {
+      kind: 'pool',
+      param,
+      current: RUNNING_POOL,
+      proposed,
+      diff: `Moving to ${proposed} needs a second vault deployed by the owner; confirming only records the proposal`,
+    };
+  }
+  if (typeof value !== 'number') return refuse('Value must be a number.');
   if (value <= 0) return refuse('Value must be above zero.');
   const now = current[param];
 

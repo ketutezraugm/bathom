@@ -84,9 +84,13 @@ describe('proposeChange', () => {
     expect(proposeChange('nope', mandate, current).kind).toBe('refused');
   });
 
-  it('keeps the second pool disabled', () => {
-    const r = ask('pool', 1);
-    expect(r.kind === 'refused' && r.reason).toMatch(/second pool is not enabled/);
+  it('accepts WETH/USDT as a pool proposal and rejects other values', () => {
+    const r = ask('pool', 'WETH/USDT');
+    expect(r).toMatchObject({ kind: 'pool', current: 'WBTC/USDT', proposed: 'WETH/USDT' });
+    expect(ask('pool', 'ETH/USDC').kind).toBe('refused');
+    expect(ask('pool', 1).kind).toBe('refused');
+    expect(ask('pool', 'WBTC/USDT').kind).toBe('refused');
+    expect(ask('band_width_ticks', 'WETH/USDT').kind).toBe('refused');
   });
 });
 

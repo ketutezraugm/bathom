@@ -67,7 +67,9 @@ export default function ProposalCard({ proposal, mandate, vault, onSettled, onAs
       const res = await fetch(`/api/proposals/${proposal.proposalId}/${verb}`, { method: 'POST' });
       if (!res.ok) throw new Error(`${verb} failed (${res.status}).`);
       setResult(verb === 'confirm' ? 'confirmed' : 'rejected');
-      onSettled(verb === 'confirm' && isWidth ? proposed : undefined);
+      onSettled(
+        verb === 'confirm' && isWidth && typeof proposed === 'number' ? proposed : undefined,
+      );
     } catch (e) {
       setError((e as Error).message);
     } finally {

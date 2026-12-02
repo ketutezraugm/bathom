@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { POOL_NAMES } from '../chains';
 
 export const PROPOSAL_PARAMS = [
   'band_width_ticks',
@@ -12,7 +13,8 @@ export const PROPOSAL_PARAMS = [
 // Input of the chat `propose_change` tool; parsed server-side, never trusted from the model.
 export const ProposalInput = z.strictObject({
   param: z.enum(PROPOSAL_PARAMS),
-  value: z.number().finite(),
+  // A number for the strategy params; a registry pool name for `pool`.
+  value: z.union([z.number().finite(), z.enum(POOL_NAMES)]),
   rationale: z.string().min(1).max(500),
 });
 export type ProposalInput = z.infer<typeof ProposalInput>;

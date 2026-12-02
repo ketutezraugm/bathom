@@ -1,5 +1,5 @@
 import { sqrtX96ToPrice } from '@bathom/meter';
-import { EnvSchema } from '@bathom/shared';
+import { EnvSchema, POOLS } from '@bathom/shared';
 import { readApro } from '../apro';
 import { act, type StepCtx } from '../loop';
 import { decideArb, type Decision } from '../policy';
@@ -14,6 +14,8 @@ export async function step(ctx: StepCtx): Promise<void> {
     ctx.run.arbLog = msg;
     console.log(JSON.stringify({ at: new Date().toISOString(), msg, ...extra }));
   };
+  const { apro: hasFeed, token0, token1 } = POOLS[ctx.pool];
+  if (!hasFeed) return log(`arb: no APRO ${token0.symbol}/USD feed wired for ${ctx.pool}, arb off`);
   const apro = readApro(snap);
   if (!apro) return log('arb: no APRO price');
   const ageS = Date.now() / 1000 - apro.updatedAt;
@@ -22,8 +24,9 @@ export async function step(ctx: StepCtx): Promise<void> {
       `arb: APRO price is stale (${(ageS / 3600).toFixed(1)} h old, limit 26 h), no trade`,
     );
 
-  const refPrice = sqrtX96ToPrice(state.refSqrtPriceX96, 8, 6);
-  const poolPrice = sqrtX96ToPrice(snap.sqrtPriceX96, 8, 6);
+  const [d0, d1] = [token0.decimals, token1.decimals];
+  const refPrice = sqrtX96ToPrice(state.refSqrtPriceX96, d0, d1);
+  const poolPrice = sqrtX96ToPrice(snap.sqrtPriceX96, d0, d1);
   const d = decideArb({
     block: snap.block,
     poolTick: snap.tick,
@@ -31,8 +34,8 @@ export async function step(ctx: StepCtx): Promise<void> {
     position: snap.position,
     // Idle balances only: a swap spends what the vault holds outside the position.
     inventory: {
-      wbtcUsd: (Number(state.idle0) / 1e8) * refPrice,
-      usdtUsd: Number(state.idle1) / 1e6,
+      wbtcUsd: (Number(state.idle0) / 10 ** d0) * refPrice,
+      usdtUsd: Number(state.idle1) / 10 ** d1,
     },
     aproPrice: apro.price,
     poolPrice,
