@@ -1,5 +1,7 @@
 # UPLOAD
 
+**Uploaded 2026-12-03 ~04:50 WIB: https://youtu.be/aI73J5zUJRM** (unlisted; plays logged out, checked via oEmbed + watch page 200).
+
 YouTube upload for the demo video (Phase V7). File: `video/renders/bathom-demo.mp4` (not in git). Captions: `video/bathom-demo.srt`. Thumbnail: `docs/submission/youtube-thumbnail-1280x720.jpg`.
 
 ## Settings

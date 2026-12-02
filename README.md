@@ -2,6 +2,8 @@
 
 Liquidity for HSKSwap, paid for by the block it was there.
 
+**Demo video (2:10):** https://youtu.be/aI73J5zUJRM · **Live:** https://bathom-web.onrender.com
+
 <!-- design pass: hero image (wordmark, tagline, two numbers) -->
 ![The same $200 sell on HSKSwap WBTC/USDT: 0.442% price impact without our band, 0.333% with it](docs/submission/magic-moment.gif)
 
