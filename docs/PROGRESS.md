@@ -51,7 +51,7 @@ Mirrors `docs/plans/IMPLEMENTATION.md`. Tick a task only after its done-command 
 ## M2b remaining Must (by 12-02 12:00 WIB feature freeze)
 
 - [x] T34 Arb step + APRO off-chain read (95a5ce1)
-- [ ] T35 Console vault page + owner buttons (merged 9c2d3df; Pause on a fork not yet recorded)
+- [x] T35 Console vault page + owner buttons (merged 9c2d3df; live 12-02 19:34 WIB: owner wallet signed in and paused from /console/vault, tx 0xec1563e7453e659b0fb53b274763eb4a5b0c297c835075b25d819465396e7015; sign-in now survives deploys, 39d60c3)
 - [x] T36 Revert-demo + record-action scripts (18b7bb3; fork run)
 - [x] T37 HUMAN-CONFIRM deliberate reverted mainnet tx (12-02 19:23 WIB: tx 0x2834f34bcbd6d54c4e66777d9e7b5da16fdc1879e2fb704dd1e984577ec495ab, block 30933533, status 0, BandTooWide(401, 400); recorded as a revert action)
 - [ ] T38 HUMAN-CONFIRM pause one full hour, then unpause
