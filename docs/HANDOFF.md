@@ -1,6 +1,23 @@
 # HANDOFF
 
-Resume (video, next conversation), see "Next conversation" at the end of the Video section. Old line: `Read CLAUDE.md and docs/HANDOFF.md (Build + Video sections), then run docs/VIDEO-PLAYBOOK.md starting at Phase V0 (full playbook, no shortening). First: confirm with the owner that T38 unpause happened and close T38/T39/T47 per the Build section's "Open at 12-02 20:35 WIB".`
+**Resume:** `Read CLAUDE.md and the "Current state" block at the top of docs/HANDOFF.md. The project is finished and wound down; ask me what I need.`
+
+## Current state (2026-12-09, project closed)
+- **Result:** submitted 12-03 as two BUIDLs (53018 Track 1, 53019 Track 2); not selected for Demo Day (24 of 232). Retro with playbook changes: `~/Downloads/hackathon-retro-bathom.md` (outside the repo).
+- **Funds:** vault `0xe7b4…c86B` paused and emptied 12-07 (withdraw tx `0xee83…4861`); only ~0.0004 USDT dust left, not worth the gas. Owner wallet holds 0.00279206 WBTC (kept as is by choice) plus the HSK swept from the operator and payer wallets. Nothing runs that can move funds.
+- **What happened after submission:** BTC fell 19%. The agent made 124 recentres in 2 h on 12-03, then stuck on the mint-minimum bug; the stop-loss never fired because nothing calls `trip()`. Details: retro R9.
+- **Infra:**
+  - `bathom-web` on Render free ($0), replaying the real run recorded at block 30963432 (12-03 04:59 UTC). Env: `NEXT_PUBLIC_DEMO_MODE_DEFAULT=1` (the plain `DEMO_MODE_DEFAULT` flag does not switch the pages), `CHAT_ENABLED=false`. Regenerate the recording with `npx tsx --env-file=.env scripts/record-run.ts <block>`.
+  - Deleted or stopped: `bathom-mm-agent` (deleted), the VPS (destroyed), the Anthropic key (revoked), the scheduled smoke workflow (disabled).
+  - Supabase free, left as is; it may pause after a week idle, and the replay works without it.
+- **Access:** the Render CLI on this machine is logged in. Env vars change through Render's API with the CLI's stored key; `render deploys create <srv>` rebuilds.
+- **Repo:** public. Commits go as `ketutezraugm` with the noreply email, and a gitleaks pre-push hook runs. Old SHAs from before the 12-03 history rewrite are still served by GitHub; the owner chose not to pursue the support ticket.
+- **Not ours, leave alone:** `leonid` and `shake-relayer` on Render belong to other projects still in judging.
+- **Folders:**
+  - The leftover worktree folders next to the repo (`../bathom-d6*`, `../bathom-wt`) were deleted on 12-09. They held only `node_modules`, and `git worktree prune` is clean. Build-time notes below that mention `../bathom-wt` are history.
+  - Caches inside the repo (`.next`, Hardhat `cache`/`artifacts`, `.hyperframes`) were kept on purpose.
+  - Never delete `.env` or the git-ignored video masters (`video/renders`, `video/assets`).
+- Everything below is the build-time history.
 ## Key facts
 - Hackathon: HSK Chain Horizon Hackathon (Seoul edition), https://dorahacks.io/hackathon/hskchainseoul
 - Deadline: **2026-12-03 13:00 KST = 11:00 WIB = 04:00 UTC**. Hard close. Submit by 12-03 08:00 WIB.
