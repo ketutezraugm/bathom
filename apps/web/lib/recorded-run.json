@@ -1,0 +1,370 @@
+{
+  "snapshot": {
+    "block": "30963432",
+    "sqrtPriceX96": "1951770676809283093073384008798",
+    "tick": 64086,
+    "liquidity": "2424779883",
+    "referenceTick": 64086,
+    "vault": {
+      "tokenId": "39",
+      "paused": false
+    },
+    "position": {
+      "tickLower": 64020,
+      "tickUpper": 64200,
+      "liquidity": "601436456"
+    },
+    "apro": {
+      "answer": "5927280311750",
+      "updatedAt": "1796220747"
+    },
+    "stale": false,
+    "asOf": "2026-12-03T04:59:59.000Z"
+  },
+  "ticks": [
+    {
+      "tick": -887220,
+      "liquidityNet": "1823343427"
+    },
+    {
+      "tick": 64020,
+      "liquidityNet": "601436456"
+    },
+    {
+      "tick": 64200,
+      "liquidityNet": "-601436456"
+    },
+    {
+      "tick": 887220,
+      "liquidityNet": "-1823343427"
+    }
+  ],
+  "feed": [
+    {
+      "id": 154,
+      "ts": "2026-12-02T15:49:43+00:00",
+      "kind": "recentre",
+      "reason": "Re-mint after unpause: ±1% band around the 30-min TWAP",
+      "tx_hash": "0xb4a1707802afa36cfd049e77b40714a4d2ca04d5b8783c74a62dadfeda10f362",
+      "status": "ok"
+    },
+    {
+      "id": 10,
+      "ts": "2026-12-02T14:14:06.376+00:00",
+      "kind": "swap",
+      "reason": "Swapped $34 WBTC to USDT. Pool 2.16% above reference.",
+      "tx_hash": "0xbd4ddbbccf4ef34a682654d7ce43e01ab313f098153cd92d22c1549804be89fe",
+      "status": "ok"
+    },
+    {
+      "id": 6,
+      "ts": "2026-12-02T14:13:02.122+00:00",
+      "kind": "swap",
+      "reason": "Swapped $50 WBTC to USDT. Pool 2.39% above reference.",
+      "tx_hash": "0x7b97222e74e02ea3995fcbd5334b04e3d402cd534d9043f74e74267d606345f9",
+      "status": "ok"
+    },
+    {
+      "id": 153,
+      "ts": "2026-12-02T14:13:01+00:00",
+      "kind": "pause",
+      "reason": "Owner unpaused the vault after the one-hour paused demo",
+      "tx_hash": "0x2b078d5eaf5732194a8dac66757b525aead7b5dab95c7dc342a49a6596544ab7",
+      "status": "ok"
+    },
+    {
+      "id": 5,
+      "ts": "2026-12-02T12:34:15+00:00",
+      "kind": "pause",
+      "reason": "Owner paused the vault from the console for a one-hour paused demo",
+      "tx_hash": "0xec1563e7453e659b0fb53b274763eb4a5b0c297c835075b25d819465396e7015",
+      "status": "ok"
+    },
+    {
+      "id": 4,
+      "ts": "2026-12-02T12:23:21+00:00",
+      "kind": "revert",
+      "reason": "Range wider than 4%. Mandate limit is 4%. The vault rejected it",
+      "tx_hash": "0x2834f34bcbd6d54c4e66777d9e7b5da16fdc1879e2fb704dd1e984577ec495ab",
+      "status": "reverted"
+    },
+    {
+      "id": 3,
+      "ts": "2026-12-02T09:40:01+00:00",
+      "kind": "recentre",
+      "reason": "First mint: ±1% band around the 30-min TWAP",
+      "tx_hash": "0xb6409aac1a289416e9fc51b712e81e26dfedfe030339b3eef5feabf5a5f0e444",
+      "status": "ok"
+    },
+    {
+      "id": 2,
+      "ts": "2026-12-02T09:12:07+00:00",
+      "kind": "swap",
+      "reason": "Ratio swap before the first mint: USDT to WBTC",
+      "tx_hash": "0xdee941d59c26ee6c8546ce7baad6f7cacddbad26d76540d45a60300d51dda101",
+      "status": "ok"
+    },
+    {
+      "id": 1,
+      "ts": "2026-12-02T09:10:39+00:00",
+      "kind": "swap",
+      "reason": "Ratio swap before the first mint: USDT to WBTC",
+      "tx_hash": "0xf178f59c9aa21f33ebaaed95a567511e3ffaadab012122f1a0b58f3b7aebecff",
+      "status": "ok"
+    }
+  ],
+  "reports": [
+    {
+      "hour_start": "2026-12-03T04:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0x15824e34e61134e524cb344e48563a8257fcd57661c29b874cc1cb8582ca190b",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x655caf9a1a5849f1aeac8022d4c81d7adea6c8490fcd55d23ff46075f56e4e18",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-03T03:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0x038a86432dbcf7043267e8c8ad897de5fbaeedbdaff89daea26d74a74c338547",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0xe79e08612e433b155eeb98c783ad4e4ad00a3b2d6fdc54abc4a61fc1b8759c11",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-03T02:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0x667a4b777d392c7804dddf817345988c348e51a56823646961d4643112dfb388",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0xab82c9fc17f7889863dfd2190bc9b0b4113fe442ec1ddafdc22529dceb8f36d0",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-03T01:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0x058d4f28b893a2faaeb5858ed1c4905e187028e68b09b59285efb58cad416042",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0xf6f0e597c6469a7d16bd28b5d488799702cc02af12caac4a72353239b6b978b7",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-03T00:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0xeab567558eca6a247672869a3abd1d4666d7f42a7ff5a6a99d0377499477089f",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x550125fd1e87091b6cc6c7878877518d89531a4e143156a25783dc58520ae3a6",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T23:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0xbf3ab6138ad5a8d4d673a3e355f79c487aaf72ded2b965d92e271c7c34ea529a",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x62e0ef68c72d779a6f3389496d6e5b2cde4a5a586f0a0470affbda53c4a23c9d",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T22:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0x0396d541d510fc188701fdb24baff74d005c49cf1fd146c97e4b9613d3c5c956",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0xc1c6031987165e52f8e79d962e81f1b3083a716dc893c2c88151d328f28564df",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T21:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0x8c890d1a58ef2e1f089a53226e6cf990e5b0588343b737d8a4352bc121c30a2e",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0xd5ff28849c6b4c8f7e1f9a5b4650d27622b6c513aadc210a9e033d07708a5e1f",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T20:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0xc5e2ffc04f3510c37d8a63c8db618ee70018430e15b5e38cbc3630e6936d03c7",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x2179425b56e018e412619d5a6ddc8c3764300d6bc8540131b6e28ece1dc8efc1",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T19:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0xb7d9011e2460d9c8b2d751a566f29b2e8a33c30e3fb2aa8386b728b26c51239c",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x7350aa94f65c5418bb6133021d00ce907b7cd0f2e91916a1bc0822a8b95cfd42",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T18:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0x6670c2ac92978f6ebdee0c3c01f2a869023c543d769cbf5fe2e18fadd0bc82b8",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0xabd8f30bc9f6ac4ba44106df93e3c160522efa24e40aa6b9a93efaeccc1ebb17",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T17:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0x38cd6e4d80274ee733eee5b29e7a0d0582e5c72fb2d5c2bf1ac474cb0a0d6f28",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0xbca4a1627c977128234ae4d4cf974ba1e419d69d87a54642f22d08ae1edbe9d4",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T16:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0x403b4b8a277b3afc3c22720dec7e32049e953d0806122b44cebba5496831f029",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x4a73433704a18acda450dd2195121b22cedc69cf96f0f67f92d6cf542e0bb23f",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T15:00:00+00:00",
+      "blocks_in_band": 309,
+      "blocks_total": 1800,
+      "owed_usd_micros": 171666,
+      "meter_uid": "0x7326738947bade348ef62e658e682540d051c82b0a479ac3bd9701c48da8dd10",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x4791db1190eb7fe5375f5963e84f69973b8a9880eb9f65867e4536fa97e36aab",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T14:00:00+00:00",
+      "blocks_in_band": 0,
+      "blocks_total": 1800,
+      "owed_usd_micros": 0,
+      "meter_uid": "0xef2024698766f1dd8ec1f8416d075c167f0f0bb82492b302f4e312bd272699e6",
+      "payment": {
+        "status": "skipped_zero",
+        "hsp_tx_hash": null,
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T13:00:00+00:00",
+      "blocks_in_band": 0,
+      "blocks_total": 1800,
+      "owed_usd_micros": 0,
+      "meter_uid": "0x2be5bdb74145855af4cdb056dc8148c86742d949bd64e6be8f7084424d047e66",
+      "payment": {
+        "status": "skipped_zero",
+        "hsp_tx_hash": null,
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T12:00:00+00:00",
+      "blocks_in_band": 1027,
+      "blocks_total": 1800,
+      "owed_usd_micros": 570555,
+      "meter_uid": "0x6514fa5f30383267b9ff3dc6d81149f9df1c27cfb6cb983ce613ba1524e28fa6",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x5565b03e4c7144754a004b38c35398e95ad7c35e1211eae08429b4233c388f6f",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T11:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0xc68e2f6b3d79d34788bd90e82fab5b799d5335120b8a62486a7bbf5e8e991eb3",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x51adc42e95896130f125ccf00f80c3f3f83e11dd607a654ec824802751b07765",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T10:00:00+00:00",
+      "blocks_in_band": 1800,
+      "blocks_total": 1800,
+      "owed_usd_micros": 1000000,
+      "meter_uid": "0xfa9f1be26e5cfc904c213ad3cda6e6ff99cc42489e6d41ecdb9a3b5c1e3a494f",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x9cc272ff995267e31c00fcbb039c1d07ecc08b890ad074ece3c5179a70ca46b2",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T09:00:00+00:00",
+      "blocks_in_band": 600,
+      "blocks_total": 1800,
+      "owed_usd_micros": 333333,
+      "meter_uid": "0x2cf9a711fe8028f958a523882e20ce55487847440139c1959c365b392513b1e1",
+      "payment": {
+        "status": "payment-safe",
+        "hsp_tx_hash": "0x19839418b805433b8437f3e0723822d2d57dab3c658ff6e936c9e23910411dc6",
+        "stage": "done"
+      }
+    },
+    {
+      "hour_start": "2026-12-02T08:00:00+00:00",
+      "blocks_in_band": 0,
+      "blocks_total": 1800,
+      "owed_usd_micros": 0,
+      "meter_uid": "0x54e3f05c7da9b6e8cf4a311d022ded2e684ba3f6133f68d097b0308fd80149a7",
+      "payment": {
+        "status": "skipped_zero",
+        "hsp_tx_hash": null,
+        "stage": "done"
+      }
+    }
+  ]
+}

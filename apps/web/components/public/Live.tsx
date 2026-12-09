@@ -9,7 +9,7 @@ import {
   fetchTicks,
   isDemo,
 } from '../../lib/data';
-import { recordedHour, sampleSections } from '../../lib/sample';
+import { recordedRun, sampleSections } from '../../lib/sample';
 import type { FeedItem, Report, Snapshot, TickInfo } from '../../lib/data';
 import Icon from '../Icon';
 import SampleBanner from '../SampleBanner';
@@ -46,6 +46,15 @@ function usePoll<T>(load: () => Promise<T>, ms: number) {
 }
 
 const hhmm = (d: Date) => d.toISOString().slice(11, 16);
+const stamp = (iso: string) =>
+  `${new Date(iso).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  })} UTC`;
 
 export default function Live() {
   const snap = usePoll<Snapshot>(fetchSnapshot, 10_000);
@@ -59,13 +68,16 @@ export default function Live() {
   // Set after mount: the server cannot see ?demo=1.
   const [demo, setDemo] = useState(false);
   useEffect(() => setDemo(isDemo()), []);
-  const fx = useMemo(() => recordedHour(), []);
+  const fx = useMemo(() => recordedRun(), []);
 
   const pool = snap.value;
-  const sample = sampleSections(
+  const fallback = sampleSections(
     { position: pool ? pool.position : undefined, reports: reports.value, feed: feed.value },
     demo,
   );
+  // In demo mode the recording is the page, so its sections carry no Sample tag.
+  const sample = demo ? { depth: false, reports: false, feed: false } : fallback;
+  const recordedAt = demo ? stamp(fx.snapshot.asOf) : undefined;
   const depthPool = sample.depth ? fx.snapshot : pool;
   const asOf = depthPool ? new Date(depthPool.asOf) : null;
   const ageMin = asOf ? Math.max(1, Math.floor((Date.now() - asOf.getTime()) / 60_000)) : 0;
@@ -76,7 +88,8 @@ export default function Live() {
     <div className={s.page}>
       {demo ? (
         <p role="note" className={ui.banner}>
-          <strong>Replay of recorded hour, not live</strong>
+          <strong>Replay of the live run, recorded {recordedAt}.</strong> The agents have since
+          stopped and the funds were withdrawn.
         </p>
       ) : (
         (sample.depth || sample.reports || sample.feed) && <SampleBanner />
@@ -105,9 +118,10 @@ export default function Live() {
           pool={depthPool}
           ticks={sample.depth ? fx.ticks : ticks.value}
           reports={sample.reports ? fx.reports : reports.value}
-          history={sample.depth ? null : history.value}
+          history={sample.depth || demo ? null : history.value}
           sample={sample.depth}
           failed={snap.failed}
+          recordedAt={recordedAt}
         />
       </div>
 
@@ -143,6 +157,7 @@ export default function Live() {
         failed={snap.failed}
         ageMin={ageMin}
         sample={sample.depth}
+        recordedAt={recordedAt}
       />
 
       <section aria-labelledby="act-h" className={s.stack}>

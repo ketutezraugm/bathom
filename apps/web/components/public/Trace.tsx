@@ -82,9 +82,19 @@ type Props = {
   history: History | null;
   failed: boolean;
   sample?: boolean;
+  /** Set when the page replays a recording: when it was taken, already formatted. */
+  recordedAt?: string;
 };
 
-export default function Trace({ pool, ticks, reports, history, failed, sample }: Props) {
+export default function Trace({
+  pool,
+  ticks,
+  reports,
+  history,
+  failed,
+  sample,
+  recordedAt,
+}: Props) {
   const [withUs, setWithUs] = useState(true);
   const ready = pool && ticks;
   const premint = ready && !pool.position;
@@ -166,7 +176,9 @@ export default function Trace({ pool, ticks, reports, history, failed, sample }:
       </div>
       {reports && reports.length > 0 && <PaidRow reports={reports} />}
       <p className={`${ui.mono} ${ui.muted} ${s.axisText}`} aria-hidden="true">
-        <span>now · {col ? usd(price) : '–'}</span>
+        <span>
+          {recordedAt ?? 'now'} · {col ? usd(price) : '–'}
+        </span>
       </p>
       <div className={`${ui.legend} ${s.legendPad}`}>
         <span>
@@ -188,13 +200,15 @@ export default function Trace({ pool, ticks, reports, history, failed, sample }:
           Blocks count while our liquidity is within 2% of the price (the bar at the right edge)
         </span>
         <span className={s.caption} aria-live="polite">
-          {sample
-            ? 'A sample band on the current pool. The 24-hour history replaces it once our first live position opens.'
-            : history
-              ? 'Last 24 hours, one column per 20 minutes, rebuilt from pool mint, burn and swap events. Rows are prices around the current price.'
-              : col
-                ? 'The pool right now; the 24-hour history is loading.'
-                : ''}
+          {recordedAt
+            ? `The pool with our band in it, recorded ${recordedAt} during the live run.`
+            : sample
+              ? 'A band from the recorded live run, drawn on the current pool. Live data replaces it once a position is open.'
+              : history
+                ? 'Last 24 hours, one column per 20 minutes, rebuilt from pool mint, burn and swap events. Rows are prices around the current price.'
+                : col
+                  ? 'The pool right now; the 24-hour history is loading.'
+                  : ''}
         </span>
       </div>
     </section>

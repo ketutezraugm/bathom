@@ -1,12 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { GET } from '../app/api/demo/hour/route';
 import { fetchFeed, fetchReports, fetchSnapshot, fetchTicks } from '../lib/data';
-import { sampleSections } from '../lib/sample';
+import { recordedRun, sampleSections } from '../lib/sample';
 
 afterEach(() => vi.unstubAllGlobals().unstubAllEnvs());
 
 describe('demo mode', () => {
-  it('serves every section from the recorded hour and touches no other URL', async () => {
+  it('serves every section from the recorded run and touches no other URL', async () => {
     vi.stubEnv('NEXT_PUBLIC_DEMO_MODE_DEFAULT', '1');
     vi.stubGlobal('fetch', async (url: string) =>
       url === '/api/demo/hour' ? GET() : Promise.reject(new Error(`unexpected fetch ${url}`)),
@@ -17,12 +17,20 @@ describe('demo mode', () => {
       fetchFeed(),
       fetchReports(),
     ]);
-    expect(snap.position).toMatchObject({ tickLower: 63960, tickUpper: 64140 });
+    expect(snap.position).toMatchObject({ tickLower: 64020, tickUpper: 64200 });
     expect(ticks.length).toBeGreaterThan(0);
     expect(feed.length).toBeGreaterThanOrEqual(4);
-    expect(reports).toHaveLength(24);
+    expect(reports[0]).toMatchObject({ blocks_in_band: 1800, blocks_total: 1800 });
     expect(reports.map((r) => r.payment?.status)).toContain('skipped_zero');
-    expect(reports.map((r) => r.payment?.status)).toContain('paused_for_owner');
+    expect(reports.map((r) => r.payment?.status)).toContain('payment-safe');
+  });
+
+  it('is the same recording the page falls back to', () => {
+    const fx = recordedRun();
+    expect(fx.snapshot.position).toMatchObject({ tickLower: 64020, tickUpper: 64200 });
+    expect(fx.feed.every((a) => a.tx_hash === null || /^0x[0-9a-f]{64}$/.test(a.tx_hash))).toBe(
+      true,
+    );
   });
 });
 

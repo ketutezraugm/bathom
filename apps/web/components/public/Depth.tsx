@@ -26,9 +26,11 @@ type Props = {
   failed: boolean;
   ageMin: number;
   sample?: boolean;
+  /** Set when the page replays a recording: when it was taken, already formatted. */
+  recordedAt?: string;
 };
 
-export default function Depth({ pool, ticks, failed, ageMin, sample }: Props) {
+export default function Depth({ pool, ticks, failed, ageMin, sample, recordedAt }: Props) {
   const [size, setSize] = useState(200);
   const [sell, setSell] = useState(true);
   const calc = (usdSize: number, zeroForOne: boolean) =>
@@ -57,7 +59,8 @@ export default function Depth({ pool, ticks, failed, ageMin, sample }: Props) {
         ) : (
           pool && (
             <span className={ui.stamp}>
-              Updated {ageMin} min ago · block {pool.block.toLocaleString('en-US')}
+              {recordedAt ? `Recorded ${recordedAt}` : `Updated ${ageMin} min ago`} · block{' '}
+              {pool.block.toLocaleString('en-US')}
             </span>
           )
         )}

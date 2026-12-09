@@ -4,7 +4,7 @@ Liquidity for HSKSwap, paid for by the block it was there.
 
 **Demo video (2:10):** https://youtu.be/aI73J5zUJRM · **Live:** https://bathom-web.onrender.com
 
-**Status:** the live run on HashKey Chain mainnet ended on 7 Dec 2026. Both agents are stopped and the vault's funds were withdrawn to the owner, so the live site may be offline or show no position. The video and the on-chain links below show the run.
+**Status:** the live run on HashKey Chain mainnet ended on 7 Dec 2026. Both agents are stopped and the vault's funds were withdrawn to the owner. The site now replays the run as recorded at 04:59 UTC on 3 Dec 2026 (`scripts/record-run.ts`): real hourly reports, payments and transactions, each linked to its explorer. It runs on free hosting, so the first visit can take about a minute to wake.
 
 <!-- design pass: hero image (wordmark, tagline, two numbers) -->
 ![The same $200 sell on HSKSwap WBTC/USDT: 0.442% price impact without our band, 0.333% with it](docs/submission/magic-moment.gif)

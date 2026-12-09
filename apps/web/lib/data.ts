@@ -4,7 +4,7 @@ import type { Position, TickInfo } from '@bathom/meter';
 // Routes send bigints as decimal strings.
 const big = z.string().transform((s) => BigInt(s));
 
-const SnapshotSchema = z.object({
+export const SnapshotSchema = z.object({
   block: big,
   sqrtPriceX96: big,
   tick: z.number(),
@@ -17,9 +17,9 @@ const SnapshotSchema = z.object({
   asOf: z.iso.datetime(),
 });
 
-const TicksSchema = z.array(z.object({ tick: z.number(), liquidityNet: big }));
+export const TicksSchema = z.array(z.object({ tick: z.number(), liquidityNet: big }));
 
-const FeedSchema = z.array(
+export const FeedSchema = z.array(
   z.object({
     id: z.number(),
     ts: z.string(),
@@ -30,7 +30,7 @@ const FeedSchema = z.array(
   }),
 );
 
-const ReportsSchema = z.array(
+export const ReportsSchema = z.array(
   z.object({
     hour_start: z.string(),
     blocks_in_band: z.number(),
@@ -51,7 +51,7 @@ const DEMO_KEY: Record<string, string> = {
   '/api/reports': 'reports',
 };
 
-/** `?demo=1` or the env default forces every section to the recorded hour (T41). */
+/** `?demo=1` or the env default forces every section to the recorded run (T41). */
 export const isDemo = () =>
   process.env.NEXT_PUBLIC_DEMO_MODE_DEFAULT === '1' ||
   (typeof location !== 'undefined' && new URLSearchParams(location.search).get('demo') === '1');
